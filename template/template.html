@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다모다란 가치평가 보고서 템플릿</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+<style>
+/* 색상과 글꼴 변수, 기본 스타일: docs/DESIGN.md 2장 */
+:root{
+  color-scheme:light dark;
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-voice:ui-serif,Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --radius:8px;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+  --text-accent:#184f95; --text-danger:#8e2626; --text-success:#006300; --text-warning:#734500;
+  --surface-1:#fcfcfb; --surface-2:#ffffff;
+  --bg-neutral:rgba(11,11,11,0.05); --bg-accent:#cde2fb;
+  --border:rgba(11,11,11,0.10); --border-strong:rgba(11,11,11,0.20); --border-accent:#86b6ef;
+}
+@media (prefers-color-scheme:dark){:root{
+  --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#898781;
+  --text-accent:#6da7ec; --text-danger:#ec7e7e; --text-success:#0ca30c; --text-warning:#db9300;
+  --surface-1:#151515; --surface-2:#1a1a19;
+  --bg-neutral:rgba(255,255,255,0.05); --bg-accent:#032042;
+  --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.20); --border-accent:#0d366b;
+}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--surface-1);font-family:var(--font-sans)}
+input,textarea{width:100%;height:32px;padding:4px 8px;font:inherit;font-size:14px;color:var(--text-primary);
+  background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;outline:none}
+textarea{height:auto}
+input:focus,textarea:focus{border-color:var(--border-accent)}
+button{padding:8px 16px;font:inherit;font-size:14px;color:var(--text-primary);background:transparent;
+  border:0.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer}
+button:hover{background:var(--bg-neutral)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+body>.rp{max-width:880px;margin:0 auto}
+/* 보고서 스타일: docs/DESIGN.md 3장 */
+.rp{font-size:15px;line-height:1.7;color:var(--text-primary);padding:1rem 0}
+.rp p{margin:0 0 .75rem}
+.rp h2{font-size:18px;font-weight:500;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
+.rp h3{font-size:16px;font-weight:500;margin:1.25rem 0 .5rem}
+.rp .cd{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
+.rp .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rp .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.rp .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.rp .mc{background:var(--bg-neutral);border-radius:var(--radius);padding:.85rem 1rem}
+.rp .ml{font-size:13px;color:var(--text-secondary)}
+.rp .mv{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.rp .sm{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.rp .tw{overflow-x:auto}
+.rp table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rp table.t th,.rp table.t td{padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:right;vertical-align:top}
+.rp table.t th{color:var(--text-secondary);font-weight:500}
+.rp table.t td:first-child,.rp table.t th:first-child,.rp table.l td,.rp table.l th{text-align:left}
+.rp .ir{display:grid;grid-template-columns:minmax(0,1fr) 96px 30px;gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);margin:6px 0}
+.rp .ir input{text-align:right}
+.rp .ir em{font-style:normal;font-size:12px;color:var(--text-muted)}
+.rp .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent)}
+.rp .lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px}
+.rp .lg span{display:flex;align-items:center;gap:6px}
+.rp .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.rp ul.b{margin:.25rem 0;padding-left:1.1rem;font-size:14px;line-height:1.65}
+.rp ul.b li{margin:.25rem 0}
+.rp .er{font-size:13px;color:var(--text-danger);margin:.5rem 0 0}
+.rp .up{color:var(--text-success)}
+.rp .dn{color:var(--text-danger)}
+</style>
+</style></head><body>
+<div class="rp">
+<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.1</h2>
+<p id="boot" class="sm">템플릿을 준비하는 중…</p>
+<div id="chk" class="sm"></div>
+<div id="verr"></div>
+<div id="rep"><p class="sm">아래 YAML 원문 칸에 report.yaml을 붙여 넣고 렌더링을 누르세요.</p></div>
+<h2>YAML 원문</h2>
+<textarea id="ya" rows="12" spellcheck="false" placeholder="report.yaml 내용을 여기에 붙여 넣으세요" style="font-family:var(--font-mono);font-size:12px;line-height:1.5"></textarea>
+<div style="margin:.5rem 0"><button id="reb">이 YAML로 렌더링</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<!-- 엔진과 YAML 검사. 화면(DOM)을 쓰지 않는다. tools/의 명령줄 도구가 이 블록을 그대로 읽어 실행한다. -->
+<script id="engine">
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tri(u,a,c,b){if(b<=a)return c;const fc=(c-a)/(b-a);return u<fc?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));}
+function dist(vs,px){vs.sort((a,b)=>a-b);const pc=x=>vs[Math.min(vs.length-1,Math.floor(x*vs.length))];let b=0;for(const v of vs)if(v<px)b++;return{p01:pc(0.01),p10:pc(0.1),p50:pc(0.5),p90:pc(0.9),p99:pc(0.99),pct:b/vs.length,n:vs.length,vs};}
+const REF=(function(){
+const D={rev0:710,g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,tax:23,taxT:27.5,rf:3.5,beta:1.4,erp:5,betaT:1.1,gT:3,roc:15,ic0:340,nc:197.6,q4:55,div:30,assoc:63.2,fvfa:26.2,ltf:34.7,mi:8.7,sc:5846.28,sp:802.37,vp:5,px:195600,pp:157500,days:42,pB:30,pM:50,pU:20,T:3,pay:50};
+const S={bear:{g1:15,m1:48,g2:-15,m2:30,g3:-30,m3:5,gr:4,mn:14,s2c:1.8,beta:1.5,roc:11},base:{g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,beta:1.4,roc:15},bull:{g1:36,m1:58,g2:8,m2:55,g3:-10,m3:30,gr:6,mn:28,s2c:2.2,beta:1.3,roc:18}};
+function model(p){
+const coe=(p.rf+p.beta*p.erp)/100,wT=(p.rf+p.betaT*p.erp)/100,gT=p.gT/100;
+if(wT<=gT||p.s2c<=0||p.roc<=0||(p.sc+p.sp)<=0||p.days<0||p.px<=0)return null;
+let rev=p.rev0,df=1,pv=0,ic=0;const rows=[];
+for(let y=1;y<=10;y++){
+let g,m;
+if(y===1){g=p.g1;m=p.m1}else if(y===2){g=p.g2;m=p.m2}else if(y===3){g=p.g3;m=p.m3}
+else if(y<=5){g=p.gr;m=p.m3+(p.mn-p.m3)*(y-3)/2}
+else{g=p.gr+(p.gT-p.gr)*(y-5)/5;m=p.mn}
+const w=y<=5?coe:coe+(wT-coe)*(y-5)/5;
+const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
+const prev=rev;rev=prev*(1+g/100);
+const ebit=rev*m/100,nopat=ebit*(1-t/100),re=Math.max(0,rev-prev)/p.s2c,f=nopat-re;
+df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
+rows.push({y:2026+y,rev,g,m,ebit,nopat,re,f,w,pvy,df});
+}
+const L=rows[9];
+const n11=L.rev*(1+gT)*p.mn/100*(1-p.taxT/100);
+const rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,op=pv+pvtv;
+const adj=p.nc+p.q4-p.div+p.assoc+p.fvfa+p.ltf-p.mi,eqY=op+adj;
+const stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub;
+const vp=p.vp/100,den=p.sc+p.sp/(1+vp),vc=eq*1e6/den;
+return {rows,coe,wT,pvtv,pv,op,eq,vc,vpf:vc/(1+vp),roic:L.nopat/(p.ic0+ic),den};
+}
+function implied(p){
+const f=x=>{const r=model(Object.assign({},p,{mn:x}));return r?r.vc-p.px:NaN;};
+let lo=-20,hi=80;
+if(!(f(lo)<0))return {v:-20};
+if(!(f(hi)>0))return {v:80};
+for(let i=0;i<50;i++){const md=(lo+hi)/2;if(f(md)>0)hi=md;else lo=md;}
+return {v:(lo+hi)/2};
+}
+function run(){
+const p=D,r=model(p),sv={};for(const n in S)sv[n]=model(Object.assign({},p,S[n])).vc;
+const wv=(p.pB*sv.bear+p.pM*sv.base+p.pU*sv.bull)/100,im=implied(p),u=rng(20261119),vs=[];
+for(let i=0;i<2000;i++){
+const q=Object.assign({},p,{g1:tri(u(),p.g1-20,p.g1,p.g1+10),m1:tri(u(),p.m1-12,p.m1,p.m1+5),g2:tri(u(),p.g2-20,p.g2,p.g2+12),m2:tri(u(),p.m2-15,p.m2,p.m2+10),g3:tri(u(),p.g3-15,p.g3,p.g3+20),m3:tri(u(),p.m3-10,p.m3,p.m3+10),mn:tri(u(),p.mn-7,p.mn,p.mn+8),beta:tri(u(),p.beta-0.25,p.beta,p.beta+0.25)});
+const x=model(q);if(x&&isFinite(x.vc))vs.push(x.vc);
+}
+const m=dist(vs,p.px);
+return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv.bear,bull:sv.bull,wv,m1:1-p.px/r.vc,m2:1-p.px/wv,imv:im.v,p10:m.p10,p50:m.p50,p90:m.p90,pct:m.pct,req:1-m.p10/m.p50,ret:(1+r.coe)*Math.pow(r.vc/p.px,1/p.T)-1,carry:p.pay/100*r.rows[0].f*1e6/r.den/p.px};
+}
+return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기자본 가치',tvs:'터미널 비중',roic:'투하자본이익률',bear:'비관 가치',bull:'낙관 가치',wv:'확률가중 가치',m1:'안전마진(기본)',m2:'안전마진(가중)',imv:'내재 이익률',p10:'하위 10%',p50:'중앙값',p90:'상위 10%',pct:'분포상 위치',req:'요구 안전마진',ret:'기대 연수익률',carry:'환원 수익률'}};
+})();
+const VE=(function(){
+const VER=1.1;
+const F=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const W=v=>isFinite(v)?F(Math.round(v/100)*100)+'원':'-';
+const PC=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
+const UNIT={'조원':1e12,'억원':1e8,'백만원':1e6};
+const grows=g=>Array.isArray(g)?g:(g.rows||[]);
+const brows=s=>Array.isArray(s.bridge)?s.bridge:(s.bridge.rows||[]);
+const arr=x=>x===undefined||x===null?[]:Array.isArray(x)?x:[x];
+function flat(s){const p={};for(const g in s.inputs)for(const r of grows(s.inputs[g]))p[r[0]]=r[2];for(const b of brows(s))p[b[0]]=b[2];return p;}
+function lab(s){const L={};for(const g in s.inputs)for(const r of grows(s.inputs[g]))L[r[0]]=r;return L;}
+function validate(s){
+const e=[],w=[];
+if(!s||typeof s!=='object')return {e:['YAML 최상위가 맵이 아닙니다.'],w};
+for(const k of ['meta','model','inputs','bridge','scenarios','analysis'])if(!s[k])e.push('필수 항목이 없습니다: '+k);
+if(e.length)return {e,w};
+if(s.template_version!==undefined&&Math.floor(s.template_version)!==Math.floor(VER))w.push('YAML의 template_version '+s.template_version+'이 템플릿 버전 '+VER+'과 맞지 않습니다.');
+if(!UNIT[s.meta.unit])e.push('meta.unit은 조원, 억원, 백만원 중 하나여야 합니다: '+s.meta.unit);
+if(!(s.meta.base_year>1900))e.push('meta.base_year가 없습니다.');
+const keys={};
+for(const g in s.inputs)grows(s.inputs[g]).forEach((r,i)=>{
+const at='inputs "'+g+'" '+(i+1)+'번째 행';
+if(!Array.isArray(r)||r.length<5){e.push(at+': [key, 이름, 기본값, 단위, step, 가정표 ID] 순서의 배열이어야 합니다.');return;}
+if(typeof r[0]!=='string')e.push(at+': 첫 칸(key)이 문자열이 아닙니다.');
+if(typeof r[2]!=='number')e.push(at+' ('+r[0]+'): 셋째 칸(기본값)이 숫자가 아닙니다. 열이 밀렸는지 확인하세요.');
+if(keys[r[0]])e.push(at+': key '+r[0]+'가 중복됩니다.');keys[r[0]]=1;});
+brows(s).forEach((b,i)=>{
+const at='bridge '+(i+1)+'번째 행';
+if(!Array.isArray(b)||b.length<4){e.push(at+': [key, 이름, 금액, 부호, 가정표 ID] 순서의 배열이어야 합니다.');return;}
+if(typeof b[2]!=='number')e.push(at+' ('+b[0]+'): 금액이 숫자가 아닙니다.');
+if(b[3]!==1&&b[3]!==-1)e.push(at+' ('+b[0]+'): 부호는 1 또는 -1이어야 합니다.');
+if(keys[b[0]])e.push(at+': key '+b[0]+'가 중복됩니다.');keys[b[0]]=1;});
+const k=s.model.explicit_years;
+if(!(k>=1&&k<=10))e.push('model.explicit_years는 1~10이어야 합니다.');
+const need=['rev0','gr','mn','s2c','tax','taxT','ic0','rf','beta','erp','betaT','gT','roc','sc','px','days','T','pay'];
+for(let y=1;y<=k;y++)need.push('g'+y,'m'+y);
+if(keys.dw||keys.dwT)need.push('kd');
+if(keys.sp)need.push('vp','pp');
+if(s.model.project)need.push('pj_start','pj_ramp','pj_rev','pj_m0','pj_m','pj_own','pj_roc');
+for(const n of need)if(!keys[n])e.push('엔진이 쓰는 입력값이 없습니다: '+n);
+let ps=0;
+arr(s.scenarios).forEach(x=>{ps+=x.prob;for(const q in x.set||{})if(!keys[q])e.push('시나리오 '+x.name+'의 set에 정의되지 않은 key: '+q);});
+if(arr(s.scenarios).length<2)e.push('시나리오는 2개 이상이어야 합니다.');
+if(Math.abs(ps-100)>0.01)e.push('시나리오 확률의 합이 100%가 아닙니다: '+ps);
+const A=s.analysis,SN=A.sensitivity,M=A.monte_carlo;
+if(!A.reverse_dcf||!keys[A.reverse_dcf.var])e.push('analysis.reverse_dcf.var가 입력값에 없습니다.');
+if(!SN||!SN.row||!SN.col||!keys[SN.row[0]]||!keys[SN.col[0]])e.push('analysis.sensitivity의 row 또는 col key가 입력값에 없습니다.');
+if(!M||!Array.isArray(M.vars))e.push('analysis.monte_carlo.vars가 없습니다.');
+else M.vars.forEach(v=>{if(!Array.isArray(v)||v.length!==3||!keys[v[0]])e.push('monte_carlo.vars 항목 오류: '+JSON.stringify(v));});
+arr(A.prob_alt).forEach(v=>{if(v.length!==arr(s.scenarios).length)e.push('prob_alt 항목의 길이가 시나리오 수와 다릅니다: '+JSON.stringify(v));});
+arr(s.catalysts).forEach((c,i)=>{if(!Array.isArray(c)||c.length<6)e.push('catalysts '+(i+1)+'번째 행: 열이 6개 이상이어야 합니다.');});
+return {e,w};
+}
+function engine(s,p){
+const k=s.model.explicit_years,cyc=s.model.cyclical,c=Math.max(5,k);
+const coe=(p.rf+p.beta*p.erp)/100,coeT=(p.rf+p.betaT*p.erp)/100,gT=p.gT/100;
+const dw=(p.dw||0)/100,dwT=(p.dwT===undefined?(p.dw||0):p.dwT)/100;
+const kd=(dw||dwT)?p.kd/100*(1-p.taxT/100):0;
+const w0=dw?coe*(1-dw)+kd*dw:coe,wT=dwT?coeT*(1-dwT)+kd*dwT:coeT;
+if(!(wT>gT)||!(p.s2c>0)||!(p.roc>0)||!(p.sc>0)||!(p.px>0)||!(p.days>=0))return null;
+let rev=p.rev0,df=1,pv=0,ic=0;const rows=[],mk=p['m'+k];
+for(let y=1;y<=10;y++){
+let g,m;
+if(y<=k){g=p['g'+y];m=p['m'+y]}
+else if(y<=5){g=p.gr;m=mk+(p.mn-mk)*(y-k)/(5-k)}
+else{g=p.gr+(p.gT-p.gr)*(y-c)/(10-c);m=p.mn}
+const w=y<=5?w0:w0+(wT-w0)*(y-5)/5;
+const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
+const prev=rev;rev=prev*(1+g/100);
+const ebit=rev*m/100,nopat=ebit*(1-t/100),d=rev-prev,re=(cyc?Math.max(0,d):d)/p.s2c+(p['xre'+y]||0),f=nopat-re;
+df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
+rows.push({y:s.meta.base_year+y,rev,g,m,t,ebit,nopat,re,f,w,pvy,df});
+}
+const L=rows[9],n11=L.rev*(1+gT)*p.mn/100*(1-p.taxT/100),rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,opb=pv+pvtv;
+let pj=null;
+if(s.model.project){
+if(!(p.pj_start>=1)||!(p.pj_ramp>=1)||!(p.pj_roc>0))return null;
+let a=0,rv=0;const pr=[];
+for(let y=1;y<=10;y++){
+const R=rows[y-1],cap=p['pj_cap'+y]||0,st=y-p.pj_start+1;
+let m=0;rv=0;
+if(st>=1){m=st>=p.pj_ramp?p.pj_m:p.pj_m0+(p.pj_m-p.pj_m0)*(st-1)/(p.pj_ramp-1);rv=p.pj_rev*Math.min(1,st/p.pj_ramp)*(st>p.pj_ramp?Math.pow(1+gT,st-p.pj_ramp):1);}
+const nop=rv*m/100*(1-R.t/100),f=nop-cap,x=f*R.df;a+=x;
+pr.push({y:R.y,rev:rv,m,nop,cap,f,pv:x});
+}
+const n=rv*(1+gT)*p.pj_m/100*(1-p.taxT/100),tvp=n*(1-Math.min(1,Math.max(0,gT/(p.pj_roc/100))))/(wT-gT)*L.df;
+pj={pv:a,tv:tvp,val:(a+tvp)*p.pj_own/100,rows:pr};
+}
+const op=pj?opb+pj.val:opb;
+let adj=0;for(const b of brows(s))adj+=b[3]*p[b[0]];
+const eqY=op+adj,stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub,vp=(p.vp||0)/100,den=p.sp>0?p.sc+p.sp/(1+vp):p.sc,u=UNIT[s.meta.unit]/1e6,vc=eq*u/den;
+return {rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
+}
+function implied(s,p){
+const R=s.analysis.reverse_dcf,f=x=>{const r=engine(s,Object.assign({},p,{[R.var]:x}));return r?r.vc-p.px:NaN;};
+let lo=R.lo,hi=R.hi;
+if(!(f(lo)<0))return {v:lo,t:F(lo,0)+'% 이하'};
+if(!(f(hi)>0))return {v:hi,t:F(hi,0)+'% 이상'};
+for(let i=0;i<50;i++){const md=(lo+hi)/2;if(f(md)>0)hi=md;else lo=md;}
+const v=(lo+hi)/2;return {v,t:F(v,1)+'%'};
+}
+function scen(s,p){const o={};for(const x of s.scenarios){const r=engine(s,Object.assign({},p,x.set));o[x.id]=r?r.vc:NaN;}return o;}
+function wavg(s,sv,pr){let a=0;for(const x of s.scenarios)a+=pr[x.id]*sv[x.id];return a/100;}
+function mcRun(s,p,seed){
+const M=s.analysis.monte_carlo,u=rng(seed),vs=[];
+for(let i=0;i<M.n;i++){const q=Object.assign({},p);for(const v of M.vars)q[v[0]]=tri(u(),p[v[0]]+v[1],p[v[0]],p[v[0]]+v[2]);const r=engine(s,q);if(r&&isFinite(r.vc))vs.push(r.vc);}
+return vs.length?dist(vs,p.px):null;
+}
+function summary(s,p){
+const r=engine(s,p),sv=scen(s,p),pr={},S=s.scenarios;S.forEach(x=>pr[x.id]=x.prob);
+const wv=wavg(s,sv,pr),im=implied(s,p),m=mcRun(s,p,s.analysis.monte_carlo.seed)||{};
+return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv[S[0].id],bull:sv[S[S.length-1].id],wv,m1:1-p.px/r.vc,m2:1-p.px/wv,imv:im.v,p10:m.p10,p50:m.p50,p90:m.p90,pct:m.pct,req:1-m.p10/m.p50,ret:(1+r.coe)*Math.pow(r.vc/p.px,1/p.T)-1,carry:p.pay/100*r.f1*r.u/r.den/p.px};
+}
+function warnings(s,p,r){
+const ws=[],by=s.meta.base_year;
+if(p.gT>p.rf)ws.push('영구성장률이 무위험이자율보다 높습니다.');
+if(r.pvtv/r.opb>0.75)ws.push('터미널 가치 비중이 75%를 넘습니다.');
+if(r.roic>0.5)ws.push((by+10)+'년 투하자본이익률이 50%를 넘습니다.');
+if(r.pj&&p.pj_start+p.pj_ramp-1>10)ws.push('신규 사업이 10년 안에 정상 가동에 이르지 못합니다.');
+if(r.eq<=0)ws.push('자기자본 가치가 0 이하입니다.');
+return ws;
+}
+function selfCheck(){
+const D=REF.D,S=REF.S,bk=[['nc',1],['q4',1],['div',-1],['assoc',1],['fvfa',1],['ltf',1],['mi',-1]],skip={pB:1,pM:1,pU:1};
+bk.forEach(x=>skip[x[0]]=1);
+const spec={meta:{unit:'조원',base_year:2026},model:{explicit_years:3,cyclical:true},
+inputs:{a:Object.keys(D).filter(k=>!skip[k]).map(k=>[k,k,D[k],'',1,''])},
+bridge:bk.map(x=>[x[0],x[0],D[x[0]],x[1],'']),
+scenarios:[{id:'bear',name:'비관',prob:D.pB,set:S.bear},{id:'base',name:'기본',prob:D.pM,set:S.base},{id:'bull',name:'낙관',prob:D.pU,set:S.bull}],
+analysis:{reverse_dcf:{var:'mn',lo:-20,hi:80},monte_carlo:{n:2000,seed:20261119,vars:[['g1',-20,10],['m1',-12,5],['g2',-20,12],['m2',-15,10],['g3',-15,20],['m3',-10,10],['mn',-7,8],['beta',-0.25,0.25]]}}};
+const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
+for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
+return {tot,n,bad,ref:a,tpl:b};
+}
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,mcRun,summary,warnings,selfCheck};
+})();
+</script>
+<!-- 화면. 위 블록의 VE를 쓴다. -->
+<script id="ui">
+function TPL(){
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,mcRun,warnings}=VE;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg=x=>(x>0?'+':'')+x;
+function inline(t,D){
+let s=esc(t===undefined||t===null?'':t);
+s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
+s=s.replace(/\{\{in\.(\w+)\}\}/g,(m,k)=>D&&k in D?String(D[k]):m);
+return s.replace(/\{\{(\w+)\}\}/g,'<span data-k="$1">-</span>');
+}
+const isDark=document.documentElement.dataset.mode?document.documentElement.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const tick=(getComputedStyle(document.documentElement).getPropertyValue('--text-muted')||'').trim()||'#898781';
+const grid=isDark?'#2c2c2a':'#e1e0d9',BLUE=isDark?'#3987e5':'#2a78d6',ORG=isDark?'#d95926':'#eb6834',GRAY=isDark?'#5F5E5A':'#B4B2A9';
+const ORGF='rgba(235,104,52,0.12)';
+if(window.Chart){Chart.defaults.color=tick;Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;}
+const OPT=f=>({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:tick,autoSkip:true,maxRotation:0}},y:{grid:{color:grid},ticks:{color:tick,callback:f}}}});
+let SPEC=null,SEED=0,MCR=null,CUR=null,CH=[],PEND=[],VALS={},cP=null,cM=null;
+const mc=(l,v,sh)=>'<div class="mc"><div class="ml">'+esc(l)+'</div><div class="mv">'+v+'</div>'+(sh?'<div class="sm">'+sh+'</div>':'')+'</div>';
+const row=(id,l,v,u,st)=>'<label class="ir"><span>'+esc(l)+'</span><input id="'+id+'" type="number" step="'+st+'" value="'+v+'"><em>'+esc(u)+'</em></label>';
+const ul=(l,D)=>'<ul class="b" style="font-size:13px">'+arr(l).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul>';
+function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr>'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map(x=>'<td>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
+function chartBox(v){
+const id='ch'+PEND.length,L=v.legend||[];PEND.push([id,v]);
+const lg=v.kind==='bar_line'?'<span><span class="sw" style="background:'+GRAY+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[1]||'')+'</span><span><span style="width:16px;border-top:2px dashed '+ORG+';display:inline-block"></span>'+esc(L[2]||'')+'</span>':'<span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>'+esc(L[1]||'')+'</span>';
+return '<div class="lg">'+lg+'</div><div style="position:relative;width:100%;height:'+(v.height||240)+'px"><canvas id="'+id+'" role="img" aria-label="'+esc(v.alt||'')+'">'+esc(v.alt||'')+'</canvas></div>';
+}
+function mkChart(id,v){
+const f=x=>x+(v.unit||'');
+if(v.kind==='bar_line'){const n=v.bars.length;return new Chart($(id),{type:'bar',data:{labels:v.labels,datasets:[{type:'bar',data:v.bars,backgroundColor:v.bars.map((_,i)=>v.highlight_last&&i===n-1?BLUE:GRAY),borderRadius:4,maxBarThickness:24},{type:'line',data:Array(n).fill(v.line),borderColor:ORG,borderDash:[5,4],borderWidth:2,pointRadius:0}]},options:OPT(f)});}
+return new Chart($(id),{type:'bar',data:{labels:v.labels,datasets:[{data:v.a,backgroundColor:BLUE,borderRadius:4,maxBarThickness:22},{data:v.b,backgroundColor:ORGF,borderColor:ORG,borderWidth:2,borderRadius:4,maxBarThickness:22}]},options:OPT(f)});
+}
+function blocks(bs,D){
+let h='';
+for(const b of arr(bs)){
+const k=Object.keys(b)[0],v=b[k];
+if(k==='p')h+='<p>'+inline(v,D)+'</p>';
+else if(k==='note')h+='<p class="sm" style="margin-top:.75rem">'+inline(v,D)+'</p>';
+else if(k==='h')h+='<h3>'+inline(v,D)+'</h3>';
+else if(k==='callout')h+='<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0">'+inline(v,D)+'</p></div>';
+else if(k==='table')h+=tbl(v,D);
+else if(k==='cards')h+='<div class="g2" style="margin-top:12px">'+v.map(c=>'<div class="cd"><h3 style="margin:0 0 .4rem">'+inline(c.t,D)+'</h3>'+(c.text?'<p class="sm" style="margin:0">'+inline(c.text,D)+'</p>':'')+(c.list?ul(c.list,D):'')+'</div>').join('')+'</div>';
+else if(k==='cols')h+='<div class="g3">'+v.map(c=>'<div class="cd"'+(c.accent?' style="border:2px solid var(--border-accent)"':'')+'><div class="ml" style="margin-bottom:.4rem">'+(c.icon?'<i class="ti ti-'+esc(c.icon)+'" aria-hidden="true"></i> ':'')+inline(c.t,D)+'</div>'+ul(c.list,D)+'</div>').join('')+'</div>';
+else if(k==='metrics')h+='<div class="gr" style="margin-top:12px">'+v.map(x=>mc(x[0],esc(x[1]),x[2]?inline(x[2],D):'')).join('')+'</div>';
+else if(k==='list')h+=ul(v,D);
+else if(k==='chart')h+=chartBox(v);
+}
+return h;
+}
+function caseOf(p){
+const d=flat(SPEC),eq=(a,b)=>Math.abs(a-b)<1e-9;
+let same=true;for(const k in d)if(!eq(p[k],d[k])){same=false;break;}
+if(same)return {name:'기본 시나리오',short:'기본',base:true};
+for(const x of SPEC.scenarios){const t=Object.assign({},d,x.set);let ok=true;for(const k in d)if(!eq(p[k],t[k])){ok=false;break;}if(ok)return {name:x.name+' 시나리오',short:x.name,base:false};}
+return {name:'현재 가정',short:'현재 가정',base:false};
+}
+function render(s){
+SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
+const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
+SEED=M.seed;
+let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(m.valuation_date?'평가 시점 '+m.valuation_date+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
+h+='<h1 style="font-size:22px;font-weight:500;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 가치평가 보고서: 다모다란 방식')+'</h1>';
+h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 가정에 기반한 내재가치 추정이며, 특정 증권의 매수·매도를 권유하지 않습니다. 가정이 달라지면 결과도 크게 달라질 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' '+(n0+3)+'장의 계산기에서 모든 가정을 바꿀 수 있고 보고서 곳곳의 수치가 함께 다시 계산됩니다.</p>';
+if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
+h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
+h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'<div class="mc"><div class="ml"><span data-k="case_label">-</span></div><div class="mv"><span data-k="base_value">-</span></div><div class="sm"><span data-k="base_up">-</span></div></div>'+mc('확률가중 주당가치','<span data-k="weighted">-</span>','<span data-k="w_mos">-</span>')+'</div>';
+if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+s.summary.map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
+for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D);
+h+='<h2>'+N(1)+'촉매 진단</h2><p>촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치를 계산하는 재료가 아니라 가격이 움직이는 경로에 속하므로, 주당가치나 할인율에 따로 더하지 않습니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로만 반영합니다. 아래 확률은 계산기를 돌리기 전에 기록한 값입니다.</p>';
+h+=tbl({text:true,head:['ID','유형','촉매','작용 대상','확인 시점','확률','근거 (등급)'].slice(0,Math.max(6,...arr(s.catalysts).map(c=>c.length))),rows:arr(s.catalysts)},D);
+if(cn.excluded||cn.to_scenarios)h+='<div class="g2" style="margin-top:12px">'+(cn.excluded?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매로 보지 않은 항목</h3>'+ul(cn.excluded,D)+'</div>':'')+(cn.to_scenarios?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매에서 시나리오 확률로</h3><p class="sm" style="margin:0">'+inline(cn.to_scenarios,D)+'</p></div>':'')+'</div>';
+h+='<h2>'+N(2)+'스토리에서 숫자로</h2>'+(st.text?'<p>'+inline(st.text,D)+'</p>':'')+(st.map?tbl({text:true,head:['이야기','숫자 (기본 가정)','근거 (1·2등급)','촉매'],rows:st.map},D):'')+(st.check?'<p class="sm" style="margin-top:.75rem">'+inline(st.check,D)+'</p>':'');
+h+='<h2>'+N(3)+'가치평가 계산기</h2>'+(va.intro?'<p class="sm">'+inline(va.intro,D)+'</p>':'');
+h+='<div id="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0 1rem">'+S.map(x=>'<button data-s="'+esc(x.id)+'">'+esc(x.name)+' 시나리오</button>').join('')+'<button data-s=""><i class="ti ti-refresh" aria-hidden="true"></i> 처음 값으로</button></div><div class="g2">';
+let mosIn='';
+for(const g in s.inputs){const G=s.inputs[g],body=grows(G).map(r=>row('in_'+r[0],r[1],r[2],r[3],r[4])).join('');
+if(!Array.isArray(G)&&G.place==='mos'){mosIn+=body;continue;}
+h+='<div class="cd"><div class="ml" style="margin-bottom:4px">'+esc(g)+'</div>'+body+(Array.isArray(G)?'':arr(G.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div>';}
+h+='<div class="cd"><div class="ml" style="margin-bottom:4px">주주 몫으로 넘어가기 (자본 브릿지)</div>'+brows(s).map(b=>row('in_'+b[0],(b[3]<0?'− ':'+ ')+b[1],b[2],U,'any')).join('')+(Array.isArray(s.bridge)?'':arr(s.bridge.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div></div>';
+h+='<p id="err" class="er"></p><p id="warn" style="font-size:13px;color:var(--text-warning);margin:.25rem 0 0"></p>';
+h+='<div class="cd" style="margin-top:1rem"><div class="ml" id="vLbl">보통주 1주당 내재가치 (주가 기준일 기준)</div><div id="vC" style="font-family:var(--font-voice);font-size:48px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums lining-nums">-</div><div class="sm" id="vMsg" style="margin-top:.25rem">-</div><div class="gr" id="vG" style="margin-top:12px"></div></div>';
+h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></div><h3>연도별 추정 ('+U+')</h3><div class="tw"><table class="t" id="ptb"></table></div><div id="pjw"></div>';
+h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div>';
+h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p></div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
+h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2><h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
+h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
+h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률 (촉매 등록부에서 도출)</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p>'+(A.prob_note?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>';
+h+='<h3>몬테카를로 시뮬레이션</h3><p class="sm">아래 변수를 계산기 값을 최빈값으로 한 삼각분포에서 '+F(M.n)+'번 뽑습니다. 범위는 '+esc(M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', '))+'입니다. '+inline(M.note||'',D)+' 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p><button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button><div class="gr" id="mcG"></div>';
+h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+'"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+'"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="몬테카를로 시뮬레이션으로 얻은 보통주 1주당 가치의 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율에 들어 있으므로 할인율을 더 올려 반영하지 않습니다.</p><div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:14px;color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
+let n=7;
+if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
+if(s.views){h+='<h2>'+N(n++)+'다른 시각 (외부 의견)</h2><p class="sm">이 장의 수치는 제3자의 전망이며 계산기 입력값으로 쓰지 않았습니다.</p>'+(s.views.table?tbl({text:true,head:['출처 (작성일)','전망 항목','외부 전망','본 보고서 가정','차이의 원인'],rows:s.views.table},D):'')+'<div class="g2" style="margin-top:12px">'+(s.views.bull?'<div class="cd"><h3 style="margin:0 0 .4rem">강세 논거</h3><p class="sm" style="margin:0">'+inline(s.views.bull,D)+'</p></div>':'')+(s.views.bear?'<div class="cd"><h3 style="margin:0 0 .4rem">약세 논거</h3><p class="sm" style="margin:0">'+inline(s.views.bear,D)+'</p></div>':'')+'</div>';}
+if(s.conclusion){h+='<h2>'+N(n++)+'결론</h2>'+arr(s.conclusion.text).map(x=>'<p>'+inline(x,D)+'</p>').join('')+(s.conclusion.limits?'<p class="sm">'+inline(s.conclusion.limits,D)+'</p>':'');}
+if(s.sources||s.assumptions){h+='<h2>'+N(n++)+'출처와 가정표</h2>'+(s.sources?'<h3>출처</h3>'+ul(s.sources,D):'')+(s.assumptions?'<h3>가정표</h3>'+tbl({text:true,head:['ID','입력값','기본값','근거와 산출 방식','등급'],rows:s.assumptions},D):'');}
+$('rep').innerHTML=h;
+$('rep').querySelectorAll('input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',runMc);});
+$('btns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+const id=b.dataset.s,d=flat(SPEC);
+for(const k in d)$('in_'+k).value=d[k];
+if(id){const x=SPEC.scenarios.find(z=>z.id===id);for(const k in x.set)$('in_'+k).value=x.set[k];}
+else SPEC.scenarios.forEach(z=>$('pr_'+z.id).value=z.prob);
+calc();runMc();}));
+$('mcBtn').addEventListener('click',()=>{SEED++;runMc();});
+if(window.Chart){
+for(const x of PEND)try{CH.push(mkChart(x[0],x[1]));}catch(e){}
+cP=new Chart($('cP'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:BLUE,borderRadius:4,maxBarThickness:20},{data:[],backgroundColor:ORGF,borderColor:ORG,borderWidth:2,borderRadius:4,maxBarThickness:20}]},options:OPT(v=>v+U.charAt(0))});
+cM=new Chart($('cM'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:3,barPercentage:0.95,categoryPercentage:1}]},options:OPT(v=>v)});
+CH.push(cP,cM);
+}
+calc();runMc();
+}
+function fill(){$('rep').querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k in VALS)e.textContent=VALS[k];});}
+function read(){const p={},d=flat(SPEC);for(const k in d){const v=parseFloat($('in_'+k).value);if(!isFinite(v))return null;p[k]=v;}return p;}
+function probs(){const o={};let sum=0,ok=true;for(const x of SPEC.scenarios){const v=parseFloat($('pr_'+x.id).value);if(!isFinite(v)||v<0)ok=false;o[x.id]=v;sum+=v;}return {o,sum,ok:ok&&Math.abs(sum-100)<0.01};}
+function calc(){
+const s=SPEC,p=read(),E=$('err');
+if(!p){E.textContent='모든 칸에 숫자를 입력하세요.';return;}
+const r=engine(s,p);
+if(!r){E.textContent='안정기 자본비용은 영구성장률보다 커야 하고, 매출 대비 투하자본 비율·투하자본이익률·주식 수·현재가는 0보다, 기간(일)은 0 이상이어야 합니다.';return;}
+E.textContent='';
+const U=s.meta.unit,dd=U==='조원'?1:0,A=v=>F(v,dd),Lb=lab(s),ws=warnings(s,p,r),by=s.meta.base_year,S=s.scenarios,c=caseOf(p);
+$('warn').textContent=ws.length?'참고: '+ws.join(' '):'';
+$('stateNote').textContent=c.base?'':'계산기가 기본 가정과 다릅니다 ('+c.name+' 적용 중). 요약, 안전마진, 결론의 수치는 지금 계산기 값으로 다시 계산된 것입니다. 기본 가정으로 돌아가려면 계산기의 "처음 값으로"를 누르세요.';
+const up=r.vc/p.px-1,ratio=p.px/r.vc;
+$('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) · '+c.name;
+$('vC').textContent=W(r.vc);
+$('vMsg').textContent='현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.';
+$('vG').innerHTML=mc('현재가 대비',PC(up))+mc('가격 ÷ 가치',F(ratio*100,0)+'%')+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
+let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
+for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
+h+='<tr><td>터미널</td><td colspan="6" style="text-align:left;color:var(--text-secondary)">'+(by+11)+'년 세후영업이익 '+A(r.n11)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+A(r.f11)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+A(r.pvtv)+'</td></tr>';
+$('ptb').innerHTML=h;
+if(r.pj){h='<h3>신규 사업 블록 ('+U+')</h3><div class="tw"><table class="t"><tr><th>연도</th><th>매출</th><th>이익률</th><th>세후 영업이익</th><th>투자</th><th>FCFF</th><th>현재가치</th></tr>';
+for(const x of r.pj.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.m,1)+'%</td><td>'+A(x.nop)+'</td><td>'+A(x.cap)+'</td><td>'+A(x.f)+'</td><td>'+A(x.pv)+'</td></tr>';
+$('pjw').innerHTML=h+'<tr><td>터미널</td><td colspan="5" style="text-align:left;color:var(--text-secondary)">지분율 적용 전</td><td>'+A(r.pj.tv)+'</td></tr></table></div>';}else $('pjw').innerHTML='';
+if(cP){cP.data.labels=r.rows.map(x=>String(x.y));cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*10)/10);cP.update('none');}
+const im=implied(s,p),R=s.analysis.reverse_dcf,base=p[R.var],B=R.benchmark,nm=R.name||Lb[R.var][1],bl=R.benchmark_label||'비교 기준';
+$('impS').textContent='다른 가정을 그대로 두면 현재 주가가 정당화되는 값은 '+nm+' '+im.t+'입니다. '+(R.context||'');
+let jv;
+if(R.judge===false)jv=R.note||'자동 판정을 하지 않습니다.';
+else if(base>B){
+if(im.v<B)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'%보다 낮습니다. 관련 촉매는 가격에 반영되지 않은 것으로 판정합니다.';
+else if(im.v<base)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'%와 계산기 가정 '+F(base,1)+'% 사이입니다. 부분 반영으로 판정합니다.';
+else jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'% 이상입니다. 이미 반영된 것으로 판정합니다.';
+}else{
+if(im.v>=B)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'% 이상입니다. 가격은 과거 수준이 유지된다고 보고 있어, 하락 요인은 반영되지 않은 것으로 판정합니다.';
+else if(im.v>=base)jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'%와 '+bl+' '+F(B,1)+'% 사이입니다. 하락 요인이 부분 반영된 것으로 판정합니다.';
+else jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'%보다 낮습니다. 가격은 이 보고서보다 큰 하락을 반영하고 있는 것으로 판정합니다.';
+}
+const SN=s.analysis.sensitivity,rk=SN.row[0],ck=SN.col[0];
+h='<tr><th>'+esc(Lb[rk][1])+' / '+esc(Lb[ck][1])+'</th>'+SN.col[1].map(x=>'<th>'+F(p[ck]+x,2)+'</th>').join('')+'</tr>';
+for(const a of SN.row[1]){h+='<tr><td>'+F(p[rk]+a,1)+esc(Lb[rk][3])+'</td>';for(const b of SN.col[1]){const x=engine(s,Object.assign({},p,{[rk]:p[rk]+a,[ck]:p[ck]+b})),v=x?x.vc:NaN,u2=v>=p.px;h+='<td class="'+(u2?'up':'dn')+'">'+(u2?'▲ ':'▼ ')+(isFinite(v)?F(Math.round(v/1000)*1000):'-')+'</td>';}h+='</tr>';}
+$('sens').innerHTML=h;
+const sv=scen(s,p),P=probs(),keys=[];
+S.forEach(x=>Object.keys(x.set).forEach(k=>{if(!keys.includes(k))keys.push(k);}));
+h='<tr><th>입력값</th>'+S.map(x=>'<th>'+esc(x.name)+'</th>').join('')+'</tr>';
+for(const k of keys)h+='<tr><td>'+esc(Lb[k][1])+'</td>'+S.map(x=>'<td>'+(k in x.set?x.set[k]:Lb[k][2])+esc(Lb[k][3])+'</td>').join('')+'</tr>';
+h+='<tr><td>보통주 1주당 가치</td>'+S.map(x=>'<td>'+W(sv[x.id])+'</td>').join('')+'</tr><tr><td>현재가 대비</td>'+S.map(x=>'<td>'+PC(sv[x.id]/p.px-1)+'</td>').join('')+'</tr>';
+$('scn').innerHTML=h;
+$('perr').textContent=P.ok?'':'확률은 0 이상이고 합이 100%여야 합니다. 현재 합계 '+F(P.sum,1)+'%';
+const wv=P.ok?wavg(s,sv,P.o):NaN;
+$('wV').textContent=W(wv);
+$('wU').textContent=P.ok?'현재가 대비 '+PC(wv/p.px-1)+', 가격은 이 가치의 '+F(p.px/wv*100,0)+'%':'-';
+h='<tr><th>확률 ('+S.map(x=>esc(x.name)).join('·')+')</th><th>가중 가치</th><th>안전마진</th></tr>';
+const combos=arr(s.analysis.prob_alt).slice();combos.splice(1,0,S.map(x=>x.prob));
+for(const w of combos){let v=0;S.forEach((x,i)=>v+=w[i]*sv[x.id]);v/=100;h+='<tr><td>'+w.join(' · ')+'</td><td>'+W(v)+'</td><td>'+F((1-p.px/v)*100,1)+'%</td></tr>';}
+$('palt').innerHTML=h;
+Object.assign(VALS,{case:c.name,case_short:c.short,case_label:c.name+' 주당가치',base_value:W(r.vc),base_up:'현재가 대비 '+PC(up),ratio:F(ratio*100,0)+'%',range:S[0].name+' '+W(sv[S[0].id])+'에서 '+S[S.length-1].name+' '+W(sv[S[S.length-1].id]),weighted:W(wv),w_ratio:P.ok?F(p.px/wv*100,0)+'%':'-',w_mos:P.ok?'안전마진 '+F((1-p.px/wv)*100,1)+'%':'-',implied:im.t,judgment:jv,op_y1:A(r.rows[0].ebit)+U,rev_y1:F(r.rows[0].rev,0)+U});
+CUR={p,r,sv,wv,ok:P.ok,c};
+mos();
+}
+function mos(){
+if(!CUR)return;
+const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,tok=p.T>0&&p.pay>=0&&p.pay<=100,by=SPEC.meta.base_year;
+const bt=bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높아, '+S0.name+' 시나리오가 실현되면 이 마진은 사라집니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다도 '+F(-bd*100,1)+'% 낮습니다.';
+VALS.mos_summary=cs+' 가치 대비 '+F(m1*100,1)+'%'+(CUR.ok?', 확률가중 가치 대비 '+F(m2*100,1)+'%':'')+'입니다. '+bt;
+let h=mc(cs+' 가치 대비',F(m1*100,1)+'%')+mc('확률가중 가치 대비',CUR.ok?F(m2*100,1)+'%':'-'),v=bt;
+if(MCR){const req=1-MCR.p10/MCR.p50,cur=1-p.px/MCR.p50;
+h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
+v='요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 '+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+bt;}
+$('mosG').innerHTML=h;$('mosS').textContent=v;
+$('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.';
+h=mc(S0.name+' 시나리오 가치 대비 현재가',PC(bd),S0.name+' 가치 '+W(bear))+mc('주당 현금·비영업자산',W(r.adj*r.u/r.den),'영업가치를 0으로 볼 때의 하한');
+if(tok){const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
+if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc((by+1)+'년 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+(by+1)+'년 FCFF의 '+F(p.pay,0)+'%');}
+else h+=mc((by+1)+'년 환원 수익률 (가정)','해당 없음',(by+1)+'년 FCFF가 음수 (투자기)');
+h+=mc('수렴 시 기대 연수익률',PC(ret(p.T)),F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0));}
+$('mosD').innerHTML=h;
+fill();
+}
+function runMc(){
+const p=read();if(!p||!engine(SPEC,p))return;
+MCR=mcRun(SPEC,p,SEED);
+if(!MCR){$('mcG').innerHTML='';return;}
+$('mcG').innerHTML=mc('하위 10%',W(MCR.p10))+mc('중앙값',W(MCR.p50))+mc('상위 10%',W(MCR.p90))+mc('가치가 현재가보다 높을 확률',F((1-MCR.pct)*100,0)+'%');
+if(cM){const lo=MCR.p01,hi=MCR.p99,B=24,stp=(hi-lo)/B||1,cnt=new Array(B).fill(0);
+for(const v of MCR.vs){if(v<lo||v>hi)continue;let k=Math.floor((v-lo)/stp);if(k>=B)k=B-1;if(k<0)k=0;cnt[k]++;}
+const mids=cnt.map((_,k)=>lo+stp*(k+0.5));
+cM.data.labels=mids.map(x=>F(x/10000,1)+'만');cM.data.datasets[0].data=cnt;cM.data.datasets[0].backgroundColor=mids.map(x=>x<p.px?GRAY:BLUE);cM.update('none');}
+mos();
+}
+function show(text){
+const V=$('verr');V.innerHTML='';
+if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습니다.</p>';return false;}
+let s;
+try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
+const c=validate(s);
+if(c.w.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+c.w.map(esc).join(' ')+'</p>';
+if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
+try{render(s);}catch(e){V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
+return true;
+}
+return {show,$,esc,VER};
+}
+(function(){
+const boot=document.getElementById('boot');
+if(!window.jsyaml||!window.Chart){boot.textContent='필요한 라이브러리(js-yaml, Chart.js)를 불러오지 못했습니다. 새로고침해 보세요.';if(!window.jsyaml)return;}
+else boot.textContent='';
+const T=TPL(),$=T.$;
+$('reb').addEventListener('click',()=>{T.show($('ya').value);});
+try{
+const c=VE.selfCheck();
+const kb=(Array.from(document.querySelectorAll('script:not([src])')).reduce((a,x)=>a+new TextEncoder().encode(x.textContent).length,0)/1024).toFixed(1);
+$('chk').innerHTML='<div class="cd" style="margin-bottom:1rem"><div class="ml">템플릿 '+T.VER+' 자체 점검</div><p class="sm" style="margin:.25rem 0 0">삼성전자 원본 계산 코드와 대조: '+c.tot+'개 항목 중 '+c.n+'개 일치'+(c.bad.length?'. 어긋난 항목: '+T.esc(c.bad.join(', ')):'')+'. 템플릿 코드 '+kb+'KB.</p></div>';
+}catch(e){$('chk').textContent='자체 점검을 실행하지 못했습니다: '+e.message;}
+if($('ya').value.trim())T.show($('ya').value);
+})();
+</script>
+</body></html>

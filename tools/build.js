@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// 보고서 빌드. YAML을 템플릿에 넣은 단독 HTML을 dist/에 만든다.
+//   node tools/build.js reports/<회사>_<기준분기>.yaml [-o dist/이름.html]
+// YAML 검사를 통과하지 못하면 만들지 않는다.
+// 만든 파일은 열자마자 보고서를 그린다. Chart.js, js-yaml, 아이콘 글꼴은 CDN에서 받으므로 인터넷이 필요하다.
+const fs = require('fs');
+const path = require('path');
+const { ROOT, readTemplate, loadEngine, loadSpec, evaluate, round100 } = require('./lib');
+
+const args = process.argv.slice(2);
+const oi = args.indexOf('-o');
+const outArg = oi >= 0 ? args[oi + 1] : null;
+const file = args.find((a, i) => !a.startsWith('-') && (oi < 0 || i !== oi + 1));
+if (!file || (oi >= 0 && !outArg)) {
+  console.error('사용법: node tools/build.js <report.yaml> [-o dist/이름.html]');
+  process.exit(2);
+}
+
+const { VE } = loadEngine();
+const loaded = loadSpec(file);
+const res = loaded.error ? { errors: [loaded.error], warnings: [] } : evaluate(VE, loaded.spec);
+res.warnings.forEach(x => console.log('경고: ' + x));
+if (res.errors.length) {
+  console.error('YAML 검사 오류 ' + res.errors.length + '건. 빌드하지 않았습니다.');
+  res.errors.forEach(x => console.error('  ' + x));
+  process.exit(1);
+}
+
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const m = loaded.spec.meta;
+const title = m.title || m.company + ' 가치평가 보고서: 다모다란 방식';
+let html = readTemplate();
+const sub = (re, fn, what) => {
+  if (!re.test(html)) throw new Error('템플릿에서 ' + what + '을(를) 찾지 못했습니다.');
+  html = html.replace(re, fn);
+};
+sub(/<title>[^<]*<\/title>/, () => '<title>' + esc(title) + '</title>', '<title>');
+// textarea는 첫 줄바꿈 하나를 버리므로 줄바꿈을 하나 넣어 원문을 그대로 지킨다.
+sub(/(<textarea id="ya"[^>]*>)<\/textarea>/, (_, open) => open + '\n' + esc(loaded.text) + '</textarea>', 'YAML 입력칸');
+
+const out = path.resolve(outArg || path.join(ROOT, 'dist', path.basename(file).replace(/\.ya?ml$/, '') + '.html'));
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, html);
+console.log('만들었습니다: ' + path.relative(process.cwd(), out) + ' (' + (Buffer.byteLength(html) / 1024).toFixed(1) + 'KB)');
+console.log('입력 기본값 ' + VE.W(round100(res.base)) + ', ' + res.scenarios.map(x => x.name + ' ' + VE.W(x.value)).join(', '));

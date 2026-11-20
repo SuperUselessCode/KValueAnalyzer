@@ -1,0 +1,21 @@
+{
+  "name": "valuation_bot",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "check": "node tools/check.js",
+    "test": "node tools/regress.js",
+    "build": "node tools/build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

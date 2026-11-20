@@ -1,0 +1,33 @@
+{
+  "note": "주당가치는 100원 단위로 반올림한 값. 템플릿 1.1 기준. 값이 null이면 아직 확인되지 않은 것이다.",
+  "cases": [
+    {
+      "name": "삼성전자 2026년 3분기",
+      "fixture": "samsung_2026Q3.yaml",
+      "base": 295200,
+      "bear": 171700,
+      "status": "확인됨. 템플릿 자체 점검이 원본 계산 코드와 18개 지표를 대조한다"
+    },
+    {
+      "name": "파마리서치 2026년 3분기",
+      "fixture": "pharmaresearch_2026Q3.yaml",
+      "base": 415200,
+      "bear": 222000,
+      "status": "확인됨"
+    },
+    {
+      "name": "가상기업 A",
+      "fixture": "company_a.yaml",
+      "base_unrounded": 57485,
+      "tolerance_pct": 0.5,
+      "status": "확인됨. 수기 계산과 대조"
+    },
+    {
+      "name": "고려아연 모양",
+      "fixture": "koreazinc_shape.yaml",
+      "base": null,
+      "bear": null,
+      "status": "미확인. 구조 점검용이며 입력값 다수가 가정"
+    }
+  ]
+}
