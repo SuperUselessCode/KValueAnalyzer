@@ -67,7 +67,7 @@ body>.rp{max-width:880px;margin:0 auto}
 </style>
 </style></head><body>
 <div class="rp">
-<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.1</h2>
+<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.3</h2>
 <p id="boot" class="sm">템플릿을 준비하는 중…</p>
 <div id="chk" class="sm"></div>
 <div id="verr"></div>
@@ -132,7 +132,7 @@ return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv.bear,bull:
 return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기자본 가치',tvs:'터미널 비중',roic:'투하자본이익률',bear:'비관 가치',bull:'낙관 가치',wv:'확률가중 가치',m1:'안전마진(기본)',m2:'안전마진(가중)',imv:'내재 이익률',p10:'하위 10%',p50:'중앙값',p90:'상위 10%',pct:'분포상 위치',req:'요구 안전마진',ret:'기대 연수익률',carry:'환원 수익률'}};
 })();
 const VE=(function(){
-const VER=1.1;
+const VER=1.3;
 const F=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
 const W=v=>isFinite(v)?F(Math.round(v/100)*100)+'원':'-';
 const PC=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
@@ -170,6 +170,9 @@ for(let y=1;y<=k;y++)need.push('g'+y,'m'+y);
 if(keys.dw||keys.dwT)need.push('kd');
 if(keys.sp)need.push('vp','pp');
 if(s.model.project)need.push('pj_start','pj_ramp','pj_rev','pj_m0','pj_m','pj_own','pj_roc');
+if(keys.fx||keys.fx0)need.push('fx','fx0');
+if(s.model.project_fx&&!s.model.project)e.push('model.project_fx는 model.project가 true일 때만 쓸 수 있습니다.');
+if(s.model.project_fx&&!(keys.fx&&keys.fx0))e.push('model.project_fx를 쓰려면 입력값 fx0(기준 환율)과 fx(가정 환율)가 있어야 합니다.');
 for(const n of need)if(!keys[n])e.push('엔진이 쓰는 입력값이 없습니다: '+n);
 let ps=0;
 arr(s.scenarios).forEach(x=>{ps+=x.prob;for(const q in x.set||{})if(!keys[q])e.push('시나리오 '+x.name+'의 set에 정의되지 않은 key: '+q);});
@@ -181,6 +184,7 @@ if(!SN||!SN.row||!SN.col||!keys[SN.row[0]]||!keys[SN.col[0]])e.push('analysis.se
 if(!M||!Array.isArray(M.vars))e.push('analysis.monte_carlo.vars가 없습니다.');
 else M.vars.forEach(v=>{if(!Array.isArray(v)||v.length!==3||!keys[v[0]])e.push('monte_carlo.vars 항목 오류: '+JSON.stringify(v));});
 arr(A.prob_alt).forEach(v=>{if(v.length!==arr(s.scenarios).length)e.push('prob_alt 항목의 길이가 시나리오 수와 다릅니다: '+JSON.stringify(v));});
+arr(A.oneway).forEach(v=>{if(!Array.isArray(v)||v.length!==3||!keys[v[0]]||typeof v[1]!=='number'||typeof v[2]!=='number')e.push('analysis.oneway 항목 오류: '+JSON.stringify(v)+'. [key, 낮추는 폭, 높이는 폭] 순서로 적으세요.');});
 arr(s.catalysts).forEach((c,i)=>{if(!Array.isArray(c)||c.length<6)e.push('catalysts '+(i+1)+'번째 행: 열이 6개 이상이어야 합니다.');});
 return {e,w};
 }
@@ -191,7 +195,11 @@ const dw=(p.dw||0)/100,dwT=(p.dwT===undefined?(p.dw||0):p.dwT)/100;
 const kd=(dw||dwT)?p.kd/100*(1-p.taxT/100):0;
 const w0=dw?coe*(1-dw)+kd*dw:coe,wT=dwT?coeT*(1-dwT)+kd*dwT:coeT;
 if(!(wT>gT)||!(p.s2c>0)||!(p.roc>0)||!(p.sc>0)||!(p.px>0)||!(p.days>=0))return null;
-let rev=p.rev0,df=1,pv=0,ic=0;const rows=[],mk=p['m'+k];
+const hfx=p.fx!==undefined||p.fx0!==undefined;
+if(hfx&&!(p.fx>0&&p.fx0>0))return null;
+if(p.pxs!==undefined&&!(p.pxs>-100))return null;
+const fxr=hfx?p.fx/p.fx0:1,pxr=1+(p.pxs||0)/100,Fm=fxr*pxr,mA=(p.mshock||0)+(p.fixc||0)*(1-1/Fm);
+let rev=p.rev0,bs=p.rev0,df=1,pv=0,ic=0;const rows=[],mk=p['m'+k];
 for(let y=1;y<=10;y++){
 let g,m;
 if(y<=k){g=p['g'+y];m=p['m'+y]}
@@ -199,31 +207,31 @@ else if(y<=5){g=p.gr;m=mk+(p.mn-mk)*(y-k)/(5-k)}
 else{g=p.gr+(p.gT-p.gr)*(y-c)/(10-c);m=p.mn}
 const w=y<=5?w0:w0+(wT-w0)*(y-5)/5;
 const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
-const prev=rev;rev=prev*(1+g/100);
+const prev=rev;bs=bs*(1+g/100);rev=bs*Fm;m+=mA;if(Fm!==1)g=(rev/prev-1)*100;
 const ebit=rev*m/100,nopat=ebit*(1-t/100),d=rev-prev,re=(cyc?Math.max(0,d):d)/p.s2c+(p['xre'+y]||0),f=nopat-re;
 df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
 rows.push({y:s.meta.base_year+y,rev,g,m,t,ebit,nopat,re,f,w,pvy,df});
 }
-const L=rows[9],n11=L.rev*(1+gT)*p.mn/100*(1-p.taxT/100),rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const L=rows[9],n11=L.rev*(1+gT)*(p.mn+mA)/100*(1-p.taxT/100),rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
 const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,opb=pv+pvtv;
 let pj=null;
 if(s.model.project){
 if(!(p.pj_start>=1)||!(p.pj_ramp>=1)||!(p.pj_roc>0))return null;
-let a=0,rv=0;const pr=[];
+let a=0,rv=0,cs=0;const pr=[],pfx=s.model.project_fx?fxr:1,ppx=s.model.project_fx?pxr:1;
 for(let y=1;y<=10;y++){
-const R=rows[y-1],cap=p['pj_cap'+y]||0,st=y-p.pj_start+1;
+const R=rows[y-1],cap=(p['pj_cap'+y]||0)*pfx,st=y-p.pj_start+1;
 let m=0;rv=0;
-if(st>=1){m=st>=p.pj_ramp?p.pj_m:p.pj_m0+(p.pj_m-p.pj_m0)*(st-1)/(p.pj_ramp-1);rv=p.pj_rev*Math.min(1,st/p.pj_ramp)*(st>p.pj_ramp?Math.pow(1+gT,st-p.pj_ramp):1);}
-const nop=rv*m/100*(1-R.t/100),f=nop-cap,x=f*R.df;a+=x;
+if(st>=1){m=st>=p.pj_ramp?p.pj_m:p.pj_m0+(p.pj_m-p.pj_m0)*(st-1)/(p.pj_ramp-1);rv=p.pj_rev*pfx*ppx*Math.min(1,st/p.pj_ramp)*(st>p.pj_ramp?Math.pow(1+gT,st-p.pj_ramp):1);}
+const nop=rv*m/100*(1-R.t/100),f=nop-cap,x=f*R.df;a+=x;cs+=cap;
 pr.push({y:R.y,rev:rv,m,nop,cap,f,pv:x});
 }
 const n=rv*(1+gT)*p.pj_m/100*(1-p.taxT/100),tvp=n*(1-Math.min(1,Math.max(0,gT/(p.pj_roc/100))))/(wT-gT)*L.df;
-pj={pv:a,tv:tvp,val:(a+tvp)*p.pj_own/100,rows:pr};
+pj={pv:a,tv:tvp,val:(a+tvp)*p.pj_own/100,rows:pr,cap:cs,sret:cs>0?p.pj_rev*pfx*ppx*p.pj_m/100*(1-p.taxT/100)/cs:null};
 }
 const op=pj?opb+pj.val:opb;
 let adj=0;for(const b of brows(s))adj+=b[3]*p[b[0]];
 const eqY=op+adj,stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub,vp=(p.vp||0)/100,den=p.sp>0?p.sc+p.sp/(1+vp):p.sc,u=UNIT[s.meta.unit]/1e6,vc=eq*u/den;
-return {rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
+return {fm:Fm,fxr,pxr,madj:mA,px:hfx||p.pxs!==undefined||p.fixc!==undefined||p.mshock!==undefined,rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
 }
 function implied(s,p){
 const R=s.analysis.reverse_dcf,f=x=>{const r=engine(s,Object.assign({},p,{[R.var]:x}));return r?r.vc-p.px:NaN;};
@@ -235,6 +243,7 @@ const v=(lo+hi)/2;return {v,t:F(v,1)+'%'};
 }
 function scen(s,p){const o={};for(const x of s.scenarios){const r=engine(s,Object.assign({},p,x.set));o[x.id]=r?r.vc:NaN;}return o;}
 function wavg(s,sv,pr){let a=0;for(const x of s.scenarios)a+=pr[x.id]*sv[x.id];return a/100;}
+function wfloor(s,sv,pr){let a=0;for(const x of s.scenarios)a+=pr[x.id]*Math.max(0,sv[x.id]);return a/100;}
 function mcRun(s,p,seed){
 const M=s.analysis.monte_carlo,u=rng(seed),vs=[];
 for(let i=0;i<M.n;i++){const q=Object.assign({},p);for(const v of M.vars)q[v[0]]=tri(u(),p[v[0]]+v[1],p[v[0]],p[v[0]]+v[2]);const r=engine(s,q);if(r&&isFinite(r.vc))vs.push(r.vc);}
@@ -251,7 +260,7 @@ if(p.gT>p.rf)ws.push('영구성장률이 무위험이자율보다 높습니다.'
 if(r.pvtv/r.opb>0.75)ws.push('터미널 가치 비중이 75%를 넘습니다.');
 if(r.roic>0.5)ws.push((by+10)+'년 투하자본이익률이 50%를 넘습니다.');
 if(r.pj&&p.pj_start+p.pj_ramp-1>10)ws.push('신규 사업이 10년 안에 정상 가동에 이르지 못합니다.');
-if(r.eq<=0)ws.push('자기자본 가치가 0 이하입니다.');
+if(r.eq<=0)ws.push('자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0입니다.');
 return ws;
 }
 function selfCheck(){
@@ -266,13 +275,14 @@ const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
 for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
 return {tot,n,bad,ref:a,tpl:b};
 }
-return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,mcRun,summary,warnings,selfCheck};
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,wfloor,mcRun,summary,warnings,selfCheck};
 })();
 </script>
 <!-- 화면. 위 블록의 VE를 쓴다. -->
 <script id="ui">
 function TPL(){
-const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,mcRun,warnings}=VE;
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,validate,engine,implied,scen,wavg,wfloor,mcRun,warnings}=VE;
+const NA='해당 없음',NV='가치 0 이하';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sg=x=>(x>0?'+':'')+x;
@@ -356,6 +366,7 @@ h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></
 h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div>';
 h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p></div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
 h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2><h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
+if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
 h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
 h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률 (촉매 등록부에서 도출)</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p>'+(A.prob_note?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>';
 h+='<h3>몬테카를로 시뮬레이션</h3><p class="sm">아래 변수를 계산기 값을 최빈값으로 한 삼각분포에서 '+F(M.n)+'번 뽑습니다. 범위는 '+esc(M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', '))+'입니다. '+inline(M.note||'',D)+' 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p><button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button><div class="gr" id="mcG"></div>';
@@ -391,7 +402,7 @@ function calc(){
 const s=SPEC,p=read(),E=$('err');
 if(!p){E.textContent='모든 칸에 숫자를 입력하세요.';return;}
 const r=engine(s,p);
-if(!r){E.textContent='안정기 자본비용은 영구성장률보다 커야 하고, 매출 대비 투하자본 비율·투하자본이익률·주식 수·현재가는 0보다, 기간(일)은 0 이상이어야 합니다.';return;}
+if(!r){E.textContent='안정기 자본비용은 영구성장률보다 커야 하고, 매출 대비 투하자본 비율·투하자본이익률·주식 수·현재가는 0보다, 기간(일)은 0 이상이어야 합니다. 환율을 쓴다면 기준 환율과 가정 환율은 0보다 크고, 가격 변화는 -100%보다 커야 합니다.';return;}
 E.textContent='';
 const U=s.meta.unit,dd=U==='조원'?1:0,A=v=>F(v,dd),Lb=lab(s),ws=warnings(s,p,r),by=s.meta.base_year,S=s.scenarios,c=caseOf(p);
 $('warn').textContent=ws.length?'참고: '+ws.join(' '):'';
@@ -399,9 +410,10 @@ $('stateNote').textContent=c.base?'':'계산기가 기본 가정과 다릅니다
 const up=r.vc/p.px-1,ratio=p.px/r.vc;
 $('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) · '+c.name;
 $('vC').textContent=W(r.vc);
-$('vMsg').textContent='현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.';
-$('vG').innerHTML=mc('현재가 대비',PC(up))+mc('가격 ÷ 가치',F(ratio*100,0)+'%')+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
-$('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
+const pos=r.vc>0;
+$('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
 let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
 for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
 h+='<tr><td>터미널</td><td colspan="6" style="text-align:left;color:var(--text-secondary)">'+(by+11)+'년 세후영업이익 '+A(r.n11)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+A(r.f11)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+A(r.pvtv)+'</td></tr>';
@@ -427,40 +439,46 @@ const SN=s.analysis.sensitivity,rk=SN.row[0],ck=SN.col[0];
 h='<tr><th>'+esc(Lb[rk][1])+' / '+esc(Lb[ck][1])+'</th>'+SN.col[1].map(x=>'<th>'+F(p[ck]+x,2)+'</th>').join('')+'</tr>';
 for(const a of SN.row[1]){h+='<tr><td>'+F(p[rk]+a,1)+esc(Lb[rk][3])+'</td>';for(const b of SN.col[1]){const x=engine(s,Object.assign({},p,{[rk]:p[rk]+a,[ck]:p[ck]+b})),v=x?x.vc:NaN,u2=v>=p.px;h+='<td class="'+(u2?'up':'dn')+'">'+(u2?'▲ ':'▼ ')+(isFinite(v)?F(Math.round(v/1000)*1000):'-')+'</td>';}h+='</tr>';}
 $('sens').innerHTML=h;
+if($('onew')){const nv=x=>String(Math.round(x*1000)/1000),vc1=(k,d)=>{const x=engine(s,Object.assign({},p,{[k]:p[k]+d}));return x?x.vc:NaN;},td=v=>{const u2=v>=p.px;return '<td class="'+(u2?'up':'dn')+'">'+(isFinite(v)?(u2?'▲ ':'▼ ')+F(Math.round(v/1000)*1000):'-')+'</td>';};
+h='<tr><th>입력값</th><th>계산기 값</th><th>낮춘 값</th><th>1주당 가치</th><th>높인 값</th><th>1주당 가치</th><th>차이</th></tr>';
+for(const o of arr(s.analysis.oneway)){const k=o[0],a=vc1(k,o[1]),b=vc1(k,o[2]),un=esc(Lb[k][3]);h+='<tr><td>'+esc(Lb[k][1])+'</td><td>'+nv(p[k])+un+'</td><td>'+nv(p[k]+o[1])+un+'</td>'+td(a)+'<td>'+nv(p[k]+o[2])+un+'</td>'+td(b)+'<td>'+(isFinite(a)&&isFinite(b)?F(Math.round((b-a)/1000)*1000):'-')+'</td></tr>';}
+$('onew').innerHTML=h;}
 const sv=scen(s,p),P=probs(),keys=[];
 S.forEach(x=>Object.keys(x.set).forEach(k=>{if(!keys.includes(k))keys.push(k);}));
 h='<tr><th>입력값</th>'+S.map(x=>'<th>'+esc(x.name)+'</th>').join('')+'</tr>';
 for(const k of keys)h+='<tr><td>'+esc(Lb[k][1])+'</td>'+S.map(x=>'<td>'+(k in x.set?x.set[k]:Lb[k][2])+esc(Lb[k][3])+'</td>').join('')+'</tr>';
-h+='<tr><td>보통주 1주당 가치</td>'+S.map(x=>'<td>'+W(sv[x.id])+'</td>').join('')+'</tr><tr><td>현재가 대비</td>'+S.map(x=>'<td>'+PC(sv[x.id]/p.px-1)+'</td>').join('')+'</tr>';
+h+='<tr><td>보통주 1주당 가치</td>'+S.map(x=>'<td>'+W(sv[x.id])+'</td>').join('')+'</tr><tr><td>현재가 대비</td>'+S.map(x=>'<td>'+(sv[x.id]>0?PC(sv[x.id]/p.px-1):NV)+'</td>').join('')+'</tr>';
 $('scn').innerHTML=h;
 $('perr').textContent=P.ok?'':'확률은 0 이상이고 합이 100%여야 합니다. 현재 합계 '+F(P.sum,1)+'%';
-const wv=P.ok?wavg(s,sv,P.o):NaN;
+const wv=P.ok?wavg(s,sv,P.o):NaN,wf=P.ok?wfloor(s,sv,P.o):NaN,anyNeg=S.some(x=>!(sv[x.id]>0)),wpos=wv>0;
 $('wV').textContent=W(wv);
-$('wU').textContent=P.ok?'현재가 대비 '+PC(wv/p.px-1)+', 가격은 이 가치의 '+F(p.px/wv*100,0)+'%':'-';
+$('wU').textContent=P.ok?(wpos?'현재가 대비 '+PC(wv/p.px-1)+', 가격은 이 가치의 '+F(p.px/wv*100,0)+'%':'확률가중 가치가 0 이하입니다')+(anyNeg?'. 0 이하로 계산된 시나리오를 0으로 두면 '+W(wf)+'입니다':''):'-';
 h='<tr><th>확률 ('+S.map(x=>esc(x.name)).join('·')+')</th><th>가중 가치</th><th>안전마진</th></tr>';
 const combos=arr(s.analysis.prob_alt).slice();combos.splice(1,0,S.map(x=>x.prob));
-for(const w of combos){let v=0;S.forEach((x,i)=>v+=w[i]*sv[x.id]);v/=100;h+='<tr><td>'+w.join(' · ')+'</td><td>'+W(v)+'</td><td>'+F((1-p.px/v)*100,1)+'%</td></tr>';}
+for(const w of combos){let v=0;S.forEach((x,i)=>v+=w[i]*sv[x.id]);v/=100;h+='<tr><td>'+w.join(' · ')+'</td><td>'+W(v)+'</td><td>'+(v>0?F((1-p.px/v)*100,1)+'%':NA)+'</td></tr>';}
 $('palt').innerHTML=h;
-Object.assign(VALS,{case:c.name,case_short:c.short,case_label:c.name+' 주당가치',base_value:W(r.vc),base_up:'현재가 대비 '+PC(up),ratio:F(ratio*100,0)+'%',range:S[0].name+' '+W(sv[S[0].id])+'에서 '+S[S.length-1].name+' '+W(sv[S[S.length-1].id]),weighted:W(wv),w_ratio:P.ok?F(p.px/wv*100,0)+'%':'-',w_mos:P.ok?'안전마진 '+F((1-p.px/wv)*100,1)+'%':'-',implied:im.t,judgment:jv,op_y1:A(r.rows[0].ebit)+U,rev_y1:F(r.rows[0].rev,0)+U});
+Object.assign(VALS,{case:c.name,case_short:c.short,case_label:c.name+' 주당가치',base_value:W(r.vc),base_up:pos?'현재가 대비 '+PC(up):NV,ratio:pos?F(ratio*100,0)+'%':NA+'('+NV+')',range:S[0].name+' '+W(sv[S[0].id])+'에서 '+S[S.length-1].name+' '+W(sv[S[S.length-1].id]),weighted:W(wv),weighted_floor:P.ok?W(wf):'-',w_ratio:P.ok?(wpos?F(p.px/wv*100,0)+'%':NA+'('+NV+')'):'-',w_mos:P.ok?(wpos?'안전마진 '+F((1-p.px/wv)*100,1)+'%':'안전마진 '+NA):'-',implied:im.t,judgment:jv,op_y1:A(r.rows[0].ebit)+U,rev_y1:F(r.rows[0].rev,0)+U});
 CUR={p,r,sv,wv,ok:P.ok,c};
 mos();
 }
 function mos(){
 if(!CUR)return;
-const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,tok=p.T>0&&p.pay>=0&&p.pay<=100,by=SPEC.meta.base_year;
-const bt=bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높아, '+S0.name+' 시나리오가 실현되면 이 마진은 사라집니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다도 '+F(-bd*100,1)+'% 낮습니다.';
-VALS.mos_summary=cs+' 가치 대비 '+F(m1*100,1)+'%'+(CUR.ok?', 확률가중 가치 대비 '+F(m2*100,1)+'%':'')+'입니다. '+bt;
-let h=mc(cs+' 가치 대비',F(m1*100,1)+'%')+mc('확률가중 가치 대비',CUR.ok?F(m2*100,1)+'%':'-'),v=bt;
-if(MCR){const req=1-MCR.p10/MCR.p50,cur=1-p.px/MCR.p50;
+const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
+const bt=!bpos?S0.name+' 시나리오의 계산값('+W(bear)+')은 0 이하입니다. '+S0.name+' 시나리오가 실현되면 주주 몫이 남지 않는 것으로 계산됩니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높아, '+S0.name+' 시나리오가 실현되면 이 마진은 사라집니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다도 '+F(-bd*100,1)+'% 낮습니다.';
+VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+bt;
+let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV)+mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'-',CUR.ok&&!wpos?NV:''),v=bt;
+if(MCR&&!(MCR.p50>0)){h+=mc('분포 중앙값 대비',NA,'중앙값 0 이하')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');v='분포 중앙값이 0 이하여서 요구 안전마진을 계산할 수 없습니다. '+bt;}
+else if(MCR){const lo0=MCR.p10<0,req=1-Math.max(0,MCR.p10)/MCR.p50,cur=1-p.px/MCR.p50;
 h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
-v='요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 '+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+bt;}
+v='요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 '+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. ':'')+bt;}
 $('mosG').innerHTML=h;$('mosS').textContent=v;
-$('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.';
-h=mc(S0.name+' 시나리오 가치 대비 현재가',PC(bd),S0.name+' 가치 '+W(bear))+mc('주당 현금·비영업자산',W(r.adj*r.u/r.den),'영업가치를 0으로 볼 때의 하한');
+$('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
+h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(r.adj>=0?mc('주당 현금·비영업자산',W(r.adj*r.u/r.den),'영업가치를 0으로 볼 때의 하한'):mc('주당 순차입 등 조정',W(r.adj*r.u/r.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'));
 if(tok){const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
 if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc((by+1)+'년 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+(by+1)+'년 FCFF의 '+F(p.pay,0)+'%');}
 else h+=mc((by+1)+'년 환원 수익률 (가정)','해당 없음',(by+1)+'년 FCFF가 음수 (투자기)');
-h+=mc('수렴 시 기대 연수익률',PC(ret(p.T)),F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0));}
+if('dps' in p)h+=mc('환원 수익률 (주당 환원액 기준)',F(p.dps/p.px*100,1)+'%','연간 주당 '+F(p.dps)+'원 ÷ 현재가');
+h+=pos?mc('수렴 시 기대 연수익률',PC(ret(p.T)),F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0)):mc('수렴 시 기대 연수익률',NA,NV);}
 $('mosD').innerHTML=h;
 fill();
 }
