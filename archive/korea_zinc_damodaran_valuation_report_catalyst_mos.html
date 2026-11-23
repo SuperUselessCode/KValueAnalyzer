@@ -1,0 +1,797 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><style>
+:root{--font-anthropic-sans:"anthropic-sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;--font-anthropic-serif:"anthropic-serif", ui-serif, Georgia, "Times New Roman", serif}
+:root{--radius: calc(0.5rem * var(--cds-rem-scale, 1));--radius-composer: calc(0.875rem * var(--cds-rem-scale, 1));--h-control: calc(2rem * var(--cds-rem-scale, 1));--h-control-nested: calc(1.375rem * var(--cds-rem-scale, 1));--icon: calc(1.25rem * var(--cds-rem-scale, 1));--pad-xs: calc(0.375rem * var(--cds-rem-scale, 1));--pad-sm: calc(0.5rem * var(--cds-rem-scale, 1));--pad-md: calc(0.75rem * var(--cds-rem-scale, 1));--pad-lg: calc(1rem * var(--cds-rem-scale, 1));--pad-xl: calc(1.5rem * var(--cds-rem-scale, 1));--gap-xs: calc(0.5rem * var(--cds-rem-scale, 1));--gap-sm: calc(0.75rem * var(--cds-rem-scale, 1));--gap-md: calc(1rem * var(--cds-rem-scale, 1));--gap-lg: calc(1.75rem * var(--cds-rem-scale, 1));--gap-xl: calc(2.5rem * var(--cds-rem-scale, 1));--outset-x: 0px;--outset-y: 0px;--border-editor-comment-target: var(--yellow-450);--shadow-drop-ring: inset 0 0 0 2px var(--fill-accent);--shadow-drop-ring-danger: inset 0 0 0 2px var(--fill-danger);--shadow-drop-glow: inset 0 0 24px -2px hsl(from var(--fill-accent) h s l / 20%);--shadow-drop-glow-danger: inset 0 0 24px -2px hsl(from var(--fill-danger) h s l / 20%);--ring-focus-width: 1px;--ring-hairline: 1px;--font-mono: var(--font-mono-override,) var(--font-anthropic-mono, "SF Mono"), "SF Mono", ui-monospace, Menlo, Consolas, monospace;--font-mono-ui: var(--font-anthropic-mono, "SF Mono"), "SF Mono", ui-monospace, Menlo, Consolas, monospace;--font-system: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;--font-sans: var(--font-anthropic-sans, var(--font-system)), var(--font-system);--font-sans-display: var(--font-anthropic-sans-display, var(--font-sans)), var(--font-sans);--font-voice: var(--font-anthropic-serif, ui-serif), ui-serif, Georgia, "Times New Roman", serif;--ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);--ease-snap: cubic-bezier(0.32, 0.72, 0, 1);--ease-overshoot: cubic-bezier(0.34, 1.3, 0.64, 1);--dur-fast: 60ms;--dur-snap: 120ms;--dur-base: 200ms;--dur-sheet: 300ms;--dur-slow: 450ms;--black: #000000;--oncolor-200: hsl(60 6.7% 97.1% / 0.75);--oncolor-300: hsl(60 6.7% 97.1% / 0.5);--clay: #d97757;--clay-emphasized: #ba5b3c;--heather: #cbcadb;--plum: #827dbd;--cactus: #bcd1ca;--mineral: #629987;--gray-0: #ffffff;--gray-10: #fcfcfb;--gray-20: #f9f9f7;--gray-30: #f6f6f4;--gray-40: #f3f3f0;--gray-50: #f0efec;--gray-60: #edece8;--gray-70: #eae9e4;--gray-80: #e7e6e1;--gray-90: #e4e3dd;--gray-100: #e1e0d9;--gray-150: #d2d1c7;--gray-200: #c3c2b7;--gray-250: #b4b3a8;--gray-300: #a5a49a;--gray-350: #97958d;--gray-400: #898781;--gray-450: #7b7974;--gray-500: #6d6b67;--gray-550: #5f5e5a;--gray-600: #52514e;--gray-650: #454442;--gray-700: #383835;--gray-750: #2c2c2a;--gray-800: #20201f;--gray-810: #1e1e1d;--gray-820: #1c1c1b;--gray-830: #1a1a19;--gray-840: #181817;--gray-850: #151515;--gray-860: #131313;--gray-870: #111111;--gray-880: #0f0f0f;--gray-890: #0d0d0d;--gray-900: #0b0b0b;--red-0: #ffffff;--red-10: #fffbfb;--red-20: #fef7f7;--red-30: #fef3f3;--red-40: #fdefef;--red-50: #fbebeb;--red-60: #fae7e7;--red-70: #fae3e3;--red-80: #fadfdf;--red-90: #fadada;--red-100: #fad6d6;--red-150: #f7c1c1;--red-200: #f4abab;--red-250: #f09595;--red-300: #ec7e7e;--red-350: #e66767;--red-400: #e34948;--red-450: #d03b3b;--red-500: #b93535;--red-550: #a32c2c;--red-600: #8e2626;--red-650: #791e1e;--red-700: #641919;--red-750: #511212;--red-800: #3c0e0e;--red-810: #380d0d;--red-820: #340c0c;--red-830: #310b0b;--red-840: #2d0a0a;--red-850: #280a0a;--red-860: #230b0a;--red-870: #1d0b0a;--red-880: #170c0b;--red-890: #110c0b;--red-900: #0b0b0b;--orange-0: #ffffff;--orange-10: #fefbfa;--orange-20: #fdf7f5;--orange-30: #fcf4f0;--orange-40: #faf0ec;--orange-50: #f9ece7;--orange-60: #f8e9e2;--orange-70: #f7e5dd;--orange-80: #f7e1d7;--orange-90: #f7dcd1;--orange-100: #f7d8cb;--orange-150: #f3c5b2;--orange-200: #f4ae94;--orange-250: #f09978;--orange-300: #ec835a;--orange-350: #eb6834;--orange-400: #d95926;--orange-450: #c25124;--orange-500: #ae461c;--orange-550: #993d19;--orange-600: #863311;--orange-650: #712b0f;--orange-700: #5d230b;--orange-750: #4b1b08;--orange-800: #371407;--orange-810: #341307;--orange-820: #301106;--orange-830: #2d1006;--orange-840: #290f06;--orange-850: #240e07;--orange-860: #1f0e08;--orange-870: #1a0e09;--orange-880: #150d0a;--orange-890: #100c0b;--orange-900: #0b0b0b;--yellow-0: #ffffff;--yellow-10: #fefcf8;--yellow-20: #fcf8f1;--yellow-30: #fbf5ea;--yellow-40: #f9f2e4;--yellow-50: #f9eeda;--yellow-60: #faebce;--yellow-70: #fae7c2;--yellow-80: #fae3b8;--yellow-90: #f9e0b0;--yellow-100: #f9dca4;--yellow-150: #f9c868;--yellow-200: #fab219;--yellow-250: #eda100;--yellow-300: #db9300;--yellow-350: #c98500;--yellow-400: #b77700;--yellow-450: #a66a00;--yellow-500: #945d00;--yellow-550: #835100;--yellow-600: #734500;--yellow-650: #623900;--yellow-700: #512e00;--yellow-750: #412400;--yellow-800: #311a00;--yellow-810: #2e1800;--yellow-820: #2b1700;--yellow-830: #271500;--yellow-840: #231402;--yellow-850: #1f1204;--yellow-860: #1b1106;--yellow-870: #171007;--yellow-880: #130e09;--yellow-890: #0f0d0a;--yellow-900: #0b0b0b;--green-0: #ffffff;--green-10: #fafdfa;--green-20: #f5fbf4;--green-30: #f0f9ef;--green-40: #ebf7e9;--green-50: #e5f4e4;--green-60: #e0f2de;--green-70: #dbf0d8;--green-80: #d5eed3;--green-90: #d0eccd;--green-100: #caeac7;--green-150: #aee0a9;--green-200: #91d68b;--green-250: #73cb6d;--green-300: #55bf50;--green-350: #35b231;--green-400: #0ca30c;--green-450: #009300;--green-500: #008300;--green-550: #007300;--green-600: #006300;--green-650: #005400;--green-700: #074506;--green-750: #0f350d;--green-800: #11260f;--green-810: #10230f;--green-820: #10210f;--green-830: #101e0f;--green-840: #101b0f;--green-850: #0f180e;--green-860: #0e160e;--green-870: #0e130d;--green-880: #0d100d;--green-890: #0c0e0c;--green-900: #0b0b0b;--aqua-0: #ffffff;--aqua-10: #f9fdfb;--aqua-20: #f3fbf8;--aqua-30: #edf9f4;--aqua-40: #e8f7f1;--aqua-50: #e2f4ed;--aqua-60: #dcf2ea;--aqua-70: #d5f0e6;--aqua-80: #ceefe2;--aqua-90: #c7eddf;--aqua-100: #bfebdb;--aqua-150: #a0e1c9;--aqua-200: #7ad7b4;--aqua-250: #5acba0;--aqua-300: #3bbd8c;--aqua-350: #1baf7a;--aqua-400: #199e70;--aqua-450: #138e65;--aqua-500: #0f7e5c;--aqua-550: #0e6e53;--aqua-600: #065f49;--aqua-650: #095040;--aqua-700: #034235;--aqua-750: #02342b;--aqua-800: #022720;--aqua-810: #02241e;--aqua-820: #02221c;--aqua-830: #021f1a;--aqua-840: #031c18;--aqua-850: #051a16;--aqua-860: #071713;--aqua-870: #081411;--aqua-880: #0a110f;--aqua-890: #0b0e0d;--aqua-900: #0b0b0b;--blue-0: #ffffff;--blue-10: #fafcff;--blue-20: #f5f9fe;--blue-30: #f0f7fe;--blue-40: #ebf4fc;--blue-50: #e7f1fb;--blue-60: #e2eefa;--blue-70: #ddebfa;--blue-80: #d7e8fa;--blue-90: #d2e5fa;--blue-100: #cde2fb;--blue-150: #b7d3f6;--blue-200: #9ec5f4;--blue-250: #86b6ef;--blue-300: #6da7ec;--blue-350: #5598e7;--blue-400: #3987e5;--blue-450: #2a78d6;--blue-500: #256abf;--blue-550: #1c5cab;--blue-600: #184f95;--blue-650: #104281;--blue-700: #0d366b;--blue-750: #062b57;--blue-800: #032042;--blue-810: #031e3d;--blue-820: #021c39;--blue-830: #021a36;--blue-840: #021831;--blue-850: #03162c;--blue-860: #051426;--blue-870: #07121f;--blue-880: #091018;--blue-890: #0a0d11;--blue-900: #0b0b0b;--violet-0: #ffffff;--violet-10: #fcfbff;--violet-20: #f8f8ff;--violet-30: #f5f4ff;--violet-40: #f2f1ff;--violet-50: #efedff;--violet-60: #ebeafe;--violet-70: #e8e6fe;--violet-80: #e5e2fd;--violet-90: #e2dffd;--violet-100: #dfdbfd;--violet-150: #cfcafb;--violet-200: #bfb9f5;--violet-250: #b0a7f2;--violet-300: #a096eb;--violet-350: #9085e9;--violet-400: #8173e3;--violet-450: #7161e0;--violet-500: #6250d6;--violet-550: #5645be;--violet-600: #4a3aa7;--violet-650: #3e318e;--violet-700: #322777;--violet-750: #271e60;--violet-800: #1d1649;--violet-810: #1b1544;--violet-820: #19133f;--violet-830: #17123b;--violet-840: #151036;--violet-850: #130f32;--violet-860: #110e2b;--violet-870: #0f0e23;--violet-880: #0e0d1b;--violet-890: #0c0c13;--violet-900: #0b0b0b;--magenta-0: #ffffff;--magenta-10: #fefbfc;--magenta-20: #fef6f9;--magenta-30: #fdf2f6;--magenta-40: #fbeff3;--magenta-50: #faebf0;--magenta-60: #f9e6ed;--magenta-70: #f9e2eb;--magenta-80: #f9dee8;--magenta-90: #f9d9e5;--magenta-100: #f9d4e2;--magenta-150: #f3c0d3;--magenta-200: #f3a8c3;--magenta-250: #ed93b4;--magenta-300: #e87ba4;--magenta-350: #e46191;--magenta-400: #d55181;--magenta-450: #c04873;--magenta-500: #ad3d66;--magenta-550: #993458;--magenta-600: #862a4c;--magenta-650: #722340;--magenta-700: #5e1c34;--magenta-750: #4c1429;--magenta-800: #390f1f;--magenta-810: #360d1c;--magenta-820: #320c1a;--magenta-830: #2f0b18;--magenta-840: #2b0a16;--magenta-850: #270a14;--magenta-860: #220a12;--magenta-870: #1c0b11;--magenta-880: #170b0f;--magenta-890: #110b0d;--magenta-900: #0b0b0b;--role-accent-50: var(--blue-50);--role-accent-100: var(--blue-100);--role-accent-250: var(--blue-250);--role-accent-300: var(--blue-300);--role-accent-400: var(--blue-400);--role-accent-450: var(--blue-450);--role-accent-600: var(--blue-600);--role-accent-700: var(--blue-700);--role-accent-800: var(--blue-800);--role-accent-850: var(--blue-850);--role-accent-fill: var(--role-accent-450);--role-accent-fill-hover: var(--role-accent-400);--role-accent-on: var(--gray-0);--role-danger-100: var(--red-100);--role-danger-250: var(--red-250);--role-danger-300: var(--red-300);--role-danger-400: var(--red-400);--role-danger-450: var(--red-450);--role-danger-600: var(--red-600);--role-danger-700: var(--red-700);--role-danger-800: var(--red-800);--role-danger-fill: var(--role-danger-450);--role-danger-fill-hover: var(--role-danger-400);--role-danger-on: var(--gray-0);--role-success-100: var(--green-100);--role-success-250: var(--green-250);--role-success-400: var(--green-400);--role-success-450: var(--green-450);--role-success-600: var(--green-600);--role-success-700: var(--green-700);--role-success-800: var(--green-800);--role-success-fill: var(--role-success-450);--role-success-fill-hover: var(--role-success-400);--role-success-on: var(--gray-900);--role-warning-100: var(--yellow-100);--role-warning-200: var(--yellow-200);--role-warning-250: var(--yellow-250);--role-warning-300: var(--yellow-300);--role-warning-600: var(--yellow-600);--role-warning-700: var(--yellow-700);--role-warning-800: var(--yellow-800);--role-warning-fill: var(--role-warning-200);--role-warning-fill-hover: var(--role-warning-250);--role-warning-on: var(--gray-900);--role-pro-100: var(--violet-100);--role-pro-250: var(--violet-250);--role-pro-300: var(--violet-300);--role-pro-400: var(--violet-400);--role-pro-450: var(--violet-450);--role-pro-600: var(--violet-600);--role-pro-700: var(--violet-700);--role-pro-800: var(--violet-800);--role-pro-fill: var(--role-pro-450);--role-pro-fill-hover: var(--role-pro-400);--role-pro-on: var(--gray-0);--role-tooltip-bg: var(--gray-900);--role-tooltip-fg: var(--gray-0);--surface-sidebar: initial;--fill-accent: var(--role-accent-fill);--fill-accent-hover: var(--role-accent-fill-hover);--fill-danger: var(--role-danger-fill);--fill-danger-hover: var(--role-danger-fill-hover);--fill-success: var(--role-success-fill);--fill-success-hover: var(--role-success-fill-hover);--fill-warning: var(--role-warning-fill);--fill-warning-hover: var(--role-warning-fill-hover);--fill-pro: var(--role-pro-fill);--fill-pro-hover: var(--role-pro-fill-hover);--fill-brand: var(--clay-emphasized);--fill-brand-hover: var(--clay);--fill-brand-icon-only: #c6613f;--bg-accent-muted: color-mix(in srgb, var(--fill-accent) 10%, transparent);--bg-highlight: color-mix(in srgb, var(--fill-warning) 33%, transparent);--bg-editor-claude-pending: color-mix(in srgb, var(--clay) 22%, transparent);--bg-editor-highlight-yellow: var(--bg-highlight);--bg-editor-highlight-green: color-mix(in srgb, var(--green-300) 33%, transparent);--bg-editor-highlight-blue: color-mix(in srgb, var(--blue-300) 33%, transparent);--bg-editor-highlight-magenta: color-mix(in srgb, var(--magenta-300) 33%, transparent);--bg-editor-highlight-violet: color-mix(in srgb, var(--violet-300) 33%, transparent);--bg-editor-highlight-gray: color-mix(in srgb, var(--gray-300) 33%, transparent);--bg-editor-collaborator-1: color-mix(in srgb, var(--editor-collaborator-1) 22%, transparent);--bg-editor-collaborator-2: color-mix(in srgb, var(--editor-collaborator-2) 22%, transparent);--bg-editor-collaborator-3: color-mix(in srgb, var(--editor-collaborator-3) 22%, transparent);--bg-editor-collaborator-4: color-mix(in srgb, var(--editor-collaborator-4) 22%, transparent);--bg-editor-collaborator-5: color-mix(in srgb, var(--editor-collaborator-5) 22%, transparent);--bg-editor-collaborator-6: color-mix(in srgb, var(--editor-collaborator-6) 22%, transparent);--bg-editor-comment: color-mix(in srgb, var(--fill-warning) 20%, transparent);--bg-editor-comment-active: color-mix(in srgb, var(--fill-warning) 45%, transparent);--font-size-caption: calc(0.75rem * var(--cds-rem-scale, 1));--font-size-footnote: calc(0.8125rem * var(--cds-rem-scale, 1));--font-size-code: calc(0.8125rem * var(--cds-rem-scale, 1));--font-size-body: calc(0.875rem * var(--cds-rem-scale, 1));--font-size-prose: 0.9375rem;--font-size-heading: calc(0.9375rem * var(--cds-rem-scale, 1));--font-size-title: calc(1.375rem * var(--cds-rem-scale, 1));--font-size-page-title: calc(1.5rem * var(--cds-rem-scale, 1));--font-size-display: calc(1.75rem * var(--cds-rem-scale, 1));--font-weight-regular: 400;--font-weight-medium: 500;--font-weight-semibold: 580;--font-weight-bold: 600;--leading-caption: calc(1.0625rem * var(--cds-rem-scale, 1));--leading-footnote: calc(1.0625rem * var(--cds-rem-scale, 1));--leading-code: calc(1.1875rem * var(--cds-rem-scale, 1));--leading-body: calc(1.25rem * var(--cds-rem-scale, 1));--leading-prose: 1.3125rem;--leading-heading: calc(1.25rem * var(--cds-rem-scale, 1));--leading-title: calc(1.75rem * var(--cds-rem-scale, 1));--leading-page-title: calc(2rem * var(--cds-rem-scale, 1));--leading-display: calc(2.25rem * var(--cds-rem-scale, 1));--on-accent: var(--role-accent-on);--on-danger: var(--role-danger-on);--on-success: var(--role-success-on);--on-warning: var(--role-warning-on);--on-pro: var(--role-pro-on);--on-brand: #ffffff;--editor-collaborator-1: var(--violet-450);--editor-collaborator-2: var(--magenta-450);--editor-collaborator-3: var(--aqua-500);--editor-collaborator-4: var(--green-500);--editor-collaborator-5: var(--yellow-500);--editor-collaborator-6: var(--gray-500);--opacity-disabled: 0.4;--opacity-icon-secondary: 0.3;--z-modal: 40;--z-popover: 50;--z-tooltip: 50;--z-toast: 60}:root,[data-mode=light],[data-mode=dark],[data-mode=system]{--border: var(--alpha-2);--border-accent: var(--role-accent-250);--border-danger: var(--role-danger-250);--border-success: var(--role-success-250);--border-warning: var(--role-warning-250);--border-pro: var(--role-pro-250);--border-editor-comment: var(--yellow-400);--border-editor-comment-open: var(--yellow-450);--border-git-added: color-mix(in srgb, var(--text-git-added) 40%, transparent);--border-git-removed: color-mix(in srgb, var(--text-git-removed) 40%, transparent);--border-git-modified: color-mix(in srgb, var(--text-git-modified) 40%, transparent);--border-git-merged: color-mix(in srgb, var(--text-git-merged) 40%, transparent);--border-git-closed: color-mix(in srgb, var(--text-git-closed) 40%, transparent);--border-git-conflicting: color-mix(in srgb, var(--text-git-conflicting) 40%, transparent);--border-git-draft: color-mix(in srgb, var(--text-git-draft) 40%, transparent);--border-strong: var(--alpha-3);--border-stronger: hsl(from var(--neutral-900) h s l / 40%);--shadow-sm: 0 1px 2px 0 hsl(from var(--gray-900) h s l / 6%), 0 2px 8px 0 var(--shadow-color);--shadow-md: 0 2px 4px 0 hsl(from var(--gray-900) h s l / 7%), 0 6px 16px 0 var(--shadow-color);--shadow-lg: 0 4px 8px 0 hsl(from var(--gray-900) h s l / 8%), 0 12px 28px -2px var(--shadow-color);--shadow-color: hsl(from var(--gray-900) h s l / 8%);--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);--ring-outer: 1px;--ring-inner: 0px;--ring-color: var(--border);--focus-shadow: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-accent), 0 0 6px 1px var(--bg-accent);--focus-shadow-danger: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-danger), 0 0 6px 1px var(--bg-danger);--pictogram-highlight-default: var(--gray-80);--pictogram-highlight-heather: var(--heather);--pictogram-highlight-cactus: var(--cactus);--neutral-0: var(--gray-0);--neutral-10: var(--gray-10);--neutral-20: var(--gray-20);--neutral-30: var(--gray-30);--neutral-40: var(--gray-40);--neutral-50: var(--gray-50);--neutral-60: var(--gray-60);--neutral-70: var(--gray-70);--neutral-80: var(--gray-80);--neutral-90: var(--gray-90);--neutral-100: var(--gray-100);--neutral-150: var(--gray-150);--neutral-200: var(--gray-200);--neutral-250: var(--gray-250);--neutral-300: var(--gray-300);--neutral-350: var(--gray-350);--neutral-400: var(--gray-400);--neutral-450: var(--gray-450);--neutral-500: var(--gray-500);--neutral-550: var(--gray-550);--neutral-600: var(--gray-600);--neutral-650: var(--gray-650);--neutral-700: var(--gray-700);--neutral-750: var(--gray-750);--neutral-800: var(--gray-800);--neutral-810: var(--gray-810);--neutral-820: var(--gray-820);--neutral-830: var(--gray-830);--neutral-840: var(--gray-840);--neutral-850: var(--gray-850);--neutral-860: var(--gray-860);--neutral-870: var(--gray-870);--neutral-880: var(--gray-880);--neutral-890: var(--gray-890);--neutral-900: var(--gray-900);--alpha-0: hsl(from var(--neutral-900) h s l / 0%);--alpha-1: hsl(from var(--neutral-900) h s l / 5%);--alpha-2: hsl(from var(--neutral-900) h s l / 10%);--alpha-3: hsl(from var(--neutral-900) h s l / 20%);--alpha-4: hsl(from var(--neutral-900) h s l / 35%);--alpha-5: hsl(from var(--neutral-900) h s l / 50%);--alpha-6: hsl(from var(--neutral-900) h s l / 60%);--alpha-7: hsl(from var(--neutral-900) h s l / 70%);--alpha-8: hsl(from var(--neutral-900) h s l / 85%);--alpha-9: hsl(from var(--neutral-900) h s l / 95%);--surface-0: var(--gray-20);--surface-1: var(--gray-10);--surface-2: var(--gray-0);--surface-3: var(--gray-0);--surface-popover: var(--surface-3);--surface-panel: var(--surface-2);--page-bg: var(--surface-0);--fill-git-added: #1a8633;--fill-git-removed: var(--text-git-removed);--fill-git-modified: #8b751c;--fill-primary: var(--neutral-900);--fill-primary-hover: var(--neutral-750);--fill-secondary: hsl(0 0% 100% / 0.1);--fill-secondary-hover: var(--alpha-1);--fill-secondary-ring: var(--border);--fill-secondary-pressed-ring: var(--border);--fill-field: hsl(0 0% 100% / 0.5);--fill-field-ring: var(--border);--fill-ghost-hover: var(--alpha-1);--fill-ghost-selected: var(--alpha-2);--fill-disabled: var(--alpha-1);--fill-control: var(--alpha-2);--fill-control-hover: var(--alpha-3);--bg-accent: var(--role-accent-100);--bg-danger: var(--role-danger-100);--bg-success: var(--role-success-100);--bg-warning: var(--role-warning-100);--bg-pro: var(--role-pro-100);--bg-tint-red: rgb(from var(--red-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-red-opaque: var(--red-100);--bg-tint-orange: rgb(from var(--orange-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-orange-opaque: var(--orange-100);--bg-tint-yellow: rgb(from var(--yellow-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-yellow-opaque: var(--yellow-100);--bg-tint-green: rgb(from var(--green-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-green-opaque: var(--green-100);--bg-tint-aqua: rgb(from var(--aqua-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-aqua-opaque: var(--aqua-100);--bg-tint-blue: rgb(from var(--blue-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-blue-opaque: var(--blue-100);--bg-tint-violet: rgb(from var(--violet-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-violet-opaque: var(--violet-100);--bg-tint-magenta: rgb(from var(--magenta-100) calc((r - 163.8) / 0.35) calc((g - 163.8) / 0.35) calc((b - 163.15) / 0.35) / 35%);--bg-tint-magenta-opaque: var(--magenta-100);--bg-git-added: color-mix(in srgb, var(--text-git-added) 20%, transparent);--bg-git-removed: color-mix(in srgb, var(--text-git-removed) 20%, transparent);--bg-git-modified: color-mix(in srgb, var(--text-git-modified) 20%, transparent);--bg-git-merged: color-mix(in srgb, var(--text-git-merged) 20%, transparent);--bg-git-closed: color-mix(in srgb, var(--text-git-closed) 20%, transparent);--bg-git-conflicting: color-mix(in srgb, var(--text-git-conflicting) 20%, transparent);--bg-git-draft: color-mix(in srgb, var(--text-git-draft) 20%, transparent);--bg-editor-canvas: var(--neutral-60);--bg-neutral: var(--alpha-1);--bg-neutral-hover: var(--alpha-2);--bg-user-message: var(--bg-neutral);--backdrop: rgb(0 0 0 / 0.4);--text-accent: var(--role-accent-600);--text-danger: var(--role-danger-600);--text-success: var(--role-success-600);--text-warning: var(--role-warning-600);--text-pro: var(--role-pro-600);--text-tint-red: var(--red-600);--text-tint-orange: var(--orange-600);--text-tint-yellow: var(--yellow-600);--text-tint-green: var(--green-600);--text-tint-aqua: var(--aqua-600);--text-tint-blue: var(--blue-600);--text-tint-violet: var(--violet-600);--text-tint-magenta: var(--magenta-600);--text-git-added: #1e9e3c;--text-git-removed: #cd2054;--text-git-modified: #98801f;--text-git-merged: #8e6bd9;--text-git-closed: #ff3a30;--text-git-conflicting: #c5621b;--text-git-draft: #737373;--text-primary: var(--neutral-900);--text-secondary: var(--neutral-600);--text-muted: var(--neutral-400);--text-disabled: var(--alpha-4);--on-primary: var(--neutral-0);--chart-categorical-1: var(--blue-450);--chart-categorical-2: var(--orange-350);--chart-categorical-3: var(--aqua-350);--chart-categorical-4: var(--yellow-250);--chart-categorical-5: var(--magenta-300);--chart-categorical-6: var(--green-500);--chart-categorical-7: var(--violet-500);--chart-categorical-8: var(--red-400);--chart-sequential-1: var(--blue-100);--chart-sequential-2: var(--blue-200);--chart-sequential-3: var(--blue-300);--chart-sequential-4: var(--blue-400);--chart-sequential-5: var(--blue-500);--chart-sequential-6: var(--blue-600);--chart-sequential-7: var(--blue-700);--chart-diverging-1: var(--blue-500);--chart-diverging-2: var(--blue-350);--chart-diverging-3: var(--blue-200);--chart-diverging-4: var(--gray-50);--chart-diverging-5: var(--red-200);--chart-diverging-6: var(--red-350);--chart-diverging-7: var(--red-500);--chart-status-good: var(--green-400);--chart-status-warning: var(--yellow-200);--chart-status-serious: var(--orange-300);--chart-status-critical: var(--red-450);--chart-muted: var(--gray-200);--chart-reference: var(--gray-400);--chart-reference-tint: hsl(from var(--gray-400) h s l / 15%);--chart-grid: var(--alpha-2);--chart-axis: var(--gray-200);--chart-baseline: var(--gray-200)}@media screen{[data-mode=dark]{--border-accent: var(--role-accent-700);--border-danger: var(--role-danger-700);--border-success: var(--role-success-700);--border-warning: var(--role-warning-700);--border-pro: var(--role-pro-700);--border-editor-comment: var(--yellow-300);--border-editor-comment-open: var(--yellow-200);--shadow-color: rgba(0, 0, 0, 0.24);--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);--ring-outer: 0px;--ring-inner: 1px;--ring-color: var(--alpha-2);--focus-shadow: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-accent), 0 0 6px 1px hsl(from var(--role-accent-600) h s l / 60%);--focus-shadow-danger: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-danger), 0 0 6px 1px hsl(from var(--role-danger-600) h s l / 60%);--pictogram-highlight-default: var(--gray-650);--pictogram-highlight-heather: var(--plum);--pictogram-highlight-cactus: var(--mineral);--neutral-0: var(--gray-900);--neutral-10: var(--gray-890);--neutral-20: var(--gray-880);--neutral-30: var(--gray-870);--neutral-40: var(--gray-860);--neutral-50: var(--gray-850);--neutral-60: var(--gray-840);--neutral-70: var(--gray-830);--neutral-80: var(--gray-820);--neutral-90: var(--gray-810);--neutral-100: var(--gray-800);--neutral-150: var(--gray-750);--neutral-200: var(--gray-700);--neutral-250: var(--gray-650);--neutral-300: var(--gray-600);--neutral-350: var(--gray-550);--neutral-400: var(--gray-500);--neutral-450: var(--gray-450);--neutral-500: var(--gray-400);--neutral-550: var(--gray-350);--neutral-600: var(--gray-300);--neutral-650: var(--gray-250);--neutral-700: var(--gray-200);--neutral-750: var(--gray-150);--neutral-800: var(--gray-100);--neutral-810: var(--gray-90);--neutral-820: var(--gray-80);--neutral-830: var(--gray-70);--neutral-840: var(--gray-60);--neutral-850: var(--gray-50);--neutral-860: var(--gray-40);--neutral-870: var(--gray-30);--neutral-880: var(--gray-20);--neutral-890: var(--gray-10);--neutral-900: var(--gray-0);--surface-0: var(--gray-900);--surface-1: var(--gray-850);--surface-2: var(--gray-830);--surface-3: var(--gray-800);--fill-git-added: var(--text-git-added);--fill-git-modified: var(--text-git-modified);--fill-primary-hover: var(--gray-100);--fill-secondary: var(--alpha-2);--fill-secondary-hover: hsl(from var(--neutral-900) h s l / 14%);--fill-secondary-ring: transparent;--fill-field: var(--alpha-1);--fill-ghost-hover: hsl(from var(--neutral-900) h s l / 7.5%);--fill-ghost-selected: hsl(from var(--neutral-900) h s l / 15%);--bg-accent: var(--role-accent-800);--bg-danger: var(--role-danger-800);--bg-success: var(--role-success-800);--bg-warning: var(--role-warning-800);--bg-pro: var(--role-pro-800);--bg-tint-red: rgb(from var(--red-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-red-opaque: var(--red-800);--bg-tint-orange: rgb(from var(--orange-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-orange-opaque: var(--orange-800);--bg-tint-yellow: rgb(from var(--yellow-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-yellow-opaque: var(--yellow-800);--bg-tint-green: rgb(from var(--green-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-green-opaque: var(--green-800);--bg-tint-aqua: rgb(from var(--aqua-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-aqua-opaque: var(--aqua-800);--bg-tint-blue: rgb(from var(--blue-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-blue-opaque: var(--blue-800);--bg-tint-violet: rgb(from var(--violet-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-violet-opaque: var(--violet-800);--bg-tint-magenta: rgb(from var(--magenta-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-magenta-opaque: var(--magenta-800);--backdrop: rgb(0 0 0 / 0.5);--text-accent: var(--role-accent-300);--text-danger: var(--role-danger-300);--text-success: var(--role-success-400);--text-warning: var(--role-warning-300);--text-pro: var(--role-pro-300);--text-tint-red: var(--red-300);--text-tint-orange: var(--orange-300);--text-tint-yellow: var(--yellow-300);--text-tint-green: var(--green-300);--text-tint-aqua: var(--aqua-300);--text-tint-blue: var(--blue-300);--text-tint-violet: var(--violet-300);--text-tint-magenta: var(--magenta-300);--text-git-added: #32d74b;--text-git-removed: #ff2c56;--text-git-modified: #ffd014;--text-git-merged: #b796ff;--text-git-closed: #ff6159;--text-git-conflicting: #fa832e;--text-git-draft: #a6a6a6;--text-primary: var(--gray-50);--text-secondary: var(--gray-200);--text-muted: var(--gray-400);--chart-categorical-1: var(--blue-400);--chart-categorical-2: var(--orange-400);--chart-categorical-3: var(--aqua-400);--chart-categorical-4: var(--yellow-350);--chart-categorical-5: var(--magenta-400);--chart-categorical-6: var(--green-400);--chart-categorical-7: var(--violet-350);--chart-categorical-8: var(--red-350);--chart-sequential-1: var(--blue-700);--chart-sequential-2: var(--blue-600);--chart-sequential-3: var(--blue-500);--chart-sequential-4: var(--blue-400);--chart-sequential-5: var(--blue-300);--chart-sequential-6: var(--blue-200);--chart-sequential-7: var(--blue-100);--chart-diverging-1: var(--blue-300);--chart-diverging-2: var(--blue-450);--chart-diverging-3: var(--blue-600);--chart-diverging-4: var(--gray-700);--chart-diverging-5: var(--red-600);--chart-diverging-6: var(--red-450);--chart-diverging-7: var(--red-300);--chart-status-good: var(--green-400);--chart-status-warning: var(--yellow-200);--chart-status-serious: var(--orange-300);--chart-status-critical: var(--red-450);--chart-muted: var(--gray-550);--chart-reference: var(--gray-350);--chart-reference-tint: hsl(from var(--gray-350) h s l / 15%);--chart-axis: var(--gray-700);--chart-baseline: var(--gray-700)}}@media screen and (prefers-color-scheme:dark){:root:where(:not([data-mode=light])),[data-mode=system]{--border-accent: var(--role-accent-700);--border-danger: var(--role-danger-700);--border-success: var(--role-success-700);--border-warning: var(--role-warning-700);--border-pro: var(--role-pro-700);--border-editor-comment: var(--yellow-300);--border-editor-comment-open: var(--yellow-200);--shadow-color: rgba(0, 0, 0, 0.24);--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);--ring-outer: 0px;--ring-inner: 1px;--ring-color: var(--alpha-2);--focus-shadow: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-accent), 0 0 6px 1px hsl(from var(--role-accent-600) h s l / 60%);--focus-shadow-danger: inset 0 0 0 1px var(--page-bg), 0 0 0 var(--ring-focus-width) var(--fill-danger), 0 0 6px 1px hsl(from var(--role-danger-600) h s l / 60%);--pictogram-highlight-default: var(--gray-650);--pictogram-highlight-heather: var(--plum);--pictogram-highlight-cactus: var(--mineral);--neutral-0: var(--gray-900);--neutral-10: var(--gray-890);--neutral-20: var(--gray-880);--neutral-30: var(--gray-870);--neutral-40: var(--gray-860);--neutral-50: var(--gray-850);--neutral-60: var(--gray-840);--neutral-70: var(--gray-830);--neutral-80: var(--gray-820);--neutral-90: var(--gray-810);--neutral-100: var(--gray-800);--neutral-150: var(--gray-750);--neutral-200: var(--gray-700);--neutral-250: var(--gray-650);--neutral-300: var(--gray-600);--neutral-350: var(--gray-550);--neutral-400: var(--gray-500);--neutral-450: var(--gray-450);--neutral-500: var(--gray-400);--neutral-550: var(--gray-350);--neutral-600: var(--gray-300);--neutral-650: var(--gray-250);--neutral-700: var(--gray-200);--neutral-750: var(--gray-150);--neutral-800: var(--gray-100);--neutral-810: var(--gray-90);--neutral-820: var(--gray-80);--neutral-830: var(--gray-70);--neutral-840: var(--gray-60);--neutral-850: var(--gray-50);--neutral-860: var(--gray-40);--neutral-870: var(--gray-30);--neutral-880: var(--gray-20);--neutral-890: var(--gray-10);--neutral-900: var(--gray-0);--surface-0: var(--gray-900);--surface-1: var(--gray-850);--surface-2: var(--gray-830);--surface-3: var(--gray-800);--fill-git-added: var(--text-git-added);--fill-git-modified: var(--text-git-modified);--fill-primary-hover: var(--gray-100);--fill-secondary: var(--alpha-2);--fill-secondary-hover: hsl(from var(--neutral-900) h s l / 14%);--fill-secondary-ring: transparent;--fill-field: var(--alpha-1);--fill-ghost-hover: hsl(from var(--neutral-900) h s l / 7.5%);--fill-ghost-selected: hsl(from var(--neutral-900) h s l / 15%);--bg-accent: var(--role-accent-800);--bg-danger: var(--role-danger-800);--bg-success: var(--role-success-800);--bg-warning: var(--role-warning-800);--bg-pro: var(--role-pro-800);--bg-tint-red: rgb(from var(--red-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-red-opaque: var(--red-800);--bg-tint-orange: rgb(from var(--orange-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-orange-opaque: var(--orange-800);--bg-tint-yellow: rgb(from var(--yellow-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-yellow-opaque: var(--yellow-800);--bg-tint-green: rgb(from var(--green-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-green-opaque: var(--green-800);--bg-tint-aqua: rgb(from var(--aqua-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-aqua-opaque: var(--aqua-800);--bg-tint-blue: rgb(from var(--blue-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-blue-opaque: var(--blue-800);--bg-tint-violet: rgb(from var(--violet-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-violet-opaque: var(--violet-800);--bg-tint-magenta: rgb(from var(--magenta-800) calc((r - 5.25) / 0.75) calc((g - 5.25) / 0.75) calc((b - 5.25) / 0.75) / 75%);--bg-tint-magenta-opaque: var(--magenta-800);--backdrop: rgb(0 0 0 / 0.5);--text-accent: var(--role-accent-300);--text-danger: var(--role-danger-300);--text-success: var(--role-success-400);--text-warning: var(--role-warning-300);--text-pro: var(--role-pro-300);--text-tint-red: var(--red-300);--text-tint-orange: var(--orange-300);--text-tint-yellow: var(--yellow-300);--text-tint-green: var(--green-300);--text-tint-aqua: var(--aqua-300);--text-tint-blue: var(--blue-300);--text-tint-violet: var(--violet-300);--text-tint-magenta: var(--magenta-300);--text-git-added: #32d74b;--text-git-removed: #ff2c56;--text-git-modified: #ffd014;--text-git-merged: #b796ff;--text-git-closed: #ff6159;--text-git-conflicting: #fa832e;--text-git-draft: #a6a6a6;--text-primary: var(--gray-50);--text-secondary: var(--gray-200);--text-muted: var(--gray-400);--chart-categorical-1: var(--blue-400);--chart-categorical-2: var(--orange-400);--chart-categorical-3: var(--aqua-400);--chart-categorical-4: var(--yellow-350);--chart-categorical-5: var(--magenta-400);--chart-categorical-6: var(--green-400);--chart-categorical-7: var(--violet-350);--chart-categorical-8: var(--red-350);--chart-sequential-1: var(--blue-700);--chart-sequential-2: var(--blue-600);--chart-sequential-3: var(--blue-500);--chart-sequential-4: var(--blue-400);--chart-sequential-5: var(--blue-300);--chart-sequential-6: var(--blue-200);--chart-sequential-7: var(--blue-100);--chart-diverging-1: var(--blue-300);--chart-diverging-2: var(--blue-450);--chart-diverging-3: var(--blue-600);--chart-diverging-4: var(--gray-700);--chart-diverging-5: var(--red-600);--chart-diverging-6: var(--red-450);--chart-diverging-7: var(--red-300);--chart-status-good: var(--green-400);--chart-status-warning: var(--yellow-200);--chart-status-serious: var(--orange-300);--chart-status-critical: var(--red-450);--chart-muted: var(--gray-550);--chart-reference: var(--gray-350);--chart-reference-tint: hsl(from var(--gray-350) h s l / 15%);--chart-axis: var(--gray-700);--chart-baseline: var(--gray-700)}}:root,[data-platform=web],[data-platform=desktop]{--cursor-interactive: pointer}[data-platform=desktop]{--cursor-interactive: default}[data-mode=light]:not(:root),[data-mode=system]:not(:root){color-scheme:light}@media screen{[data-mode=dark]:not(:root){color-scheme:dark}}@media screen and (prefers-color-scheme:dark){[data-mode=system]:not(:root){color-scheme:dark}}
+:root{color-scheme:light dark;--font-serif: "anthropic-serif", Georgia, "Times New Roman", serif}:root,[data-mode=light],[data-mode=dark],[data-mode=system]{--fill-git-modified-hover: var(--fill-git-modified);--fill-git-merged-hover: var(--fill-git-merged);--fill-git-closed-hover: var(--fill-git-closed);--fill-git-draft-hover: var(--fill-git-draft);--fill-git-opened: var(--fill-git-added);--fill-git-opened-hover: var(--fill-git-added-hover);--fill-git-added-hover: var(--shell-when-light, #1e9b3b) var(--shell-when-dark, #27c840);--fill-git-removed-hover: var(--shell-when-light, #de295f) var(--shell-when-dark, #ff1342);--fill-git-merged: var(--shell-when-light, #855fd6) var(--shell-when-dark, var(--text-git-merged));--fill-git-closed: var(--shell-when-light, #ed0b00) var(--shell-when-dark, var(--text-git-closed));--fill-git-draft: var(--text-git-draft);--on-git-added: var(--neutral-0);--on-git-removed: var(--neutral-0);--on-git-modified: var(--neutral-0);--on-git-merged: var(--neutral-0);--on-git-closed: var(--neutral-0);--on-git-draft: var(--neutral-0);--on-git-opened: var(--on-git-added);--fill-git-conflicting: color-mix( in srgb, var(--text-git-conflicting) 93%, black );--fill-git-conflicting-hover: var(--fill-git-conflicting);--on-git-conflicting: var(--on-git-modified);--fill-git-queued: var(--fill-git-modified);--fill-git-queued-hover: var(--fill-git-modified);--on-git-queued: var(--on-git-modified);--bg-git-opened: var(--bg-git-added);--border-git-opened: var(--border-git-added);--text-git-opened: var(--text-git-added);--bg-git-queued: var(--bg-git-modified);--border-git-queued: var(--border-git-modified);--text-git-queued: var(--text-git-modified);--z-coachmark: 35}@supports not (color: hsl(from red h s l)){:root,[data-mode=light],[data-mode=dark],[data-mode=system]{--border-stronger: var(--shell-when-light, rgba(11, 11, 11, 0.4)) var(--shell-when-dark, rgba(255, 255, 255, 0.4));--alpha-2: var(--shell-when-light, rgba(11, 11, 11, 0.1)) var(--shell-when-dark, rgba(255, 255, 255, 0.1));--alpha-3: var(--shell-when-light, rgba(11, 11, 11, 0.2)) var(--shell-when-dark, rgba(255, 255, 255, 0.2));--alpha-4: var(--shell-when-light, rgba(11, 11, 11, 0.35)) var(--shell-when-dark, rgba(255, 255, 255, 0.35))}}*{box-sizing:border-box;margin:0;padding:0}input,select,textarea,button{font-family:inherit}body{font-family:var(--font-sans);background:transparent}html:where(:not([data-saved])),:where(html:not([data-saved])) body{scrollbar-width:none}html:where(:not([data-saved]))::-webkit-scrollbar,:where(html:not([data-saved])) body::-webkit-scrollbar{width:0;height:0}:root{--p: var(--text-primary);--s: var(--text-secondary);--t: var(--text-muted);--bg2: var(--surface-1);--b: var(--border-strong)}:root,[data-mode=light],[data-mode=system]{--shell-when-dark: ;--shell-when-light: initial}@media screen{[data-mode=dark]{--shell-when-light: ;--shell-when-dark: initial}}@media screen and (prefers-color-scheme:dark){:root:not([data-mode=light]),[data-mode=system]{--shell-when-light: ;--shell-when-dark: initial}}.t{font-size:14px;fill:var(--p)}.ts{font-size:12px;fill:var(--s)}.th{font-size:14px;fill:var(--p);font-weight:500}.box{fill:var(--bg2);stroke:var(--b)}.arr{stroke:var(--t);fill:none;stroke-width:1.5}@supports not (stroke: context-stroke){:where(marker) :where([stroke=context-stroke]){stroke:var(--t)}}.node{cursor:pointer}.node:hover rect,.node:hover .box{filter:brightness(0.97)}.node:hover text{opacity:0.8}input:not([type=range]):not([type=checkbox]):not([type=radio]):not(form.elicit *),select:not(form.elicit *),textarea:not(form.elicit *){--input-font-size: max(16px, var(--font-text-md-size, 16px));width:100%;height:calc(var(--input-font-size) * 2.25);padding:8px 12px;font-size:var(--input-font-size);background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;outline:none;transition:border-color 0.15s,box-shadow 0.15s}textarea{height:auto;min-height:80px;resize:vertical}textarea:where([rows]):not(form.elicit *){height:auto}input:not([type=range]):not([type=checkbox]):not([type=radio]):not(form.elicit *):hover,select:not(form.elicit *):hover,textarea:not(form.elicit *):hover{border-color:var(--border-strong)}input:not([type=range]):not([type=checkbox]):not([type=radio]):not(form.elicit *):focus,select:not(form.elicit *):focus,textarea:not(form.elicit *):focus{border-color:var(--border-accent);box-shadow:0 0 0 3px var(--bg-accent)}select{cursor:pointer}select:not(form.elicit *){padding-block:0}@supports (-webkit-touch-callout: none){input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week]):not(form.elicit *){appearance:none;min-width:min-content!important}input:not(form.elicit *)::-webkit-date-and-time-value{min-width:6em;min-height:1lh;white-space:nowrap;text-align:inherit}input[type=time]:not(form.elicit *)::-webkit-date-and-time-value{min-width:4em}}input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--shell-when-light, rgba(0, 0, 0, 0.08)) var(--shell-when-dark, rgba(255, 255, 255, 0.1));background:light-dark(rgba(0,0,0,0.08),rgba(255,255,255,0.1));border-radius:2px;outline:none}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer;transition:border-color 0.15s,transform 0.15s}input[type=range]:hover::-webkit-slider-thumb{border-color:var(--border-stronger);transform:scale(1.1)}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer}button:not(#action-btns button,:where(#vis-container~#larger-btns) button):not(form.elicit button){padding:8px 16px;font-size:var(--font-text-sm-size, 14px);background:transparent;color:var(--text-primary);border:0.7px solid var(--border-strong);border-radius:var(--radius);cursor:pointer;transition:background 0.15s,transform 0.1s}button:not(#action-btns button,:where(#vis-container~#larger-btns) button):not(form.elicit button):hover{background:var(--surface-1)}button:not(#action-btns button,:where(#vis-container~#larger-btns) button):not(form.elicit button):active{background:var(--border);transform:scale(0.98)}form.elicit{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-composer);box-shadow:0 4px 20px color-mix(in srgb,var(--black) 3.5%,transparent);margin:4px 1px 24px 0;overflow:hidden;font-family:var(--font-sans);font-size:var(--font-text-sm-size, 14px);line-height:calc(20 / 14);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transition:background-color 200ms ease-out,box-shadow 200ms ease-out,border-radius 200ms ease-out,padding 200ms ease-out,margin 200ms ease-out;--elicit-border-faint: color-mix(in srgb, var(--border) 25%, transparent);--elicit-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05)}form.elicit :is(button,input,textarea){font:inherit}form.elicit .elicit-header,form.elicit .elicit-question{color:var(--text-primary)}form.elicit .elicit-header{display:flex;align-items:center;gap:8px;height:calc(var(--font-text-sm-size, 14px) * 40 / 14);padding:6px 16px 0}form.elicit .elicit-header>svg{width:20px;height:20px;flex-shrink:0;fill:currentColor}form.elicit .elicit-header>span{flex:1}form.elicit>.elicit-went-ahead{padding:10px 16px;border-bottom:0.5px solid var(--border);color:var(--text-secondary)}form.elicit.elicit-submitted>.elicit-went-ahead{display:none}form.elicit .elicit-body{padding:0 16px;display:flex;flex-direction:column}form.elicit .elicit-group{display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:10px 16px 14px}form.elicit .elicit-group+.elicit-group{border-top:0.5px solid var(--border)}form.elicit .elicit-body>:not(.elicit-group,.elicit-summary){margin-bottom:8px}form.elicit .elicit-body>:not(.elicit-group,.elicit-summary):first-child{margin-top:10px}form.elicit .elicit-question{margin:0}form.elicit .elicit-pills{display:flex;flex-wrap:wrap;gap:8px}form.elicit .elicit-pill{padding:5px 12px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text-primary);cursor:pointer;transition:border-color 120ms ease,background-color 120ms ease}form.elicit .elicit-pill:hover{border-color:var(--border-strong)}form.elicit .elicit-pill[data-accent=warning]{border-color:var(--text-warning);background:color-mix(in srgb,var(--text-warning) 15%,transparent);color:var(--text-warning)}form.elicit .elicit-pill[data-accent=danger]{border-color:var(--text-danger);background:color-mix(in srgb,var(--text-danger) 15%,transparent);color:var(--text-danger)}form.elicit .elicit-pill[data-accent=success]{border-color:var(--text-success);background:color-mix(in srgb,var(--text-success) 15%,transparent);color:var(--text-success)}form.elicit .elicit-pill[aria-pressed=true]{border-color:var(--fill-accent);background:var(--bg-accent-muted);color:var(--text-primary)}form.elicit .elicit-pill[hidden]{display:none!important}:root[data-no-design-system] form.elicit:is([data-source=drifting-trinket-slides],[data-source=drifting-trinket-design]) .elicit-pill[data-design-system]{display:none!important}form.elicit .elicit-pill:not(.elicit-card)>.elicit-ds-bar{display:inline-block;width:40px;height:12px;margin-inline-end:8px;border-radius:3px;outline:1px solid #8884;outline-offset:-1px;vertical-align:-1px;background:linear-gradient(90deg,var(--g) 25%,var(--m) 0 50%,var(--c) 0 75%,var(--a) 0)}@media(pointer:coarse),(hover:none){form.elicit .elicit-pill{min-height:44px}form.elicit .elicit-other,form.elicit .elicit-textarea,form.elicit .elicit-date{font-size:max(16px,var(--font-text-md-size, 16px))}}form.elicit .elicit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,50% - 4px,124px),1fr))}form.elicit .elicit-cards>.elicit-pill:not(.elicit-card){place-self:center start}form.elicit .elicit-card{display:grid;align-content:start;padding:0 9px 8px;border-radius:12px;overflow:hidden;overflow-wrap:anywhere;text-align:start}form.elicit .elicit-card>i{--elicit-ink: var(--c, var(--text-muted));--elicit-dot: var(--a, var(--text-muted));display:block;order:-1;position:relative;height:54px;margin:0 -9px 6px;border-bottom:0.5px solid var(--border);border-radius:0;box-shadow:none;background:radial-gradient(circle at 16px 38px,var(--elicit-dot) 3.6px,transparent 4.1px),radial-gradient(circle at 29px 38px,var(--elicit-dot) 3.6px,transparent 4.1px),linear-gradient(var(--elicit-dot) 0 0) 16px 34px / 13px 8px no-repeat,linear-gradient(color-mix(in srgb,var(--elicit-ink) 45%,transparent) 0 0) 12px 24px / 32px 3px no-repeat;background-color:var(--g, var(--surface-1));print-color-adjust:exact;forced-color-adjust:none}form.elicit .elicit-card>i::before,form.elicit .elicit-card>i::after{content:"";position:absolute}form.elicit .elicit-card>i::before{top:13px;left:12px;width:44px;height:6px;border-radius:3px;background:var(--elicit-ink)}form.elicit .elicit-card>i::after{top:10px;right:12px;width:39px;height:34px;border-radius:5px;background:radial-gradient(circle,var(--elicit-dot) 7.6px,transparent 8.1px);background-color:var( --m, color-mix(in srgb, var(--text-muted) 30%, transparent) )}@media(forced-colors:active){form.elicit .elicit-card[aria-pressed=true]{forced-color-adjust:none;border-color:Highlight;background:Highlight;color:HighlightText}}:root[data-steps] form.elicit{position:relative}:root[data-steps] form.elicit:not(.elicit-submitted) .elicit-header{display:none}:root[data-steps] form.elicit:not(.elicit-submitted) .elicit-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;min-height:var(--elicit-held, 0);padding:0}:root[data-steps] .elicit-body>.elicit-group{grid-area:1 / 1;align-content:start;gap:6px;margin:0;padding:12px 6px 6px;border:0}:root[data-steps][data-resting] form.elicit,:root[data-steps] .elicit-pager>button:disabled{pointer-events:none}:root[data-steps] .elicit-pager>button:enabled:not(:last-child){pointer-events:auto}:root[data-steps] .elicit-pager>button:enabled{z-index:1}:root[data-steps] form.elicit::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}:root[data-steps][data-resting] form.elicit::after{pointer-events:auto}:root[data-steps] .elicit-pills{pointer-events:none}:root[data-steps] .elicit-pill{pointer-events:auto}:root[data-steps] .elicit-body{isolation:isolate}:root[data-steps][data-resting] form.elicit{-webkit-tap-highlight-color:transparent}:root[data-steps][data-resting] body>div,:root[data-steps][data-resting] #vis-container~#larger-btns,:root[data-steps][data-resting] #vis-container~#not-sent{-webkit-user-select:none;user-select:none}:root[data-steps][data-resting] :is(input,textarea){-webkit-user-select:text;user-select:text}:root[data-steps] form.elicit:not([data-step]) .elicit-group~.elicit-group,:root[data-steps] form.elicit:not([data-step]) .elicit-submit,:root[data-steps] form.elicit[data-step] .elicit-group:not([data-step]),:root[data-steps] .elicit-submit[data-idle]{visibility:hidden}form.elicit #elicit-place[hidden]{display:none!important}:root[data-steps] .elicit-group,:root[data-steps] .elicit-group :not(.elicit-pill,.elicit-dropzone,.remove){transition-property:none!important}@media(prefers-reduced-motion:no-preference){:root[data-steps] .elicit-group[data-step=on]{animation:elicit-step 0.2s ease-out}:root[data-steps] .elicit-group[data-step=back]{--elicit-from: -12px;animation:elicit-step 0.2s ease-out}:root[data-steps] .elicit-group[data-step=on]:dir(rtl){--elicit-from: -12px}:root[data-steps] .elicit-group[data-step=back]:dir(rtl){--elicit-from: 12px}}@keyframes elicit-step{from{opacity:0;transform:translateX(var(--elicit-from, 12px))}}:root[data-steps] .elicit-question{min-height:24px;padding-inline:10px;line-height:24px}:root[data-steps] .elicit-pager~.elicit-body .elicit-question{padding-inline-end:140px}:root[data-steps] .elicit-pager{position:absolute;z-index:1;top:12px;inset-inline-end:12px;display:flex;align-items:center;gap:2px;color:var(--text-muted);font-variant-numeric:tabular-nums;scroll-margin-block:12px}form.elicit.elicit-submitted .elicit-pager{display:none}@media not all and (max-width:420px){:root[data-steps] .elicit-went-ahead~.elicit-pager{position:relative;top:max(24px,12px + var(--font-text-sm-size, 14px) * 5 / 7);height:0;flex-direction:row;padding-block:0;justify-content:flex-end;scroll-margin-block:24px}}:root[data-steps] .elicit-pager>button{position:relative;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer}:root[data-steps] .elicit-pager>button::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:translate(1.5px) rotate(45deg)}:root[data-steps] .elicit-pager>span+button::before{transform:translate(-1.5px) rotate(-135deg)}:root[data-steps] .elicit-pager:dir(rtl)>button:first-child::before{transform:translate(-1.5px) rotate(-135deg)}:root[data-steps] .elicit-pager:dir(rtl)>span+button::before{transform:translate(1.5px) rotate(45deg)}:root[data-steps] .elicit-pager>button:last-child{margin-inline-start:6px}:root[data-steps] .elicit-pager>button:last-child::before{content:"\d7";content:"\d7" / "";width:auto;height:auto;border:0;font-size:20px;line-height:1;transform:none}:root[data-steps] .elicit-tip{display:none;position:absolute;z-index:2;top:calc(100% + 4px);inset-inline-end:0;width:max-content;max-width:240px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:var(--fill-primary);color:var(--on-primary);font-size:var(--font-text-xs-size, 12px);line-height:16px;cursor:default}:root[data-steps] .elicit-tip::before{content:"";position:absolute;inset:-5px 0 100%}:root[data-steps] .elicit-pager>button:focus-visible:not([data-hushed])>.elicit-tip{display:block}:root[data-steps] .elicit-pager>button:focus-visible{outline:2px solid var(--fill-accent);outline-offset:-1px}:root[data-steps] .elicit-pager>button:disabled,:root[data-steps] .elicit-pager>button[aria-disabled=true]{opacity:0.4;cursor:default}:root[data-steps] .elicit-pills{display:flex!important;flex-direction:column!important;gap:0!important;border-radius:12px;counter-reset:elicit-row;--elicit-rule: linear-gradient(var(--alpha-2) 0 0) top / calc(100% - 24px) 0.5px no-repeat}:root[data-steps] .elicit-pills:focus-visible,:root[data-steps] .elicit-group:focus-visible,:root[data-steps] .elicit-pill:focus-visible{outline:1px solid var(--fill-accent);outline-offset:-1px}:root[data-steps] .elicit-skip:focus-visible,:root[data-steps] .elicit-submit:focus-visible{outline:2px solid var(--fill-accent);outline-offset:2px}:root[data-steps] .elicit-pill{position:relative;display:flex!important;flex-direction:row!important;place-self:auto;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:44px;padding:6px 10px!important;box-shadow:none!important;overflow:visible;border:0;border-radius:12px;background:var(--elicit-rule);color:var(--text-secondary);text-align:start;counter-increment:elicit-row}:root[data-steps] .elicit-pill>:is(i,svg,img,:empty){flex:none;order:-1;max-height:40px}:root[data-steps] .elicit-pill>:empty:not([class]){width:60px;margin:0!important}:root[data-steps] .elicit-pill[aria-pressed=true]{background:var(--elicit-rule);color:var(--text-primary)}:root[data-steps] .elicit-pill:first-child,:root[data-steps] .sr-only:first-child+.elicit-pill,:root[data-steps] .elicit-pill[hidden]:first-child+.elicit-pill,:root[data-steps] .sr-only:first-child+.elicit-pill[hidden]+.elicit-pill,:root[data-steps][data-no-design-system] form.elicit:is([data-source=drifting-trinket-slides],[data-source=drifting-trinket-design]) .elicit-pill[data-design-system]:first-child+.elicit-pill,:root[data-steps] .elicit-pill:focus-visible+.elicit-pill{--elicit-rule: none}form.elicit #elicit-place{position:absolute!important}:root[data-steps] .elicit-pill:focus-visible{background:var(--alpha-1);color:var(--text-primary)}@media(hover:hover){:root[data-steps] .elicit-pill:hover{background:var(--alpha-1);color:var(--text-primary)}:root[data-steps] .elicit-pill:hover+.elicit-pill{--elicit-rule: none}:root[data-steps] .elicit-pager>button:enabled:not([aria-disabled=true]):hover{background:var(--fill-ghost-hover)}:root[data-steps] .elicit-pager>button:hover:not([data-hushed])>.elicit-tip{display:block}}:root[data-steps] .elicit-pill::before{content:counter(elicit-row);content:counter(elicit-row) / "";flex:none;order:-2;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--alpha-1);color:var(--text-secondary)}:root[data-steps] .elicit-pill[aria-pressed=true]::before{background:var(--fill-accent);color:var(--on-accent)}:root[data-steps] [data-multi=true]>.elicit-pill::before{content:"";box-sizing:border-box;width:16px;height:16px;margin:6px;border:1px solid var(--border-strong);border-radius:5px;background:var(--fill-field)}:root[data-steps] [data-multi=true]>[aria-pressed=true]::before{border-color:var(--fill-accent);background:var(--fill-accent)}:root[data-steps] .elicit-pill[aria-pressed=true]::after{content:"";flex:none;width:9px;height:5px;margin-inline:auto 8px;border:solid var(--text-accent);border-width:0 0 1.5px 1.5px;transform:translate(0,-1.5px) rotate(-45deg)}:root[data-steps] [data-multi=true]>[aria-pressed=true]::after{position:absolute;inset-inline-start:20px;width:8px;height:4px;margin:0;border-color:var(--on-accent)}@media(pointer:coarse),(hover:none){:root[data-steps] [data-multi=false]>.elicit-pill::before{display:none}:root[data-steps] .elicit-pager>button::after{content:"";position:absolute;inset:-10px -4px}:root[data-steps] .elicit-pager{gap:10px}:root[data-steps] .elicit-pager~.elicit-body .elicit-question{padding-inline-end:172px}:root[data-steps] [data-multi=false]~.elicit-other{margin-inline-start:10px}}@media(max-width:420px){:root[data-steps] .elicit-pager{position:static;justify-content:flex-end;padding:10px 12px 0}:root[data-steps] .elicit-pager~.elicit-body .elicit-question{padding-inline-end:10px}:root[data-steps] .elicit-pager~.elicit-body>.elicit-group{padding-top:4px}}@media(forced-colors:active){:root[data-steps] .elicit-pill[aria-pressed=true],:root[data-steps] .elicit-pill[aria-pressed=true]::before{forced-color-adjust:auto}:root[data-steps] .elicit-pill[aria-pressed=true]::after{border-color:currentColor}}:root[data-steps] .elicit-card>i{height:40px;border:0.5px solid var(--border);border-radius:8px;overflow:hidden;background:radial-gradient(circle at 8.5px 27.5px,var(--elicit-dot) 2.2px,transparent 2.7px),radial-gradient(circle at 15.5px 27.5px,var(--elicit-dot) 2.2px,transparent 2.7px),linear-gradient(var(--elicit-dot) 0 0) 8.5px 25px / 7px 5px no-repeat,linear-gradient(color-mix(in srgb,var(--elicit-ink) 45%,transparent) 0 0) 6px 17px / 16px 1.5px no-repeat;background-color:var(--g, var(--surface-1))}:root[data-steps] .elicit-card>i::before{top:9px;left:6px;width:22px;height:3.5px;border-radius:2px}:root[data-steps] .elicit-card>i::after{top:7.5px;right:5.5px;width:21px;height:24px;border-radius:3px;background-image:radial-gradient(circle,var(--elicit-dot) 4.6px,transparent 5.1px)}:root[data-steps] .elicit-other{width:auto;margin-block:0 4px;margin-inline:48px 10px}:root[data-steps] .elicit-group>:not(.elicit-question,.elicit-pills,.elicit-other,.sr-only){box-sizing:border-box;width:calc(100% - 20px);margin-inline:10px}:root[data-steps] .elicit-body>:not(.elicit-group,.elicit-summary){margin:0!important;padding:0 16px 10px}form.elicit .elicit-other{min-height:calc(var(--font-text-sm-size, 14px) * 32 / 14);max-height:calc(var(--font-text-sm-size, 14px) * 120 / 14 + 12px);max-height:calc(6lh + 12px);padding:5px 12px;field-sizing:content;resize:none;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--fill-field);color:var(--text-primary);width:100%;box-sizing:border-box}form.elicit .elicit-other[hidden]{display:none}form.elicit .elicit-textarea{min-height:84px;max-height:calc(6lh + 16px);field-sizing:content;overflow-y:auto;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--fill-field);color:var(--text-primary);resize:none;box-sizing:border-box;width:100%}form.elicit .elicit-other::placeholder,form.elicit .elicit-textarea::placeholder{color:color-mix(in srgb,var(--text-muted) 50%,var(--text-secondary))}form.elicit .elicit-date{padding:5px 12px;border:1px solid var(--border);border-radius:8px;background:var(--fill-field);color:var(--text-primary);width:fit-content;cursor:pointer}form.elicit .elicit-other:focus,form.elicit .elicit-textarea:focus,form.elicit .elicit-date:focus{outline:none;border-color:var(--border-accent);box-shadow:0 0 0 3px var(--bg-accent)}form.elicit .elicit-files{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}:root[data-host-platform=mobile] form.elicit .elicit-files,:root[data-host-no-files] form.elicit .elicit-files{display:none!important}form.elicit .elicit-dropzone{width:120px;height:120px;border:1px dashed var(--border);border-radius:10px;box-shadow:var(--elicit-shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:color-mix(in srgb,var(--text-primary) 2%,var(--surface-2));color:var(--text-muted);transition:border-color 120ms ease,background-color 120ms ease}form.elicit .elicit-dropzone:hover{border-color:var(--text-accent);background:color-mix(in srgb,var(--text-accent) 4%,transparent)}form.elicit .elicit-dropzone svg{width:24px;height:24px;fill:currentColor}form.elicit .elicit-dropzone input[type=file]{display:none}form.elicit .elicit-file-tile{width:120px;height:120px;border:0.5px solid var(--elicit-border-faint);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:var(--surface-2);box-shadow:var(--elicit-shadow-sm);box-sizing:border-box;position:relative}form.elicit .elicit-file-tile .name{font-size:var(--font-text-xs-size, 12px);color:var(--text-primary);word-break:break-word;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}form.elicit .elicit-file-tile .badge{align-self:flex-start;height:calc(var(--font-text-xs-size, 12px) * 1.5);padding:0 4px;display:inline-flex;align-items:center;border:0.5px solid var(--elicit-border-faint);border-radius:4px;background:color-mix(in srgb,var(--surface-2) 70%,transparent);box-shadow:var(--elicit-shadow-sm);font-size:calc(var(--font-text-xs-size, 12px) * 0.75);font-weight:700;color:var(--text-muted);text-transform:uppercase}form.elicit .elicit-file-tile .remove{position:absolute;top:-8px;left:-8px;width:20px;height:20px;padding:0;border:0.5px solid var(--elicit-border-faint);border-radius:9999px;background:color-mix(in srgb,var(--surface-2) 90%,transparent);backdrop-filter:blur(4px);cursor:pointer;font-size:14px;line-height:1;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:color 120ms ease,background-color 120ms ease}form.elicit .elicit-file-tile .remove:hover{color:var(--text-secondary);background:color-mix(in srgb,var(--surface-2) 50%,transparent)}form.elicit .elicit-footer{display:flex;align-items:center;gap:8px;height:calc(var(--font-text-sm-size, 14px) * 48 / 14);padding-inline:12px 16px;border-top:0.5px solid var(--border)}form.elicit .elicit-skip,form.elicit .elicit-submit{display:inline-flex;align-items:center;justify-content:center;height:calc(var(--font-text-sm-size, 14px) * 28 / 14);padding:0 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap;cursor:pointer;user-select:none;transition:background-color 100ms ease-out,transform 150ms cubic-bezier(0.165,0.85,0.45,1)}form.elicit .elicit-skip:active,form.elicit .elicit-submit:active{transform:scale(0.96)}@media(pointer:coarse),(hover:none){form.elicit .elicit-other{min-height:calc(var(--font-text-sm-size, 14px) * 40 / 14);max-height:calc(var(--font-text-sm-size, 14px) * 120 / 14 + 20px);max-height:calc(6lh + 20px);padding-block:9px}form.elicit .elicit-date{height:calc(var(--font-text-sm-size, 14px) * 40 / 14)}form.elicit .elicit-skip,form.elicit .elicit-submit{height:calc(var(--font-text-sm-size, 14px) * 36 / 14);padding:0 13px;border-radius:8px}}form.elicit .elicit-skip{background:transparent;color:var(--text-primary)}form.elicit .elicit-skip:hover,form.elicit .elicit-skip:active{background:var(--fill-ghost-hover)}form.elicit .elicit-submit{order:1;margin-inline-start:auto;background:var(--fill-primary);color:var(--on-primary);font-weight:500}form.elicit .elicit-submit:hover{background:var(--fill-primary-hover);transform:scaleX(1.005) scaleY(1.015)}form.elicit .elicit-submit:hover:active{transform:scale(0.96)}form.elicit .elicit-skip[aria-disabled=true],form.elicit .elicit-submit[aria-disabled=true]{opacity:0.7;pointer-events:none}form.elicit .elicit-optout{flex-shrink:0;height:calc(var(--font-text-sm-size, 14px) * 28 / 14);padding:0 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text-secondary);white-space:nowrap;cursor:pointer;user-select:none;transition:background-color 100ms ease-out,color 100ms ease-out}@media(hover:hover){form.elicit .elicit-optout:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}}form.elicit .elicit-optout[aria-disabled=true]{background:transparent;color:var(--text-secondary);opacity:0.7;cursor:default}form.elicit>.elicit-refused{padding:0 16px 12px;color:var(--text-secondary)}form.elicit.elicit-submitted>.elicit-refused{display:none}form.elicit .elicit-footer.elicit-footer-stacked{display:grid;grid-template-columns:auto 1fr auto;row-gap:2px;height:auto;padding-block:calc(var(--font-text-sm-size, 14px) * 10 / 14) 8px;interpolate-size:allow-keywords}form.elicit:not(.elicit-submitted) .elicit-footer.elicit-footer-stacked{transition:none}form.elicit .elicit-footer-stacked>.elicit-skip{grid-area:1 / 1}form.elicit .elicit-footer-stacked>.elicit-submit{grid-area:1 / 3}form.elicit .elicit-footer-stacked>.elicit-optout{grid-area:2 / 1 / auto / -1;justify-self:start;height:auto;min-height:calc(var(--font-text-sm-size, 14px) * 28 / 14);line-height:1.2;text-align:start;white-space:normal}@media(pointer:coarse),(hover:none){form.elicit .elicit-optout{height:calc(var(--font-text-sm-size, 14px) * 36 / 14);padding:0 13px;border-radius:8px}form.elicit .elicit-footer.elicit-footer-stacked{padding-block-start:calc(var(--font-text-sm-size, 14px) * 6 / 14)}form.elicit .elicit-footer-stacked>.elicit-optout{height:auto;min-height:calc(var(--font-text-sm-size, 14px) * 36 / 14)}}form.elicit .elicit-body{transition:opacity 150ms ease-out}form.elicit.elicit-transitioning .elicit-body{opacity:0}form.elicit.elicit-submitted{background:transparent;border-radius:12px;box-shadow:none;padding:16px;margin:4px 1px 4px 0}form.elicit .elicit-header,form.elicit .elicit-footer{transition:opacity 200ms ease-out,height 200ms ease-out,padding 200ms ease-out,border-width 200ms ease-out,visibility 0s linear 200ms}form.elicit.elicit-submitted .elicit-header,form.elicit.elicit-submitted .elicit-footer{opacity:0;height:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden;pointer-events:none;visibility:hidden}form.elicit.elicit-submitted .elicit-body{padding:0}form.elicit.elicit-submitted .elicit-body:not(:has(.elicit-summary)){pointer-events:none;opacity:0.5}form.elicit.elicit-restored,form.elicit.elicit-restored .elicit-body,form.elicit.elicit-restored .elicit-header,form.elicit.elicit-restored .elicit-footer{transition:none}form.elicit .elicit-summary{display:flex;flex-direction:column;gap:12px}form.elicit .elicit-summary-row{display:flex;flex-direction:column;gap:4px}form.elicit .elicit-summary-q{color:var(--text-secondary)}form.elicit .elicit-summary-a{color:var(--text-primary);white-space:pre-wrap;word-break:break-word}form.elicit .elicit-summary-cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;overflow:hidden;margin:-2px -2px 0;padding:2px 2px 0}form.elicit .elicit-summary-row:dir(ltr)>.elicit-summary-cut:dir(rtl),form.elicit .elicit-summary-row:dir(rtl)>.elicit-summary-cut:dir(ltr){width:fit-content}form.elicit .elicit-summary-cut.elicit-summary-probe{-webkit-line-clamp:15}form.elicit .elicit-summary-cut.elicit-summary-open{-webkit-line-clamp:var(--elicit-opened-lines)}form.elicit .elicit-summary-more{align-self:flex-start;height:calc(var(--font-text-sm-size, 14px) * 24 / 14);margin-inline-start:-8px;padding:0 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text-primary);font-size:calc(var(--font-text-sm-size, 14px) * 13 / 14);white-space:nowrap;cursor:pointer;user-select:none;transition:background-color 100ms ease-out}form.elicit .elicit-summary-more:active{background:var(--fill-ghost-hover)}@media(hover:hover){form.elicit .elicit-summary-more:hover{background:var(--fill-ghost-hover)}}@media(pointer:coarse),(hover:none){form.elicit .elicit-summary-more{height:calc(var(--font-text-sm-size, 14px) * 36 / 14);margin-inline-start:-14px;padding:0 13px;border-radius:8px}}h1,h2,h3,h4,h5,h6{color:var(--text-primary)}.leader{stroke:var(--t);stroke-width:0.5;stroke-dasharray:4 3;fill:none}g.c-purple>rect,g.c-purple>ellipse,g.c-purple>circle,g.c-purple>polygon,rect.c-purple,ellipse.c-purple,circle.c-purple,polygon.c-purple{fill:var(--shell-when-light, #eeedfe) var(--shell-when-dark, #3c3489);fill:light-dark(#eeedfe,#3c3489);stroke:var(--shell-when-light, #534ab7) var(--shell-when-dark, #afa9ec);stroke:light-dark(#534ab7,#afa9ec)}:where(g.c-purple)>:where(path:not([fill],[fill] *)),:where(path.c-purple:not([fill],[fill] *)){fill:var(--shell-when-light, #eeedfe) var(--shell-when-dark, #3c3489);fill:light-dark(#eeedfe,#3c3489);stroke:var(--shell-when-light, #534ab7) var(--shell-when-dark, #afa9ec);stroke:light-dark(#534ab7,#afa9ec)}.c-purple>.th,.c-purple>.t{fill:var(--shell-when-light, #3c3489) var(--shell-when-dark, #cecbf6);fill:light-dark(#3c3489,#cecbf6)}.c-purple>.ts{fill:var(--shell-when-light, #534ab7) var(--shell-when-dark, #afa9ec);fill:light-dark(#534ab7,#afa9ec)}g.c-teal>rect,g.c-teal>ellipse,g.c-teal>circle,g.c-teal>polygon,rect.c-teal,ellipse.c-teal,circle.c-teal,polygon.c-teal{fill:var(--shell-when-light, #e1f5ee) var(--shell-when-dark, #085041);fill:light-dark(#e1f5ee,#085041);stroke:var(--shell-when-light, #0f6e56) var(--shell-when-dark, #5dcaa5);stroke:light-dark(#0f6e56,#5dcaa5)}:where(g.c-teal)>:where(path:not([fill],[fill] *)),:where(path.c-teal:not([fill],[fill] *)){fill:var(--shell-when-light, #e1f5ee) var(--shell-when-dark, #085041);fill:light-dark(#e1f5ee,#085041);stroke:var(--shell-when-light, #0f6e56) var(--shell-when-dark, #5dcaa5);stroke:light-dark(#0f6e56,#5dcaa5)}.c-teal>.th,.c-teal>.t{fill:var(--shell-when-light, #085041) var(--shell-when-dark, #9fe1cb);fill:light-dark(#085041,#9fe1cb)}.c-teal>.ts{fill:var(--shell-when-light, #0f6e56) var(--shell-when-dark, #5dcaa5);fill:light-dark(#0f6e56,#5dcaa5)}g.c-coral>rect,g.c-coral>ellipse,g.c-coral>circle,g.c-coral>polygon,rect.c-coral,ellipse.c-coral,circle.c-coral,polygon.c-coral{fill:var(--shell-when-light, #faece7) var(--shell-when-dark, #712b13);fill:light-dark(#faece7,#712b13);stroke:var(--shell-when-light, #993c1d) var(--shell-when-dark, #f0997b);stroke:light-dark(#993c1d,#f0997b)}:where(g.c-coral)>:where(path:not([fill],[fill] *)),:where(path.c-coral:not([fill],[fill] *)){fill:var(--shell-when-light, #faece7) var(--shell-when-dark, #712b13);fill:light-dark(#faece7,#712b13);stroke:var(--shell-when-light, #993c1d) var(--shell-when-dark, #f0997b);stroke:light-dark(#993c1d,#f0997b)}.c-coral>.th,.c-coral>.t{fill:var(--shell-when-light, #712b13) var(--shell-when-dark, #f5c4b3);fill:light-dark(#712b13,#f5c4b3)}.c-coral>.ts{fill:var(--shell-when-light, #993c1d) var(--shell-when-dark, #f0997b);fill:light-dark(#993c1d,#f0997b)}g.c-pink>rect,g.c-pink>ellipse,g.c-pink>circle,g.c-pink>polygon,rect.c-pink,ellipse.c-pink,circle.c-pink,polygon.c-pink{fill:var(--shell-when-light, #fbeaf0) var(--shell-when-dark, #72243e);fill:light-dark(#fbeaf0,#72243e);stroke:var(--shell-when-light, #993556) var(--shell-when-dark, #ed93b1);stroke:light-dark(#993556,#ed93b1)}:where(g.c-pink)>:where(path:not([fill],[fill] *)),:where(path.c-pink:not([fill],[fill] *)){fill:var(--shell-when-light, #fbeaf0) var(--shell-when-dark, #72243e);fill:light-dark(#fbeaf0,#72243e);stroke:var(--shell-when-light, #993556) var(--shell-when-dark, #ed93b1);stroke:light-dark(#993556,#ed93b1)}.c-pink>.th,.c-pink>.t{fill:var(--shell-when-light, #72243e) var(--shell-when-dark, #f4c0d1);fill:light-dark(#72243e,#f4c0d1)}.c-pink>.ts{fill:var(--shell-when-light, #993556) var(--shell-when-dark, #ed93b1);fill:light-dark(#993556,#ed93b1)}g.c-gray>rect,g.c-gray>ellipse,g.c-gray>circle,g.c-gray>polygon,rect.c-gray,ellipse.c-gray,circle.c-gray,polygon.c-gray{fill:var(--shell-when-light, #f1efe8) var(--shell-when-dark, #444441);fill:light-dark(#f1efe8,#444441);stroke:var(--shell-when-light, #5f5e5a) var(--shell-when-dark, #b4b2a9);stroke:light-dark(#5f5e5a,#b4b2a9)}:where(g.c-gray)>:where(path:not([fill],[fill] *)),:where(path.c-gray:not([fill],[fill] *)){fill:var(--shell-when-light, #f1efe8) var(--shell-when-dark, #444441);fill:light-dark(#f1efe8,#444441);stroke:var(--shell-when-light, #5f5e5a) var(--shell-when-dark, #b4b2a9);stroke:light-dark(#5f5e5a,#b4b2a9)}.c-gray>.th,.c-gray>.t{fill:var(--shell-when-light, #444441) var(--shell-when-dark, #d3d1c7);fill:light-dark(#444441,#d3d1c7)}.c-gray>.ts{fill:var(--shell-when-light, #5f5e5a) var(--shell-when-dark, #b4b2a9);fill:light-dark(#5f5e5a,#b4b2a9)}g.c-blue>rect,g.c-blue>ellipse,g.c-blue>circle,g.c-blue>polygon,rect.c-blue,ellipse.c-blue,circle.c-blue,polygon.c-blue{fill:var(--shell-when-light, #e6f1fb) var(--shell-when-dark, #0c447c);fill:light-dark(#e6f1fb,#0c447c);stroke:var(--shell-when-light, #185fa5) var(--shell-when-dark, #85b7eb);stroke:light-dark(#185fa5,#85b7eb)}:where(g.c-blue)>:where(path:not([fill],[fill] *)),:where(path.c-blue:not([fill],[fill] *)){fill:var(--shell-when-light, #e6f1fb) var(--shell-when-dark, #0c447c);fill:light-dark(#e6f1fb,#0c447c);stroke:var(--shell-when-light, #185fa5) var(--shell-when-dark, #85b7eb);stroke:light-dark(#185fa5,#85b7eb)}.c-blue>.th,.c-blue>.t{fill:var(--shell-when-light, #0c447c) var(--shell-when-dark, #b5d4f4);fill:light-dark(#0c447c,#b5d4f4)}.c-blue>.ts{fill:var(--shell-when-light, #185fa5) var(--shell-when-dark, #85b7eb);fill:light-dark(#185fa5,#85b7eb)}g.c-green>rect,g.c-green>ellipse,g.c-green>circle,g.c-green>polygon,rect.c-green,ellipse.c-green,circle.c-green,polygon.c-green{fill:var(--shell-when-light, #eaf3de) var(--shell-when-dark, #27500a);fill:light-dark(#eaf3de,#27500a);stroke:var(--shell-when-light, #3b6d11) var(--shell-when-dark, #97c459);stroke:light-dark(#3b6d11,#97c459)}:where(g.c-green)>:where(path:not([fill],[fill] *)),:where(path.c-green:not([fill],[fill] *)){fill:var(--shell-when-light, #eaf3de) var(--shell-when-dark, #27500a);fill:light-dark(#eaf3de,#27500a);stroke:var(--shell-when-light, #3b6d11) var(--shell-when-dark, #97c459);stroke:light-dark(#3b6d11,#97c459)}.c-green>.th,.c-green>.t{fill:var(--shell-when-light, #27500a) var(--shell-when-dark, #c0dd97);fill:light-dark(#27500a,#c0dd97)}.c-green>.ts{fill:var(--shell-when-light, #3b6d11) var(--shell-when-dark, #97c459);fill:light-dark(#3b6d11,#97c459)}g.c-amber>rect,g.c-amber>ellipse,g.c-amber>circle,g.c-amber>polygon,rect.c-amber,ellipse.c-amber,circle.c-amber,polygon.c-amber{fill:var(--shell-when-light, #faeeda) var(--shell-when-dark, #633806);fill:light-dark(#faeeda,#633806);stroke:var(--shell-when-light, #854f0b) var(--shell-when-dark, #ef9f27);stroke:light-dark(#854f0b,#ef9f27)}:where(g.c-amber)>:where(path:not([fill],[fill] *)),:where(path.c-amber:not([fill],[fill] *)){fill:var(--shell-when-light, #faeeda) var(--shell-when-dark, #633806);fill:light-dark(#faeeda,#633806);stroke:var(--shell-when-light, #854f0b) var(--shell-when-dark, #ef9f27);stroke:light-dark(#854f0b,#ef9f27)}.c-amber>.th,.c-amber>.t{fill:var(--shell-when-light, #633806) var(--shell-when-dark, #fac775);fill:light-dark(#633806,#fac775)}.c-amber>.ts{fill:var(--shell-when-light, #854f0b) var(--shell-when-dark, #ef9f27);fill:light-dark(#854f0b,#ef9f27)}g.c-red>rect,g.c-red>ellipse,g.c-red>circle,g.c-red>polygon,rect.c-red,ellipse.c-red,circle.c-red,polygon.c-red{fill:var(--shell-when-light, #fcebeb) var(--shell-when-dark, #791f1f);fill:light-dark(#fcebeb,#791f1f);stroke:var(--shell-when-light, #a32d2d) var(--shell-when-dark, #f09595);stroke:light-dark(#a32d2d,#f09595)}:where(g.c-red)>:where(path:not([fill],[fill] *)),:where(path.c-red:not([fill],[fill] *)){fill:var(--shell-when-light, #fcebeb) var(--shell-when-dark, #791f1f);fill:light-dark(#fcebeb,#791f1f);stroke:var(--shell-when-light, #a32d2d) var(--shell-when-dark, #f09595);stroke:light-dark(#a32d2d,#f09595)}.c-red>.th,.c-red>.t{fill:var(--shell-when-light, #791f1f) var(--shell-when-dark, #f7c1c1);fill:light-dark(#791f1f,#f7c1c1)}.c-red>.ts{fill:var(--shell-when-light, #a32d2d) var(--shell-when-dark, #f09595);fill:light-dark(#a32d2d,#f09595)}svg.classDiagram,svg.erDiagram{font-size:13px;max-width:100%;height:auto}svg.classDiagram foreignObject,svg.erDiagram foreignObject{overflow:visible}svg.classDiagram foreignObject>div,svg.erDiagram foreignObject>div{max-width:none!important}svg.classDiagram .nodeLabel,svg.erDiagram .nodeLabel,svg.classDiagram .label foreignObject div,svg.erDiagram .label foreignObject div{font-family:"anthropic-sans",sans-serif!important;font-size:13px!important;font-weight:400!important;color:var(--text-secondary)!important}svg.classDiagram .label-group .nodeLabel,svg.erDiagram .name .nodeLabel{font-size:14px!important;font-weight:500!important;color:var(--text-primary)!important}svg.classDiagram .label-group .label{font-weight:500!important}svg.classDiagram .edgeLabel,svg.classDiagram .edgeLabel span,svg.classDiagram .edgeTerminals foreignObject div,svg.erDiagram .edgeLabel,svg.erDiagram .edgeLabel span{font-size:11px!important;color:var(--text-muted)!important}svg.classDiagram .node path[stroke]:not([stroke=none]),svg.classDiagram .divider path,svg.erDiagram .node path[stroke]:not([stroke=none]),svg.erDiagram .divider path{stroke:var(--border)!important;stroke-width:0.5px!important;fill:none!important}svg.classDiagram .node .basic path[fill]:not([fill=none]){fill:var(--surface-2)!important;stroke:none!important;stroke-width:0!important}svg.erDiagram .node>g:first-child>path[fill]:not([fill=none]){fill:var(--surface-1)!important}svg.erDiagram .row-rect-odd path[fill]:not([fill=none]){fill:var(--surface-2)!important}svg.erDiagram .row-rect-even path[fill]:not([fill=none]){fill:var(--surface-1)!important}svg.erDiagram .relationshipLine,svg.classDiagram .relation{stroke:var(--text-muted)!important;stroke-width:1px!important}svg.classDiagram .marker,svg.classDiagram marker path,svg.erDiagram .marker,svg.erDiagram marker path{stroke:var(--text-muted)!important;stroke-width:1px!important}svg.classDiagram marker path[fill]:not([fill=none]):not([fill=transparent]),svg.erDiagram marker path[fill]:not([fill=none]):not([fill=transparent]){fill:var(--text-muted)!important}svg.classDiagram .labelBkg,svg.erDiagram .labelBkg{background-color:var(--surface-2)!important;opacity:1!important}body{position:relative}#vis-container{width:100%;position:relative;overflow:hidden;color:var(--text-primary)}@property --wide-fade-left{syntax: "<length>"; inherits: false; initial-value: 0px;}@property --wide-fade-right{syntax: "<length>"; inherits: false; initial-value: 0px;}:root:not([data-open-larger]) #vis-container.scrolls-wide:not(.whole-width){overflow-x:auto;overscroll-behavior-x:contain;scroll-padding-inline:32px;scrollbar-width:none}#vis-container.scrolls-wide::-webkit-scrollbar{height:0}:root:not([data-open-larger]) #vis-container.scrolls-wide:focus-visible{outline-offset:-2px}:root:not([data-open-larger]):not([data-picture]) #vis-container.scrolls-wide:not(.whole-width):not(:focus-visible)[data-wide-more]{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--wide-fade-left),#000 calc(100% - var(--wide-fade-right)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--wide-fade-left),#000 calc(100% - var(--wide-fade-right)),transparent)}#vis-container.whole-width{overflow-x:visible;overflow-y:clip}#vis-container.whole-width-block{display:flow-root}:where(#vis-container.whole-width){min-width:0;min-height:0}#vis-container>svg{display:block;margin-inline:auto;max-width:100%;height:auto;overflow:visible}:root[data-highlight] #vis-container [data-crosses-lit],:root[data-highlight] #vis-container [data-crosses-lit] tspan{visibility:hidden!important;transition:none!important}#vis-container#vis-container#vis-container[data-still] :not(a[href],a[href] *,summary,summary *,form.elicit,form.elicit *){pointer-events:none!important}:where(#vis-container[data-still]) :is(a[href],summary,form.elicit){pointer-events:auto}:where(:root[data-center-content] #vis-container)>div:where(:only-of-type){margin-inline:auto}:where(:root[data-show-card-fallback]:not([data-draw-cards]) ui-card[fallback]:not([fallback=""],[hidden],:defined)){display:block}:root[data-show-card-fallback]:not([data-draw-cards]) ui-card[fallback]:not([fallback=""],[hidden],:defined)>*{display:none}:root[data-show-card-fallback]:not([data-draw-cards]) ui-card[fallback]:not([fallback=""],[hidden],:defined)::before{content:attr(fallback)}#action-btns{position:fixed;top:min(8px,(100vh - 28px) / 2);right:8px;z-index:2147483647;display:flex;gap:4px;opacity:0;transition:opacity 0.2s ease}#action-btns[hidden]{display:none}body:hover #action-btns,#action-btns[data-hold-open],#action-btns[data-keys-focus]{opacity:1}#action-btns:has(:focus-visible){opacity:1}#action-btns button:focus-visible,#action-btns[data-keys-focus] button:focus{outline:2px solid transparent;outline-offset:2px;box-shadow:var(--focus-shadow)}@media(hover:none)and (pointer:coarse){#action-btns{display:none}}:root[data-keep-menu-clear] #action-btns[data-quiet]:not([data-hold-open]):not(:focus-within){opacity:0;pointer-events:none}:root[data-keep-menu-clear][data-menu-room]:not([data-open-larger]) body{padding-top:var(--menu-room)!important}:root[data-keep-menu-clear][data-menu-held]:not([data-open-larger]) body{min-height:var(--menu-held)!important}:root[data-frame-held]:not([data-open-larger]) body{min-height:var(--frame-held)!important}:root[data-frame-capped]:not([data-open-larger]) body{max-height:var(--frame-cap)!important;overflow:hidden!important}:root[data-frame-empty]:not([data-open-larger]) body{height:var(--frame-empty)!important;min-height:0!important;overflow:hidden!important}#vis-container~#larger-btns{all:revert;display:contents!important}#vis-container~#larger-btns::before,#vis-container~#larger-btns::after{content:none!important}#vis-container~#larger-btns button{position:relative!important;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--surface-1);border:0.5px solid var(--border);color:var(--text-secondary);cursor:pointer}#vis-container~#larger-btns button::before{content:"";position:absolute;inset:-4px}#vis-container~#larger-btns button[aria-disabled=true]{opacity:0.4;cursor:default}#vis-container~#larger-btns #larger-open{position:absolute!important;top:8px;top:min(8px,(100vh - 36px) / 2);right:8px;z-index:2147483646}@media(hover:none){#vis-container~#larger-btns #larger-open[data-resting]:not(:focus-visible){opacity:0;pointer-events:none}#vis-container~#larger-btns #larger-open[data-arming]{pointer-events:none}}#vis-container~#larger-btns #larger-open{transition:opacity 0.2s ease}#vis-container~#larger-btns #larger-open[hidden],#vis-container~#larger-btns #larger-zoom[hidden]{display:none!important}@media(hover:hover),(pointer:fine){#vis-container~#larger-btns #larger-open{right:40px}}:root[data-open-larger]{overflow:hidden;margin:0;padding:0;border:0;inset:auto;width:auto;min-width:0;max-width:none;--larger-button-size: 44px}:root[data-open-larger] body{display:grid;position:relative;float:none;margin:0;border:0;inset:auto;box-sizing:border-box;min-height:0;width:auto;min-width:0;max-width:none;grid:none;gap:0;place-items:start;justify-content:start;align-content:start;height:100vh;overflow:auto;overscroll-behavior:contain;padding:calc(var(--host-inset-top, 0px) + 12px + var(--larger-lead-y, 0px)) calc(var(--host-inset-right, 0px) + 12px + var(--larger-button-size) + 2px + 12px) calc(var(--host-inset-bottom, 0px) + 12px) calc(var(--host-inset-left, 0px) + 12px + var(--larger-lead-x, 0px))}:root[data-open-larger][data-zoomed-in] body{padding-top:calc(var(--host-inset-top, 0px) + 12px + 2 * var(--larger-button-size) + 2px + 12px + var(--larger-lead-y, 0px))}:root[data-open-larger] body{touch-action:pan-x pan-y}:root[data-open-larger] #vis-container{overflow:visible}:root[data-open-larger] #action-btns{display:none}#vis-container~#larger-btns #larger-zoom-status{position:absolute!important;top:0;left:0}#vis-container~#elicit-said{position:absolute!important;top:0;left:0}#vis-container~#larger-btns #larger-zoom{position:fixed!important;margin:0;top:calc(var(--host-inset-top, 0px) + 12px);right:calc(var(--host-inset-right, 0px) + 12px);z-index:2147483646;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:var(--surface-1);border:1px solid var(--alpha-5);box-shadow:0 1px 3px var(--alpha-2)}#vis-container~#larger-btns #larger-zoom button{width:var(--larger-button-size);height:var(--larger-button-size);border:0;border-radius:0;background:transparent;color:var(--text-primary)}#vis-container~#larger-btns #larger-zoom button::before{content:none}#vis-container~#larger-btns #larger-zoom button:focus-visible{outline-offset:-2px}#vis-container~#larger-btns #larger-zoom button+button{border-top:1px solid var(--alpha-3)}#vis-container~#larger-btns #larger-zoom button[aria-disabled=true]{opacity:1}#vis-container~#larger-btns #larger-zoom button[aria-disabled=true] svg{opacity:0.45}#action-btns>button{width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--surface-1);border:1px solid transparent;color:var(--text-secondary);cursor:pointer;transition:background 0.15s ease}#action-btns>button:hover{background:var(--surface-0)}:root[data-keep-menu-clear] #action-btns{top:min(4px,(100vh - 22px) / 2);right:4px}:root[data-keep-menu-clear] #action-btns>button{width:22px;height:22px;border-radius:5px;background:transparent;opacity:0.7;transition:background 0.15s ease,opacity 0.15s ease}:root[data-keep-menu-clear] #action-btns:hover>#more-btn,:root[data-keep-menu-clear] #action-btns[data-hold-open]>#more-btn,:root[data-keep-menu-clear] #action-btns[data-keys-focus]>#more-btn,:root[data-keep-menu-clear] #action-btns>#more-btn:focus-visible{background:var(--surface-0);opacity:1}:root[data-keep-menu-clear] #action-btns>button>svg{width:16px;height:16px;filter:drop-shadow(0 0 1px var(--surface-0))}#more-popover{all:revert;box-sizing:border-box;position:absolute;top:calc(100% + 4px);right:0;min-width:8rem;padding:6px;border-radius:12px;background:var(--surface-2);border:0.5px solid var(--border-strong);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 2px 8px var(--shell-when-light, rgba(0, 0, 0, 0.08)) var(--shell-when-dark, rgba(0, 0, 0, 0.24));box-shadow:0 2px 8px light-dark(rgba(0,0,0,0.08),rgba(0,0,0,0.24));font-family:var(--font-sans);color:var(--text-secondary);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity 0.15s ease,transform 0.15s ease,visibility 0s linear 0.15s;transition-property:opacity,transform,visibility!important}#more-btn:hover~#more-popover,#more-popover:hover,#action-btns[data-hold-open] #more-popover,#action-btns[data-keys-open] #more-popover{opacity:1;visibility:visible;transform:translateY(0);transition:opacity 0.15s ease,transform 0.15s ease;transition-property:opacity,transform!important}.more-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:none;background:transparent;border-radius:8px;cursor:pointer;text-align:left;font-family:var(--font-sans)!important;color:inherit;transition:background 0.1s ease;white-space:nowrap}#more-popover .more-item{transition-property:background!important}.more-item[hidden]{display:none}.more-item:hover,#action-btns[data-keys-focus] .more-item:focus{background:var(--surface-1);color:var(--text-primary)}.more-item-icon{flex-shrink:0;width:20px;height:20px;display:flex;align-items:center;justify-content:center}.more-item-icon svg{width:20px;height:20px}.more-item-label{font-family:var(--font-sans)!important;font-size:var(--font-text-sm-size, 14px);line-height:1.3;white-space:nowrap}#action-btns[data-beside] #more-popover{top:50%;right:calc(100% + 4px);translate:0 -50%;display:flex;min-width:0;max-width:calc(100vw - 48px);padding:0;border-radius:8px}:root[data-keep-menu-clear] #action-btns[data-beside] #more-popover{max-width:calc(100vw - 34px)}#action-btns[data-beside] .more-item{width:auto;min-width:0;padding:3px 8px;gap:6px}#action-btns[data-beside] .more-item-label{overflow:hidden;text-overflow:ellipsis}#action-btns[data-beside] #copy-btn{flex-shrink:1000000;min-width:36px}#action-btns[data-beside] #copy-btn[title] .more-item-label{display:none}#copy-toast.visible~#action-btns[data-beside] #more-popover{opacity:0;visibility:hidden}@media(max-width:640px){#copy-toast.visible~#action-btns #more-popover{opacity:0;visibility:hidden}}.more-item[aria-busy=true]{cursor:progress}.more-item[aria-busy=true] .more-item-icon{position:relative}.more-item[aria-busy=true] .more-item-icon svg{visibility:hidden}.more-item[aria-busy=true] .more-item-icon::before,.more-item[aria-busy=true] .more-item-icon::after{content:"";position:absolute;inset:2px;border-radius:50%}.more-item[aria-busy=true] .more-item-icon::before{border:1.75px solid color-mix(in srgb,currentColor 25%,transparent)}.more-item[aria-busy=true] .more-item-icon::after{background:conic-gradient(transparent 40%,currentColor);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.75px),#000 calc(100% - 1.25px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.75px),#000 calc(100% - 1.25px));animation:moreItemSpin 1s linear infinite}@keyframes moreItemSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.more-item[aria-busy=true] .more-item-icon::after{animation:none}}:root[data-reduce-motion] *,:root[data-reduce-motion] *::before,:root[data-reduce-motion] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-timing-function:step-start!important}:root[data-reduce-motion] #vis-container.scripts-loading::before{content:none}:root[data-reduce-motion] #action-btns:not([data-hold-open]):not([data-keys-open]) #more-btn:not(:hover)~#more-popover:not(:hover){transition-delay:0.15s}#vis-container~#not-sent{all:revert;position:absolute}body[data-not-sent]{flex-wrap:wrap}body[data-not-sent]>#vis-container~#not-sent{position:static;width:100%;grid-column:1 / -1}:root[data-open-larger] body[data-not-sent]>#vis-container~#not-sent{max-width:calc(100vw - var(--host-inset-left, 0px) - var(--host-inset-right, 0px) - 24px - var(--larger-button-size) - 14px - var(--larger-lead-x, 0px))}#vis-container~#not-sent>p{margin-top:8px;color:var(--text-secondary);font-family:var(--font-sans);font-size:calc(var(--font-text-sm-size, 14px) * 13 / 14);line-height:1.4;overflow-wrap:anywhere}#vis-container~#not-sent>p[hidden]{display:none}#copy-toast{position:fixed;top:12px;top:min(12px,(100vh - 1lh - 18px) / 2);left:50%;transform:translateX(-50%) translateY(-20px);background:var(--bg-danger);color:var(--text-danger);border:1px solid var(--border-danger);font-family:var(--font-sans);font-size:calc(var(--font-text-sm-size, 14px) * 13 / 14);padding:8px 14px;border-radius:var(--radius);pointer-events:none;opacity:0;transition:opacity 0.2s ease,transform 0.2s ease;z-index:2147483647;box-sizing:border-box;width:max-content;max-width:calc(100vw - 88px);text-align:center;white-space:pre-line}#copy-toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}#vis-container.scripts-loading{pointer-events:none;opacity:0.7}#vis-container.scripts-loading::after{content:"";position:absolute;inset:0;z-index:10000;overflow:hidden}#vis-container.scripts-loading::before{content:"";position:absolute;top:-50%;left:0;width:60%;height:200%;z-index:10001;background:linear-gradient(90deg,transparent 0%,var(--shell-when-light, rgba(0, 0, 0, 0.06)) var(--shell-when-dark, rgba(255, 255, 255, 0.08)) 50%,transparent 100%);background:linear-gradient(90deg,transparent 0%,light-dark(rgba(0,0,0,0.06),rgba(255,255,255,0.08)) 50%,transparent 100%);animation:scriptsShimmer 2s ease-in-out infinite}@keyframes scriptsShimmer{0%{transform:translateX(-100%) rotate(25deg)}100%{transform:translateX(200%) rotate(25deg)}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes svgFadeInScale{from{opacity:0;scale:0.95}to{opacity:1;scale:1}}#vis-container.streaming :where(svg,circle,rect,path,polygon,polyline,line,ellipse,g,text):not([transform]):not([opacity]){transition:fill 0.4s ease-out,stroke 0.4s ease-out,opacity 0.4s ease-out;animation:svgFadeInScale 0.5s ease-out;transform-origin:center}
+:root {
+  --color-background-primary: light-dark(rgba(255, 255, 255, 1), rgba(48, 48, 46, 1));
+  --color-background-secondary: light-dark(rgba(245, 244, 237, 1), rgba(38, 38, 36, 1));
+  --color-background-tertiary: light-dark(rgba(250, 249, 245, 1), rgba(20, 20, 19, 1));
+  --color-background-inverse: light-dark(rgba(20, 20, 19, 1), rgba(250, 249, 245, 1));
+  --color-background-ghost: light-dark(rgba(255, 255, 255, 0), rgba(48, 48, 46, 0));
+  --color-background-info: light-dark(rgba(214, 228, 246, 1), rgba(37, 62, 95, 1));
+  --color-background-danger: light-dark(rgba(247, 236, 236, 1), rgba(96, 42, 40, 1));
+  --color-background-success: light-dark(rgba(233, 241, 220, 1), rgba(27, 70, 20, 1));
+  --color-background-warning: light-dark(rgba(246, 238, 223, 1), rgba(72, 58, 15, 1));
+  --color-background-disabled: light-dark(rgba(255, 255, 255, 0.5), rgba(48, 48, 46, 0.5));
+  --color-text-primary: light-dark(rgba(20, 20, 19, 1), rgba(250, 249, 245, 1));
+  --color-text-secondary: light-dark(rgba(61, 61, 58, 1), rgba(194, 192, 182, 1));
+  --color-text-tertiary: light-dark(rgba(115, 114, 108, 1), rgba(156, 154, 146, 1));
+  --color-text-inverse: light-dark(rgba(255, 255, 255, 1), rgba(20, 20, 19, 1));
+  --color-text-info: light-dark(rgba(50, 102, 173, 1), rgba(128, 170, 221, 1));
+  --color-text-danger: light-dark(rgba(127, 44, 40, 1), rgba(238, 136, 132, 1));
+  --color-text-success: light-dark(rgba(38, 91, 25, 1), rgba(122, 185, 72, 1));
+  --color-text-warning: light-dark(rgba(90, 72, 21, 1), rgba(209, 160, 65, 1));
+  --color-text-disabled: light-dark(rgba(20, 20, 19, 0.5), rgba(250, 249, 245, 0.5));
+  --color-text-ghost: light-dark(rgba(115, 114, 108, 0.5), rgba(156, 154, 146, 0.5));
+  --color-border-primary: light-dark(rgba(31, 30, 29, 0.4), rgba(222, 220, 209, 0.4));
+  --color-border-secondary: light-dark(rgba(31, 30, 29, 0.3), rgba(222, 220, 209, 0.3));
+  --color-border-tertiary: light-dark(rgba(31, 30, 29, 0.15), rgba(222, 220, 209, 0.15));
+  --color-border-inverse: light-dark(rgba(255, 255, 255, 0.3), rgba(20, 20, 19, 0.15));
+  --color-border-ghost: light-dark(rgba(31, 30, 29, 0), rgba(222, 220, 209, 0));
+  --color-border-info: light-dark(rgba(70, 130, 213, 1), rgba(70, 130, 213, 1));
+  --color-border-danger: light-dark(rgba(167, 61, 57, 1), rgba(205, 92, 88, 1));
+  --color-border-success: light-dark(rgba(67, 116, 38, 1), rgba(89, 145, 48, 1));
+  --color-border-warning: light-dark(rgba(128, 92, 31, 1), rgba(168, 120, 41, 1));
+  --color-border-disabled: light-dark(rgba(31, 30, 29, 0.1), rgba(222, 220, 209, 0.1));
+  --color-ring-primary: light-dark(rgba(20, 20, 19, 0.7), rgba(250, 249, 245, 0.7));
+  --color-ring-secondary: light-dark(rgba(61, 61, 58, 0.7), rgba(194, 192, 182, 0.7));
+  --color-ring-inverse: light-dark(rgba(255, 255, 255, 0.7), rgba(20, 20, 19, 0.7));
+  --color-ring-info: light-dark(rgba(50, 102, 173, 0.5), rgba(128, 170, 221, 0.5));
+  --color-ring-danger: light-dark(rgba(167, 61, 57, 0.5), rgba(205, 92, 88, 0.5));
+  --color-ring-success: light-dark(rgba(67, 116, 38, 0.5), rgba(89, 145, 48, 0.5));
+  --color-ring-warning: light-dark(rgba(128, 92, 31, 0.5), rgba(168, 120, 41, 0.5));
+  --font-sans: "anthropic-sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "anthropic-mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-text-xs-size: 12px;
+  --font-text-sm-size: 14px;
+  --font-text-md-size: 15px;
+  --font-text-lg-size: 18.75px;
+  --font-heading-xs-size: 12px;
+  --font-heading-sm-size: 14px;
+  --font-heading-md-size: 15px;
+  --font-heading-lg-size: 18.75px;
+  --font-heading-xl-size: 22.5px;
+  --font-heading-2xl-size: 26.25px;
+  --font-heading-3xl-size: 33.75px;
+  --font-text-xs-line-height: 1.4;
+  --font-text-sm-line-height: 1.4;
+  --font-text-md-line-height: 1.4;
+  --font-text-lg-line-height: 1.25;
+  --font-heading-xs-line-height: 1.4;
+  --font-heading-sm-line-height: 1.4;
+  --font-heading-md-line-height: 1.4;
+  --font-heading-lg-line-height: 1.25;
+  --font-heading-xl-line-height: 1.25;
+  --font-heading-2xl-line-height: 1.1;
+  --font-heading-3xl-line-height: 1;
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 10px;
+  --border-radius-xl: 12px;
+  --border-radius-full: 9999px;
+  --border-width-regular: 0.5px;
+  --shadow-hairline: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}</style><style>body { padding: 16px; background: var(--surface-1); }
+#vis-container { overflow: visible; }</style></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.rp{font-size:15px;line-height:1.7;color:var(--text-primary)}
+.rp p{margin:0 0 .75rem}
+.rp h2{font-size:18px;font-weight:500;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
+.rp h3{font-size:16px;font-weight:500;margin:1.25rem 0 .5rem}
+.cd{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.mc{background:var(--bg-neutral);border-radius:var(--radius);padding:.85rem 1rem}
+.ml{font-size:13px;color:var(--text-secondary)}
+.mv{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.sm{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:right;vertical-align:top}
+table.t th{color:var(--text-secondary);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+table.l td,table.l th{text-align:left}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);margin:6px 0}
+.ir input{width:88px;height:32px;text-align:right}
+.ir em{font-style:normal;font-size:12px;color:var(--text-muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent)}
+.lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px}
+.lg span{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+ul.b{margin:.25rem 0;padding-left:1.1rem;font-size:14px;line-height:1.65}
+ul.b li{margin:.25rem 0}
+.er{font-size:13px;color:var(--text-danger);margin:.5rem 0 0}
+</style>
+<div class="rp" style="padding:1rem 0">
+<h2 class="sr-only" style="border:0;margin:0;padding:0">고려아연을 촉매 진단, 다모다란식 DCF, 안전마진 순서로 분석한 보고서와 환율·금리·전후방 산업 가정을 바꾸면 주당가치, 확률가중 가치, 안전마진이 다시 계산되는 계산기</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem"><span class="tag">010130 · 유가증권시장</span><span class="tag">작성일 2026-11-23</span><span class="tag">주가 기준일 2026-11-20 (KRX 종가, 보도 기준)</span><span class="tag">재무 기준 2026년 3분기 (분기보고서, 검토)</span><span class="tag">평가 시점 2026-12-31 · 단위 조원, 원</span></div>
+<h1 style="font-size:22px;font-weight:500;margin:.25rem 0 .5rem">고려아연 가치평가 보고서: 다모다란 방식</h1>
+<p class="sm">이 보고서는 공개된 공식 자료와 작성자의 가정에 기반한 내재가치 추정이며, 특정 증권의 매수·매도를 권유하지 않습니다. 가정이 달라지면 결과도 크게 달라질 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다. 10장의 계산기에서 모든 가정을 바꿀 수 있고 보고서 곳곳의 수치가 함께 다시 계산됩니다.</p>
+
+<div class="gr" style="margin:1rem 0">
+<div class="mc"><div class="ml">주가 (11월 20일 종가)</div><div class="mv">745,000원</div><div class="sm">전일 대비 -5.93%, 장중 저가 731,000원</div></div>
+<div class="mc"><div class="ml">시가총액</div><div class="mv">약 15.6조원</div><div class="sm">발행주식 2,087만 주 기준</div></div>
+<div class="mc"><div class="ml">3분기 영업이익</div><div class="mv">0.14조원</div><div class="sm">매출 6.09조 · 이익률 2.3%</div></div>
+<div class="mc"><div class="ml">기본 시나리오 주당가치</div><div class="mv" id="topV">-</div><div class="sm" id="topU">-</div></div>
+<div class="mc"><div class="ml">확률가중 주당가치</div><div class="mv" id="topW">-</div><div class="sm" id="topM">-</div></div>
+</div>
+
+<div class="cd">
+<h3 style="margin:0 0 .5rem">핵심 요약</h3>
+<ul class="b">
+<li>고려아연은 아연·연 제련 과정에서 금, 은, 동, 희소금속을 함께 회수해 파는 통합 비철금속 제련기업입니다. 1~3분기 별도 매출의 48.7%가 은, 13.6%가 금이었습니다.</li>
+<li>가치를 좌우하는 쟁점은 두 가지입니다. 귀금속 가격이 내려앉은 뒤의 정상 이익률이 얼마인가, 그리고 약 74억 달러를 들이는 미국 제련소가 자본비용 이상을 버는가입니다.</li>
+<li>기본 시나리오 가치는 <span id="sumV">-</span>이고, 현재가는 그 가치의 <span id="sumR">-</span> 수준입니다. 시나리오 범위는 <span id="sumRange">-</span>, 확률가중 가치는 <span id="sumW">-</span>입니다.</li>
+<li>다른 가정을 그대로 두면 현재가가 내포한 기존 사업의 정상 영업이익률은 <span id="sumI">-</span>입니다. 2017~2025년 연결 평균은 9.8%, 2024~2025년 평균은 6.7%였습니다.</li>
+<li>촉매: 가치 변화형의 핵심은 희소금속 매출 확대와 미국 제련소 금융 약정 체결(확률 중간~높음)이고, 괴리 해소형의 핵심은 2027년 3월 정기주주총회와 새 주주환원 정책입니다.</li>
+<li>안전마진: <span id="sumMos">-</span> 가장 큰 리스크는 귀금속 가격 하락이 이어지는 가운데 미국 제련소 투자가 지연되거나 비용이 늘어나는 경우입니다.</li>
+</ul>
+</div>
+
+<h2>1. 기업 개요</h2>
+<p>고려아연은 1974년 설립되어 울산 온산에 제련소를 둔 비철금속 제련회사이고 1990년 유가증권시장에 상장했습니다. 광산에서 나온 정광과 재활용 원료를 사서 아연, 연, 금, 은, 동, 황산과 안티모니·인듐 같은 희소금속을 뽑아냅니다. 연결 종속회사는 93개이며 호주 아연 제련소(SMC), 미국 자원순환·트레이딩(Pedalpoint), 2차전지 소재(켐코·케이잼), 호주 재생에너지(Ark Energy)를 두고 있습니다.</p>
+<p>최근 2년 사이 회사의 성격이 세 방향으로 바뀌었습니다. 첫째, 은과 금 가격이 급등해 아연 회사가 매출 기준으로는 귀금속 회사가 되었습니다. 둘째, 2025년 12월 미국 정부가 참여한 합작법인에 신주 2.83조원을 발행하고 테네시주에 통합 제련소를 짓기로 했습니다. 2026년 4월에는 현지 Nyrstar 제련소와 광산을 인수했습니다. 셋째, 2024년 9월부터 최대주주 측(영풍·MBK)과 현 경영진 사이의 경영권 분쟁이 이어지고 있습니다.</p>
+<div class="cd tw">
+<table class="t l">
+<tbody><tr><th style="width:30%">항목</th><th>내용</th></tr>
+<tr><td>발행주식 (9월 말)</td><td>보통주 20,872,969주. 우선주 없음</td></tr>
+<tr><td>자기주식</td><td>479,737주(2.30%). 11월 4일 이사회에서 246,665주 소각을 결정했고 소각 예정일은 2027년 1월 13일. 잔여 233,072주는 임직원 보상 등에 쓸 계획(보도로 인지)</td></tr>
+<tr><td>주요 주주</td><td>(유)와이피씨 25.21%(㈜영풍의 100% 자회사), 특수관계인 포함 32.88%. Crucible JV LLC 약 10.6%(2025년 12월 제3자배정 2,209,716주, 1년 보호예수)</td></tr>
+<tr><td>보조 지표 (11/20 종가 기준)</td><td>1~3분기 누적 EPS 43,571원, 주당 지배지분 순자산 약 520,700원(PBR 1.4배), 2026년 분기배당 누계 주당 15,000원</td></tr>
+<tr><td>신용등급</td><td>무보증사채 AA/안정적(한국신용평가, 보도로 인지), 기업어음 A1</td></tr>
+</tbody></table>
+</div>
+
+<h2>2. 사업 부문과 비즈니스 모델</h2>
+<p>아래 표는 1년 사이 부문별 실적 변화입니다 (단위: 조원, 1~3분기 누적, 연결재무제표 주석 31. 부문 간 거래 제거 전이라 합계는 연결과 다릅니다).</p>
+<div class="cd tw">
+<table class="t" style="min-width:560px">
+<tbody><tr><th>부문</th><th>2025년 매출</th><th>영업이익</th><th>2026년 매출</th><th>영업이익</th><th>이익률</th></tr>
+<tr><td>비철금속 제조·판매</td><td>8.90</td><td>0.78</td><td>14.12</td><td>1.39</td><td>9.8%</td></tr>
+<tr><td>비철금속 수출입 (트레이딩)</td><td>3.12</td><td>0.04</td><td>4.95</td><td>0.09</td><td>1.7%</td></tr>
+<tr><td>폐기물처리·기타</td><td>0.42</td><td>-0.02</td><td>0.64</td><td>-0.01</td><td>-1.5%</td></tr>
+<tr><td>연결</td><td>11.82</td><td>0.80</td><td>18.53</td><td>1.47</td><td>8.0%</td></tr>
+</tbody></table>
+</div>
+<div class="g2" style="margin-top:12px">
+<div class="cd"><h3 style="margin:0 0 .4rem">제련 (온산, 호주 SMC)</h3>
+<p class="sm" style="margin:0">수익 공식은 처리량 × (제련수수료 + 회수율 차익 + 판매 프리미엄) + 부산물입니다. 정광 값은 금속 가격에 연동해 치르고, 광산이 제련 대가로 깎아주는 제련수수료(TC)를 받습니다. 온산은 연간 아연 64만 톤, 연 43만 톤, 은 2,500톤, 금 12톤을 생산할 수 있고 가동률은 100%입니다. SMC는 아연 27만 톤입니다. 급여·전력·감가상각 같은 전환비용은 금속 가격과 무관하게 발생합니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">귀금속과 희소금속 (부산물)</h3>
+<p class="sm" style="margin:0">연정광에 들어 있는 은과 금을 회수합니다. 1~3분기 별도 매출 12.0조원 가운데 은 5.85조, 아연 2.31조, 금 1.64조, 연 1.04조, 동 0.53조원입니다. 은의 83%는 수출, 금의 73%는 내수입니다. 정광을 살 때와 제품을 팔 때의 가격이 달라 가격이 내리는 국면에서는 비싸게 산 재고를 싸게 파는 원가 시차가 생깁니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">트레이딩과 자원순환</h3>
+<p class="sm" style="margin:0">Pedalpoint는 미국에서 전자폐기물과 금속 스크랩을 모아 가공·거래하고(1~3분기 매출 27.8억 달러, 대부분 트레이딩), 케이지트레이딩은 알루미늄·아연 등을 수출입합니다. 매출은 크지만 이익률이 1~2%여서 연결 이익률을 낮춥니다. 스틸싸이클과 베트남 법인은 제강분진에서 아연 원료를 회수해 온산에 공급합니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">신사업과 미국 제련소</h3>
+<p class="sm" style="margin:0">켐코(황산니켈, 가동률 24%)와 케이잼(전해동박, 3분기 양산 시작, 가동률 7%)은 아직 적자입니다. 미국 테네시주 통합 제련소는 총투자 약 74.3억 달러로 2029년 단계적 시운전이 목표이며 아연 30만 톤, 연 20만 톤, 동 3.5만 톤, 희소금속 5,100톤과 반도체용 황산을 생산할 계획입니다(회사 계획).</p></div>
+</div>
+<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0">정광 매입가와 제품 판매가가 모두 국제 금속 가격과 달러에 연동되어 가격 변동의 상당 부분이 상쇄됩니다. 다만 상쇄되지 않는 세 가지가 이익을 흔듭니다. 매입과 판매 사이의 시차, 원화로 나가는 전환비용, 회수율 차익으로 얻는 부산물의 가격입니다.</p></div>
+
+<h2>3. 밸류체인: 후방산업과 전방산업</h2>
+<p>아래 기업명 가운데 분기보고서에 기재된 거래처는 그대로 적었고, 나머지는 산업 구조를 보여주는 설명입니다.</p>
+<div class="g3">
+<div class="cd"><div class="ml" style="margin-bottom:.4rem"><i class="ti ti-pick" aria-hidden="true"></i> 후방산업 (공급망)</div>
+<ul class="b" style="font-size:13px"><li>정광: 1~3분기 아연정광 1.90조, 연정광 5.99조원 매입(Glencore 등, 장기계약)</li><li>SMC 정광: Cannington, San Cristobal, Red Dog, MIM 등</li><li>2차 원료: 제강분진(현대제철 등), 전자폐기물, 동 스크랩</li><li>전력: 연결 전력비 0.29조원, 온산은 연속 조업</li><li>금융: 원료 매입용 공급자금융약정 차입 1.81조원</li></ul></div>
+<div class="cd" style="border:2px solid var(--border-accent)"><div class="ml" style="margin-bottom:.4rem"><i class="ti ti-building-factory-2" aria-hidden="true"></i> 고려아연</div>
+<ul class="b" style="font-size:13px"><li>제련: 온산, 호주 타운즈빌, 미국 테네시(인수 사업장과 신규 건설)</li><li>회수: 금, 은, 동, 안티모니, 인듐 등</li><li>자원순환: 미국·프랑스·베트남·경주</li><li>소재: 황산니켈, 전해동박</li><li>1~3분기 유형자산 취득 0.84조원, 취득 약정 1.14조원</li></ul></div>
+<div class="cd"><div class="ml" style="margin-bottom:.4rem"><i class="ti ti-truck-delivery" aria-hidden="true"></i> 전방산업 (수요처)</div>
+<ul class="b" style="font-size:13px"><li>아연: 철강 도금(자동차, 건설). 내수 48%, 수출 52%</li><li>연: 납축전지. 내수 47%</li><li>은·금: 태양광·전자 산업용과 투자 수요</li><li>동: 전선, 데이터센터, 동박</li><li>황산·희소금속: 반도체, 방위산업</li><li>별도 매출의 약 70%가 수출과 로컬 판매</li></ul></div>
+</div>
+<p class="sm" style="margin-top:.75rem">협상력: 정광 공급이 부족하면 광산이 TC를 낮춰 제련소 몫이 줄어듭니다. 제품 가격은 LME와 LBMA에서 정해져 회사는 가격을 받아들이는 쪽입니다. 법인 소재지별 외부 매출은 한국 13.33조, 미주 4.34조, 호주 0.87조원입니다.</p>
+
+<h2>4. 산업의 특징</h2>
+<div class="g2">
+<div class="cd"><h3 style="margin:0 0 .3rem">가격을 받아들이는 사업</h3><p class="sm" style="margin:0">1~3분기 평균 가격은 아연 3,512달러/톤(전년 대비 +27%), 금 4,553달러/온스(+42%), 은 73.5달러/온스(+110%)였습니다. 11월 20일 은은 약 42달러, 금은 3,500~3,700달러대로 보도되었습니다(보도 기준, 매체 간 차이 있음).</p></div>
+<div class="cd"><h3 style="margin:0 0 .3rem">제련수수료 사이클</h3><p class="sm" style="margin:0">정광이 부족하면 TC가 내립니다. 회사는 주요 광산 감산에 따른 정광 부족과 낮은 TC가 제련소 생산 확대를 제한한다고 서술했습니다. 회사가 인용한 ILZSG 전망은 2026년 정련아연 8.8만 톤 부족, 2027년 2.5만 톤 과잉입니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .3rem">원가 반영 시차</h3><p class="sm" style="margin:0">9월 말 재고자산은 6.62조원(총자산의 30%)이고 재공품이 연초 0.88조에서 1.72조원으로 늘었습니다. 가격이 내리면 이 재고의 원가가 이익을 깎습니다. 별도 영업이익은 2분기 0.59조에서 3분기 0.22조원으로 줄었습니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .3rem">핵심광물 정책</h3><p class="sm" style="margin:0">미국은 핵심광물의 중국 의존을 줄이려 하고, 회사의 미국 제련소는 미국 정부의 지분 참여, 정책금융, CHIPS Act 보조금(약 2.1억 달러)을 받는 구조입니다. 정책이 바뀌면 사업성도 바뀝니다.</p></div>
+</div>
+<h3>환율, 금리, 전후방 산업이 가치에 닿는 경로</h3>
+<div class="cd tw">
+<table class="t l" style="min-width:600px">
+<tbody><tr><th style="width:18%">변수</th><th style="width:32%">현재 수준</th><th style="width:26%">닿는 입력값</th><th>방향</th></tr>
+<tr><td>원/달러 환율</td><td>11월 20일 1,336.2원. 9월 말 1,358.4원, 2025년 12월 말 약 1,460원</td><td>원화 매출, 이익률(원화 전환비용), 미국 투자액</td><td>원화 강세는 가치 하향</td></tr>
+<tr><td>한국은행 기준금리</td><td>3.00%(2026년 7·8월 인상). 11월 26일 금통위 예정</td><td>무위험이자율, 타인자본비용</td><td>인상은 가치 하향. 변동금리 차입 100bp당 세전 이자 약 0.025조원</td></tr>
+<tr><td>미국 통화정책</td><td>회사는 약 3년 만의 연준 인상과 긴축 강화를 귀금속 하방 요인으로 서술</td><td>금·은 가격 → 매출과 이익률</td><td>긴축은 가치 하향</td></tr>
+<tr><td>전방산업</td><td>철강·건설 수요 회복은 제한적, 데이터센터와 방산 수요는 증가(회사 서술)</td><td>금속 가격, 판매 프리미엄</td><td>가격 10% 변화 = 매출 10%와 이익률 약 ±0.6%p</td></tr>
+<tr><td>후방산업</td><td>정광 부족, 낮은 TC, 전력비</td><td>이익률</td><td>아연 TC 100달러/톤 ≈ 이익률 1.3%p(추정)</td></tr>
+</tbody></table>
+</div>
+<h3>사이클의 크기: 연간 영업이익률</h3>
+<div class="lg"><span><span class="sw" style="background:#B4B2A9"></span>연간 영업이익률</span><span><span class="sw" style="background:#2a78d6"></span>2026년 추정 6.5%</span><span><span style="width:16px;border-top:2px dashed #eb6834;display:inline-block"></span>2017~2025 평균 9.8%</span></div>
+<div style="position:relative;width:100%;height:240px"><canvas id="cAnn" role="img" aria-label="고려아연 연결 연간 영업이익률 막대그래프. 2017년 13.6%에서 2024년 6.0%까지 내렸고 2026년 추정 6.5%">2017년 13.6%, 2018년 11.1%, 2019년 12.0%, 2020년 11.8%, 2021년 11.0%, 2022년 8.2%, 2023년 6.8%, 2024년 6.0%, 2025년 7.4%, 2026년 추정 6.5%.</canvas></div>
+<p class="sm" style="margin-top:.5rem">2026년 추정은 1~3분기 확정 실적(매출 18.53조, 영업이익 1.47조원)에 4분기 가정(매출 5.6조, 영업이익 0.1조원)을 더한 값입니다. 이익률이 추세적으로 내려온 데에는 이익률 낮은 트레이딩 매출 비중 상승과 금속 가격 상승에 따른 매출 팽창이 섞여 있습니다. 제조 부문만 보면 2024년 7.8%, 2025년 9.7%입니다.</p>
+
+<h2>5. 경쟁 구도와 경제적 해자</h2>
+<div class="cd tw">
+<table class="t l" style="min-width:560px">
+<tbody><tr><th style="width:18%">영역</th><th style="width:28%">지위</th><th>해자의 근거</th><th>약화 신호</th></tr>
+<tr><td>아연·연 제련</td><td>회사는 아연이 국내 시장에서 지배적 위치라고 서술. 온산 가동률 100%</td><td>규모, 연속 공정, 아연·연·동 통합 공정</td><td>낮은 TC, 중국의 정련아연 증산과 수출 확대</td></tr>
+<tr><td>부산물 회수</td><td>금, 은, 동과 희소금속 다수 생산</td><td>잔사에서 유가금속을 뽑는 공정 기술, 특허 48건</td><td>귀금속 가격 의존도 상승</td></tr>
+<tr><td>미국 핵심광물</td><td>미국 정부가 지분·대출·보조금으로 참여</td><td>정책 지원, 현지 생산 거점</td><td>정책 변화, 금융 약정 미체결, 완공 보증 부담</td></tr>
+<tr><td>2차전지 소재</td><td>초기 단계</td><td>원료 자급(전기동, 니켈)</td><td>가동률 7~24%</td></tr>
+</tbody></table>
+</div>
+<p class="sm" style="margin-top:.75rem">해자는 투하자본이익률이 자본비용보다 높게 유지되는 기간으로 표현됩니다. 이 보고서는 안정기 투하자본이익률을 9%, 안정기 자본비용을 약 6.9%로 둡니다. 2025년 세후 영업이익 약 0.9조원을 연초 투하자본 약 9.5조원으로 나눈 값이 9%대였다는 점이 근거입니다(추정).</p>
+
+<h2>6. 재무 분석</h2>
+<div class="lg"><span><span class="sw" style="background:#2a78d6"></span>분기 영업이익 (조원)</span></div>
+<div style="position:relative;width:100%;height:220px"><canvas id="cQ" role="img" aria-label="분기별 연결 영업이익. 2025년 1분기 0.27조에서 2026년 1분기 0.75조로 늘었다가 3분기 0.14조로 감소">2025년 1분기 0.27조, 2분기 0.26조, 3분기 0.27조, 4분기 0.43조, 2026년 1분기 0.75조, 2분기 0.59조, 3분기 0.14조원.</canvas></div>
+<p class="sm">분기 매출은 2025년 1분기 3.83조, 2분기 3.83조, 3분기 4.16조, 4분기 4.77조, 2026년 1분기 6.07조, 2분기 6.37조, 3분기 6.09조원입니다. 2026년 2분기 수치는 잠정실적 보도로 확인했고 1분기는 누적에서 뺀 값입니다.</p>
+<div class="gr" style="margin-top:12px">
+<div class="mc"><div class="ml">순차입금 (9월 말)</div><div class="mv">6.55조원</div><div class="sm">차입 8.17조 − 현금성 1.62조. 미국 프로젝트 제한 예금 2.67조 별도</div></div>
+<div class="mc"><div class="ml">영업활동 현금흐름</div><div class="mv">-0.36조원</div><div class="sm">1~3분기 누적. 운전자본 -1.70조</div></div>
+<div class="mc"><div class="ml">3분기 순이익</div><div class="mv">0.18조원</div><div class="sm">누적 0.89조 · EPS 43,571원</div></div>
+<div class="mc"><div class="ml">예상 연간 유효세율</div><div class="mv">34.7%</div><div class="sm">연결. 별도 29.9% (주석 26)</div></div>
+</div>
+<div class="cd tw" style="margin-top:12px">
+<table class="t" style="min-width:520px">
+<tbody><tr><th>재무상태 (조원)</th><th>2025년 말</th><th>2026년 9월 말</th><th>변화</th></tr>
+<tr><td>현금및현금성자산</td><td>3.45</td><td>1.04</td><td>-2.41</td></tr>
+<tr><td>장기금융상품 (미국 프로젝트 제한 예금)</td><td>0.00</td><td>2.67</td><td>+2.66</td></tr>
+<tr><td>재고자산</td><td>6.22</td><td>6.62</td><td>+0.40</td></tr>
+<tr><td>유형자산</td><td>5.36</td><td>6.01</td><td>+0.65</td></tr>
+<tr><td>무형자산 (인수 영업권 포함)</td><td>0.99</td><td>1.33</td><td>+0.35</td></tr>
+<tr><td>이자부부채 (리스 포함)</td><td>5.96</td><td>8.17</td><td>+2.21</td></tr>
+<tr><td>자본총계</td><td>11.00</td><td>10.86</td><td>-0.14</td></tr>
+</tbody></table>
+</div>
+<p class="sm" style="margin-top:.75rem">이익이 났는데도 영업활동 현금이 음수인 이유는 매입채무 감소 0.77조, 매출채권 증가 0.36조, 재고 증가 0.34조원과 법인세 납부 0.38조원입니다. 자본이 줄어든 것은 배당 0.61조원과 원화 강세에 따른 해외사업환산손실 0.35조원 때문입니다. 일회성 항목으로는 증권선물위원회 감리 조치에 따른 전기 영업권 0.19조원 감액 재작성, Nyrstar 인수로 인식한 영업권 0.09조원과 조건부대가 0.41조원이 있습니다. 지분법손익(-0.03조원)은 영업이익 밖에 있습니다.</p>
+
+<h2>7. 자본배분, 주주환원, 지배구조</h2>
+<div class="g2">
+<div class="cd"><h3 style="margin:0 0 .4rem">주주환원과 자본배분</h3>
+<ul class="b" style="font-size:13px">
+<li>정책: 2024~2026년 3개년 평균 연결 총주주환원율 40% 이상. 2026~2028년에는 매 분기(1~3분기) 주당 5,000원 수준의 분기배당 계획</li>
+<li>3분기 배당 주당 5,000원(총 0.10조원)은 11월 4일 결의, 기준일 11월 19일입니다. 11월 20일에 산 주주는 받지 못합니다</li>
+<li>자기주식 246,665주 소각 예정(2027년 1월 13일). 2025년에는 136만 주를 소각했습니다</li>
+<li>2025년 12월 신주 2,209,716주를 주당 약 128만원에 발행했습니다(2.83조원). 1~3분기에 미국 지주법인으로 3.66조원을 출자했습니다</li>
+<li>1~3분기 현금 사용: 설비투자 0.84조, 인수 0.31조, 배당 0.61조원. 차입 순증 약 2.3조원</li>
+</ul></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">지배구조</h3>
+<ul class="b" style="font-size:13px">
+<li>영풍·한국기업투자홀딩스(MBK)는 경영협력계약으로 의결권을 공동 행사하며, 이사 과반 확보 시 대표이사와 재무책임자를 지명하기로 했습니다(주주에 관한 사항)</li>
+<li>이사 19인 중 9인의 임기가 2027년 3월 28일에 끝납니다</li>
+<li>11월 12일 서울중앙지법은 2025년 3월 정기주총 결의 취소 소송에서 원고 승소로 판결했습니다. 신주발행무효 소송 두 건(항소심 1건, 1심 1건)이 진행 중입니다</li>
+<li>미국 프로젝트와 관련해 완공 보증, 자산 담보, 채무 불이행 시 미국 전쟁부가 의결권을 행사하는 위임 약정이 있습니다(주석 29)</li>
+<li>다모다란 관점: 지배구조 위험은 할인율에 가산하지 않고 시나리오(미국 투자의 수익성)와 수렴 기간으로 반영합니다</li>
+</ul></div>
+</div>
+
+<h2>8. 촉매 진단</h2>
+<p>촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치를 계산하는 재료가 아니라 가격이 움직이는 경로에 속하므로 주당가치나 할인율에 따로 더하지 않습니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로만 반영합니다. 아래 확률은 계산기를 돌리기 전에 기록한 값입니다.</p>
+<div class="cd tw">
+<table class="t l" style="min-width:680px">
+<tbody><tr><th>ID</th><th>유형</th><th style="width:24%">촉매</th><th>작용 대상</th><th>확인 시점</th><th>확률</th><th style="width:26%">근거 (등급)</th></tr>
+<tr><td>C01</td><td>가치 변화형</td><td>미국 제련소 금융 약정 체결과 착공</td><td>미국 제련소 이익과 시점</td><td>2027년</td><td>체결은 높음, 조건은 미정</td><td>차입 Commitment Letter 체결, Credit Agreement 미체결(주석 29). 신규사업 일정 (1등급)</td></tr>
+<tr><td>C02</td><td>가치 변화형</td><td>희소금속(게르마늄, 갈륨, 안티모니) 매출 확대</td><td>정상 이익률</td><td>2027~28년 분기 실적</td><td>중간</td><td>게르마늄 로열티 조건부대가 인식(주석 4·32), 회수공정 개발 실적, 2025년 3분기 IR의 2028년 정상 가동 계획 (1등급)</td></tr>
+<tr><td>C03</td><td>가치 변화형</td><td>2차전지 소재 가동률 회복</td><td>정상 이익률</td><td>분기보고서 가동률</td><td>낮음</td><td>켐코 24%, 케이잼 7%, 니켈 제련소 기투자 0.45조원 (1등급)</td></tr>
+<tr><td>C04</td><td>가치 변화형 (조건부)</td><td>정광 수급 완화에 따른 TC 회복</td><td>2028~29년 이익률</td><td>2027년 벤치마크 TC</td><td>정광 공급 회복 조건에서 중간</td><td>회사가 인용한 ILZSG의 2027년 광산·정련 생산 회복 전망 (1등급 내 인용)</td></tr>
+<tr><td>C05</td><td>괴리 해소형</td><td>2027년 이후 주주환원 정책</td><td>수렴 기간, 대기 수익</td><td>2027년 2~3월</td><td>결정은 높음, 내용은 미정</td><td>2024~2026년 정책 종료, 기업가치 제고 계획 공시 예고 (1등급)</td></tr>
+<tr><td>C06</td><td>괴리 해소형</td><td>경영권 분쟁의 귀결</td><td>수렴 기간, 미국 투자 방향</td><td>2027년 3월 정기주총</td><td>결정은 높음, 방향은 미정</td><td>이사 9인 임기 만료, 주총결의취소 1심 판결(11월 12일) (1등급)</td></tr>
+<tr><td>N01</td><td>역촉매</td><td>귀금속 가격 하락 지속과 원가 시차</td><td>2027년 성장률·이익률</td><td>2027년 1~2월 잠정실적</td><td>높음</td><td>별도 은 매출 비중 48.7%, 재고 6.62조원, 3분기 이익률 2.3% (1등급)</td></tr>
+<tr><td>N02</td><td>역촉매</td><td>미국 제련소 지연·비용 증가, 워런트 희석</td><td>투자액, 가동 시점, 주식 수</td><td>2027~29년</td><td>중간</td><td>완공 보증, 워런트 부여 예정 조항 (주석 29, 1등급)</td></tr>
+<tr><td>N03</td><td>역촉매</td><td>신주 발행 무효 판결</td><td>자본 브릿지, 미국 투자 구조</td><td>항소심과 1심 선고</td><td>낮음~중간</td><td>신주발행무효의 소 1심 패소 후 항소, 2026가합3015 진행 (1등급)</td></tr>
+<tr><td>N04</td><td>역촉매</td><td>금리 상승 (한국, 미국)</td><td>할인율, 귀금속 가격</td><td>11월 26일 금통위 등</td><td>중간</td><td>국고채 10년 3.857%(2등급), 이자율 민감도(위험관리, 1등급)</td></tr>
+<tr><td>N05</td><td>역촉매</td><td>원화 강세</td><td>원화 매출, 이익률</td><td>수시</td><td>중간</td><td>9월 말 1,358.4원에서 11월 20일 1,336.2원 (1·2등급)</td></tr>
+</tbody></table>
+</div>
+<div class="g2" style="margin-top:12px">
+<div class="cd"><h3 style="margin:0 0 .4rem">촉매로 보지 않은 항목</h3>
+<ul class="b" style="font-size:13px"><li>3분기 배당 주당 5,000원: 기준일이 지나 지금 사는 주주는 받지 못합니다. 자본 브릿지에서 차감합니다</li><li>자기주식 246,665주 소각: 이미 공시되었고, 자기주식을 주식 수에서 빼고 계산하므로 주당가치가 달라지지 않습니다</li><li>액면분할 재추진: 가치와 무관합니다</li><li>이미 공시된 3분기 실적</li></ul></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">촉매에서 시나리오 확률로</h3>
+<p class="sm" style="margin:0">낙관 시나리오는 C01, C02, C04가 함께 실현되어야 하므로 20%로 둡니다. 비관 시나리오는 N01과 N02가 겹치고 C02가 작동하지 않는 경우로 30%입니다. N01은 이미 진행 중이지만 N02와 겹칠 가능성은 그보다 낮습니다. 나머지 50%가 기본 시나리오입니다. 근거가 구간 수준이어서 12장에서 확률을 바꿨을 때의 결과도 함께 보여줍니다. C05와 C06은 가치를 바꾸지 않으므로 13장의 수렴 기간에만 반영합니다.</p></div>
+</div>
+
+<h2>9. 스토리에서 숫자로</h2>
+<p>기본 시나리오의 이야기는 이렇습니다. "고려아연은 통합 제련 기술로 부산물에서 이익을 내는 기업이다. 2026년 상반기의 기록적 이익은 은과 금 가격 급등이 만들었고 그 가격은 이미 되돌려지고 있다. 2027년 매출은 지금의 금속 가격과 환율 수준으로 내려앉고, 원가 시차와 낮은 제련수수료가 풀리면서 이익률은 2031년까지 제조 부문의 과거 수준으로 돌아간다. 2027~29년에는 미국 제련소에 약 66억 달러가 더 들어가 잉여현금흐름이 음수가 되고, 2030년부터 이 제련소가 자본비용에 가까운 수익을 낸다."</p>
+<div class="cd tw">
+<table class="t l" style="min-width:620px">
+<tbody><tr><th style="width:24%">이야기</th><th style="width:24%">숫자 (기본 가정)</th><th>근거 (1·2등급)</th><th>촉매</th></tr>
+<tr><td>귀금속 급등은 되돌려졌다</td><td>2027년 매출 -20%, 이익률 5.5%</td><td>은 매출 비중 48.7%, 은 1~3분기 평균 73.5달러, 환율 하락, 3분기 이익률 2.3%</td><td>N01, N05</td></tr>
+<tr><td>원가 시차와 TC 부담이 풀린다</td><td>2028년 6.5%, 2029년 7.0%</td><td>2024년 6.0%, 2025년 7.4%</td><td>C04</td></tr>
+<tr><td>정상 이익률은 제조 부문 과거 수준이다</td><td>7.5% (2031년부터)</td><td>제조 부문 약 9.5%와 트레이딩 1.7%를 현재 매출 구성으로 합산. 2017~2025년 연결 평균 9.8%</td><td>C02, C03</td></tr>
+<tr><td>미국 제련소는 자본비용 수준을 번다</td><td>잔여 투자 66억 달러, 정상 영업이익 5.5억 달러</td><td>신규사업 자금 계획, 주석 28·29</td><td>C01, N02</td></tr>
+<tr><td>성장에는 투자가 따른다</td><td>매출 대비 투하자본 1.7배</td><td>최근 12개월 매출 23.3조 ÷ 영업 투하자본 13.7조</td><td></td></tr>
+<tr><td>금속 가격만큼 위험하고 차입이 있다</td><td>베타 1.30, 부채 비중 35%, ERP 5.0%</td><td>다모다란 업종 베타, 시가 기준 부채비율</td><td>N04</td></tr>
+<tr><td>결국 경제 성장률로 수렴한다</td><td>영구성장률 3%, 안정기 ROC 9%, 안정기 베타 1.1</td><td>무위험이자율 3.4% 이하의 성장률</td><td></td></tr>
+</tbody></table>
+</div>
+<p class="sm" style="margin-top:.75rem">3P 검증: 2031년 기존 사업 영업이익 약 1.7조원은 2026년 추정 1.6조원과 비슷한 규모로 가능한 범위입니다. 정상 이익률 7.5%는 2025년 실적 7.4%와 같은 수준입니다. 호황기인 2026년 상반기 이익률 10.7%를 영구히 가정하지 않았습니다. 미국 제련소 영업이익 가정은 보도로 인지한 회사 측 전망(EBITDA 약 9억 달러)보다 낮습니다.</p>
+
+<h2>10. 가치평가 계산기</h2>
+<p class="sm">다모다란의 FCFF 모형입니다. 매출 × 영업이익률 × (1 − 세율)에서 재투자(매출 증가분 ÷ 매출 대비 투하자본 비율)와 미국 제련소 투자액을 빼 잉여현금흐름을 구하고, 자본비용(WACC)으로 할인한 뒤 터미널 가치를 더합니다. 경기순환을 반영해 매출이 줄어드는 해의 재투자는 0으로 둡니다. 가치는 2026년 말 기준으로 계산한 뒤 주가 기준일까지 자기자본비용으로 할인합니다.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0 1rem">
+<button id="sBear"><i class="ti ti-trending-down" aria-hidden="true"></i> 비관 시나리오</button>
+<button id="sBase"><i class="ti ti-equal" aria-hidden="true"></i> 기본 시나리오</button>
+<button id="sBull"><i class="ti ti-trending-up" aria-hidden="true"></i> 낙관 시나리오</button>
+<button id="sReset"><i class="ti ti-refresh" aria-hidden="true"></i> 처음 값으로</button>
+</div>
+<div class="g2">
+<div class="cd"><div class="ml" style="margin-bottom:4px">매출과 이익 (기존 사업)</div>
+<label class="ir"><span>2026년 예상 매출</span><input id="rev0" type="number" step="0.1" value="24.1"><em>조원</em></label>
+<label class="ir"><span>2027년 매출 성장률</span><input id="g1" type="number" step="1" value="-20"><em>%</em></label>
+<label class="ir"><span>2027년 영업이익률</span><input id="m1" type="number" step="0.5" value="5.5"><em>%</em></label>
+<label class="ir"><span>2028년 매출 성장률</span><input id="g2" type="number" step="1" value="3"><em>%</em></label>
+<label class="ir"><span>2028년 영업이익률</span><input id="m2" type="number" step="0.5" value="6.5"><em>%</em></label>
+<label class="ir"><span>2029년 매출 성장률</span><input id="g3" type="number" step="1" value="3"><em>%</em></label>
+<label class="ir"><span>2029년 영업이익률</span><input id="m3" type="number" step="0.5" value="7"><em>%</em></label>
+<label class="ir"><span>2030~31년 매출 성장률</span><input id="gr" type="number" step="0.5" value="4"><em>%</em></label>
+<label class="ir"><span>정상 영업이익률 (2031년~)</span><input id="mn" type="number" step="0.5" value="7.5"><em>%</em></label>
+<p class="sm" style="margin:.4rem 0 0">2026년 매출은 1~3분기 확정 18.53조원에 4분기 약 5.6조원(추정)을 더했습니다. 2027년 -20%는 11월 20일의 금속 가격과 환율이 유지된다는 가정에서 나옵니다. 은이 1~3분기 평균 73.5달러에서 약 42달러(보도 기준)로 내렸습니다. 2030년 이익률은 2029년과 정상 이익률의 중간값, 2032~36년 성장률은 영구성장률로 선형 수렴합니다. 미국 신규 제련소 이익은 아래 칸에서 따로 더합니다.</p></div>
+<div class="cd"><div class="ml" style="margin-bottom:4px">환율, 금리, 전후방 산업</div>
+<label class="ir"><span>원/달러 환율 가정 (기준 1,336.2)</span><input id="fx" type="number" step="10" value="1336.2"><em>원</em></label>
+<label class="ir"><span>전방: 금속 가격·프리미엄 변화</span><input id="pxs" type="number" step="1" value="0"><em>%</em></label>
+<label class="ir"><span>후방: TC·전력비 충격 (이익률 가감)</span><input id="up" type="number" step="0.1" value="0"><em>%p</em></label>
+<label class="ir"><span>고정 전환비용 비중 (매출 대비)</span><input id="kc" type="number" step="0.5" value="6"><em>%</em></label>
+<label class="ir"><span>금리 충격 (기준금리·시장금리)</span><input id="dr" type="number" step="0.25" value="0"><em>%p</em></label>
+<p class="sm" style="margin:.4rem 0 0">매출은 달러 표시 금속 가격에 연동되므로 배수 F = (환율 ÷ 1,336.2) × (1 + 가격 변화)를 2027년부터 매출에 곱합니다. 전환비용은 따라 움직이지 않으므로 이익률에 고정 전환비용 비중 × (1 − 1 ÷ F)를 더합니다. 6%는 별도 기준 급여·감가상각·전력·수선·도급·운반 등 1~3분기 약 1.2조원을 연환산해 연결 매출로 나눈 값입니다. 후방 충격은 이익률에 직접 가감합니다. 아연 TC 100달러/톤은 정광 처리량(추정 약 180만 톤) 기준 약 0.25조원으로 이익률 약 1.3%p, 전력비 10%는 약 0.2%p입니다. 금리 충격은 무위험이자율에 더해 자기자본비용과 타인자본비용에 함께 반영합니다. 기본값은 모두 현재 수준입니다.</p></div>
+<div class="cd"><div class="ml" style="margin-bottom:4px">미국 제련소 (프로젝트 크루서블)</div>
+<label class="ir"><span>잔여 투자액 (2027~29년 균등)</span><input id="cxU" type="number" step="0.1" value="6.6"><em>십억$</em></label>
+<label class="ir"><span>정상 영업이익</span><input id="crE" type="number" step="0.05" value="0.55"><em>십억$</em></label>
+<label class="ir"><span>가동 지연</span><input id="crD" type="number" step="1" value="0"><em>년</em></label>
+<p class="sm" style="margin:.4rem 0 0">총투자 약 74.3억 달러 가운데 남은 재원은 제한 예금 약 19.6억, 차입 약정 46.98억, 보조금 2.1억 달러입니다. 보조금을 뺀 66억 달러를 2027~29년에 균등 집행한다고 가정했습니다. 정상 영업이익 5.5억 달러는 신규 대형 투자가 자본비용 수준을 번다는 다모다란의 기본 가정에 가까운 값입니다. 2030년에 절반, 2031년에 전부 반영하고 지연 연수만큼 뒤로 밉니다. 달러 금액은 위 환율 가정으로 환산합니다.</p></div>
+<div class="cd"><div class="ml" style="margin-bottom:4px">할인율과 안정기</div>
+<label class="ir"><span>원화 무위험이자율</span><input id="rf" type="number" step="0.1" value="3.4"><em>%</em></label>
+<label class="ir"><span>베타 (2027~31년)</span><input id="beta" type="number" step="0.05" value="1.3"><em>배</em></label>
+<label class="ir"><span>주식위험프리미엄</span><input id="erp" type="number" step="0.1" value="5"><em>%</em></label>
+<label class="ir"><span>신용 스프레드</span><input id="spr" type="number" step="0.1" value="1"><em>%</em></label>
+<label class="ir"><span>부채 비중 (시가 기준)</span><input id="wd" type="number" step="1" value="35"><em>%</em></label>
+<label class="ir"><span>안정기 베타</span><input id="betaT" type="number" step="0.05" value="1.1"><em>배</em></label>
+<label class="ir"><span>영구성장률</span><input id="gT" type="number" step="0.1" value="3"><em>%</em></label>
+<label class="ir"><span>안정기 투하자본이익률</span><input id="roc" type="number" step="0.5" value="9"><em>%</em></label>
+<p class="sm" style="margin:.4rem 0 0">무위험이자율은 11월 20일 국고채 10년물 3.857%에서 다모다란의 한국 부도 스프레드 0.42%를 뺀 값입니다. 베타는 다모다란 업종 비레버드 베타(금속·광업 1.01, 귀금속 0.83, 환경·폐기물 0.82)를 60·30·10으로 가중한 0.94에 부채비율 53%(차입 8.17조 ÷ 시가총액 15.4조)를 반영했습니다. ERP는 한국 4.87%, 미국 약 4.6%, 호주 4.23%를 법인 소재지별 매출(72·23·5%)로 가중하면 4.8%이고 아시아 신흥국 수출을 감안해 5.0%로 둡니다. 자본비용 = 자기자본비용 × (1 − 부채 비중) + (무위험 + 스프레드) × (1 − 한계세율) × 부채 비중입니다.</p></div>
+<div class="cd"><div class="ml" style="margin-bottom:4px">재투자와 세금</div>
+<label class="ir"><span>매출 대비 투하자본 비율</span><input id="s2c" type="number" step="0.1" value="1.7"><em>배</em></label>
+<label class="ir"><span>유효세율 (2027~31년)</span><input id="tax" type="number" step="0.5" value="30"><em>%</em></label>
+<label class="ir"><span>한계세율 (안정기)</span><input id="taxT" type="number" step="0.1" value="27.5"><em>%</em></label>
+<label class="ir"><span>현재 영업 투하자본 (점검용)</span><input id="ic0" type="number" step="0.1" value="13.7"><em>조원</em></label>
+<p class="sm" style="margin:.4rem 0 0">영업 투하자본 = 자본총계 10.86 + 이자부부채 8.17 − 현금성 1.62 − 비영업자산과 제한 예금 3.75조원입니다. 유효세율은 별도 예상 연간 유효세율 29.9%를 썼습니다. 연결 34.7%는 미국 사업 초기 손실의 영향으로 판단했습니다. 한계세율은 법인세 최고세율 25%에 지방소득세를 더한 값입니다.</p></div>
+<div class="cd"><div class="ml" style="margin-bottom:4px">주주 몫으로 넘어가기 (자본 브릿지)</div>
+<label class="ir"><span>현금성 자산 (9월 말)</span><input id="cash" type="number" step="0.01" value="1.62"><em>조원</em></label>
+<label class="ir"><span>미국 프로젝트 제한 예금</span><input id="cru" type="number" step="0.01" value="2.67"><em>조원</em></label>
+<label class="ir"><span>4분기 잉여현금 추정</span><input id="q4" type="number" step="0.1" value="-0.2"><em>조원</em></label>
+<label class="ir"><span>비영업자산</span><input id="nonop" type="number" step="0.01" value="1.08"><em>조원</em></label>
+<label class="ir"><span>이자부부채 (리스 포함)</span><input id="debt" type="number" step="0.01" value="8.17"><em>조원</em></label>
+<label class="ir"><span>조건부대가 등 금융부채</span><input id="cont" type="number" step="0.01" value="0.36"><em>조원</em></label>
+<label class="ir"><span>비지배지분</span><input id="mi" type="number" step="0.01" value="0.24"><em>조원</em></label>
+<label class="ir"><span>3분기 배당 (기준일 경과, 미지급)</span><input id="div" type="number" step="0.01" value="0.1"><em>조원</em></label>
+<label class="ir"><span>주식 수</span><input id="sc" type="number" step="0.01" value="20.63"><em>백만</em></label>
+<label class="ir"><span>현재가</span><input id="px" type="number" step="1000" value="745000"><em>원</em></label>
+<label class="ir"><span>주가 기준일~2026년 말</span><input id="days" type="number" step="1" value="41"><em>일</em></label>
+<p class="sm" style="margin:.4rem 0 0">현금성 자산 = 현금 1.04 + 단기금융상품 0.23 + 유동 당기손익 금융자산 0.36조원. 제한 예금은 프로젝트 목적 자금(주석 8-2)이며 같은 투자액을 현금흐름에서 빼므로 여기서 더합니다. 비영업자산 = 기타포괄 금융자산 0.35 + 비유동 당기손익 금융자산 0.30 + 관계·공동기업 0.43조원(장부가). 조건부대가는 Nyrstar 인수의 게르마늄 로열티 등 공정가치 금융부채입니다. 4분기 잉여현금은 영업이익 0.1조원 가정에서 설비투자를 뺀 추정입니다. 주식 수는 발행주식에서 소각 결정분을 뺀 값이며 보상 목적 잔여 자기주식 233,072주는 포함했습니다. 10월에 발행한 사채 0.3조원은 현금과 부채가 함께 늘어 영향이 없습니다.</p></div>
+</div>
+<p id="err" class="er"></p>
+<p id="warn" style="font-size:13px;color:var(--text-warning);margin:.25rem 0 0"></p>
+
+<div class="cd" style="margin-top:1rem">
+<div class="ml">보통주 1주당 내재가치 (주가 기준일 기준)</div>
+<div id="vC" style="font-family:var(--font-voice);font-size:48px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums lining-nums">-</div>
+<div class="sm" id="vMsg" style="margin-top:.25rem">-</div>
+<div class="gr" style="margin-top:12px">
+<div class="mc"><div class="ml">현재가 대비</div><div class="mv" id="vUp">-</div></div>
+<div class="mc"><div class="ml">가격 ÷ 가치</div><div class="mv" id="vRatio">-</div></div>
+<div class="mc"><div class="ml">2026년 말 기준 가치</div><div class="mv" id="vY">-</div><div class="sm" id="vYs">-</div></div>
+<div class="mc"><div class="ml">자기자본비용</div><div class="mv" id="bCoe">-</div><div class="sm" id="bWt">-</div></div>
+<div class="mc"><div class="ml">자본비용 (WACC)</div><div class="mv" id="bWacc">-</div><div class="sm" id="bWaccT">-</div></div>
+</div>
+</div>
+<h3>가치 구성과 현실성 점검 (조원)</h3>
+<div class="gr">
+<div class="mc"><div class="ml">2027~36년 현금흐름 현재가치</div><div class="mv" id="bPV">-</div></div>
+<div class="mc"><div class="ml">터미널 가치 현재가치</div><div class="mv" id="bTV">-</div><div class="sm" id="bTVs">-</div></div>
+<div class="mc"><div class="ml">영업자산 가치</div><div class="mv" id="bOP">-</div></div>
+<div class="mc"><div class="ml">순차입·비영업자산 등 조정</div><div class="mv" id="bAdj">-</div><div class="sm" id="bAdjs">-</div></div>
+<div class="mc"><div class="ml">자기자본 가치 (주가 기준일)</div><div class="mv" id="bEQ">-</div></div>
+<div class="mc"><div class="ml">2036년 투하자본이익률</div><div class="mv" id="bRoic">-</div><div class="sm" id="bRev">-</div></div>
+<div class="mc"><div class="ml">미국 제련소 단순 세후 수익률</div><div class="mv" id="bCr">-</div><div class="sm" id="bCrs">-</div></div>
+</div>
+<h3>연도별 추정 (조원)</h3>
+<div class="tw"><table class="t" style="min-width:720px"><thead><tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>기존 사업 영업이익</th><th>미국 제련소</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr></thead><tbody id="ptb"></tbody></table></div>
+<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:#2a78d6"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid #eb6834"></span>잉여현금흐름 FCFF (테두리)</span></div>
+<div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="2027년부터 2036년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div>
+
+<h2>11. 시장 가격이 내포한 기대와 촉매 재판정</h2>
+<div class="cd"><p style="margin:0">다른 가정을 그대로 두면 현재 주가가 정당화되는 기존 사업의 정상 영업이익률은 <span id="impl" style="font-weight:500">-</span>입니다. 2024~2025년 평균 6.7%, 2017~2025년 평균 9.8%, 2026년 상반기 10.7%와 비교해 볼 수 있습니다.</p></div>
+<h3>촉매가 가격에 반영되었는가</h3>
+<div class="cd tw">
+<table class="t l" style="min-width:560px">
+<tbody><tr><th style="width:26%">촉매</th><th style="width:30%">시장 인지도</th><th>재판정</th></tr>
+<tr><td>C01 미국 제련소 금융·착공</td><td>높음. 회사 발표와 외부 전망(15장)에 담겨 있음</td><td>알려진 정보. 남은 효과는 약정 조건(금리, 워런트)이 확인되는 시점의 불확실성 해소에 한정</td></tr>
+<tr><td>C02 · C03 정상 이익률</td><td>논쟁 중. 3분기 실적 이후 외부 전망이 낮아지는 중</td><td id="jv">-</td></tr>
+<tr><td>C05 새 주주환원 정책</td><td>일정은 예고됨. 내용은 미공시</td><td>반영 여부를 판단할 근거 없음. 공시 후 다시 판정</td></tr>
+<tr><td>C06 경영권 분쟁의 귀결</td><td>높음. 방향은 알 수 없음</td><td>판단 불가. 비교할 내재 변수가 없음</td></tr>
+</tbody></table>
+</div>
+
+<h2>12. 민감도, 시나리오, 시뮬레이션</h2>
+<h3>민감도: 정상 이익률 × 베타 (1주당 가치, 원)</h3>
+<p class="sm">위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p>
+<div class="tw"><table class="t" id="sens" style="min-width:560px"></table></div>
+<h3>환율, 금리, 전후방 산업 민감도</h3>
+<p class="sm">한 번에 한 변수만 바꾼 값입니다. 환율은 매출·이익률·미국 투자액과 이익에, 금리는 자본비용에, 전방은 금속 가격에, 후방은 이익률에 작용합니다.</p>
+<div class="tw"><table class="t" id="macro" style="min-width:560px"></table></div>
+<h3>시나리오</h3>
+<ul class="b" style="font-size:13px">
+<li>비관: 귀금속 가격이 더 내리고 TC 부진이 이어지며, 미국 제련소가 1년 늦어지고 투자액이 늘어 이익은 절반에 그칩니다 (N01·N02 실현, C02 무효)</li>
+<li>기본: 9장의 이야기입니다</li>
+<li>낙관: 금속 가격이 일부 회복되고 TC가 정상화되며, 희소금속 매출이 늘고 미국 제련소가 일정대로 가동되어 영업이익 8억 달러를 냅니다 (C01·C02·C04 실현)</li>
+</ul>
+<div class="tw"><table class="t" id="scn" style="min-width:520px"></table></div>
+<h3>확률가중 가치</h3>
+<div class="g2">
+<div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률 (8장 촉매 등록부에서 도출)</div>
+<label class="ir"><span>비관</span><input id="pB" type="number" step="5" value="30"><em>%</em></label>
+<label class="ir"><span>기본</span><input id="pM" type="number" step="5" value="50"><em>%</em></label>
+<label class="ir"><span>낙관</span><input id="pU" type="number" step="5" value="20"><em>%</em></label>
+<p id="perr" class="er"></p>
+<p class="sm" style="margin:.4rem 0 0">세 시나리오의 가치는 위 표의 입력값으로 계산하고, 환율·금리·자본 브릿지 등 나머지는 계산기 값을 따릅니다.</p></div>
+<div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div>
+<div class="tw"><table class="t" id="psens"></table></div></div>
+</div>
+<h3>몬테카를로 시뮬레이션</h3>
+<p class="sm">2027년 성장률과 이익률, 2028년 이익률, 정상 이익률, 베타, 미국 제련소 영업이익과 투자액, 환율의 8개 변수를 계산기 값을 최빈값으로 한 삼각분포에서 2,000번 뽑습니다. 범위는 2027년 성장률 -12~+10%p, 이익률(2027·2028·정상) 각 ±2%p, 베타 ±0.2, 미국 제련소 영업이익 ±3억 달러, 투자액 -3억~+12억 달러, 환율 -130~+150원입니다. 변수를 서로 독립으로 뽑아 금속 가격과 환율, 이익률이 함께 움직이는 효과는 빠져 있고 실제 분포는 이보다 넓을 수 있습니다. 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p>
+<button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button>
+<div class="gr">
+<div class="mc"><div class="ml">하위 10%</div><div class="mv" id="mP10">-</div></div>
+<div class="mc"><div class="ml">중앙값</div><div class="mv" id="mP50">-</div></div>
+<div class="mc"><div class="ml">상위 10%</div><div class="mv" id="mP90">-</div></div>
+<div class="mc"><div class="ml">가치가 현재가보다 높을 확률</div><div class="mv" id="mProb">-</div></div>
+</div>
+<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:#B4B2A9"></span>현재가 미만 구간</span><span><span class="sw" style="background:#2a78d6"></span>현재가 이상 구간</span></div>
+<div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="몬테카를로 시뮬레이션으로 얻은 1주당 가치의 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div>
+
+<h2>13. 안전마진</h2>
+<p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율과 시나리오에 들어 있으므로 할인율을 더 올려 반영하지 않습니다. 음수는 가격이 가치보다 높다는 뜻입니다.</p>
+<div class="gr">
+<div class="mc"><div class="ml">기본 가치 대비</div><div class="mv" id="sM1">-</div></div>
+<div class="mc"><div class="ml">확률가중 가치 대비</div><div class="mv" id="sM2">-</div></div>
+<div class="mc"><div class="ml">분포 중앙값 대비</div><div class="mv" id="sM4">-</div><div class="sm" id="sM3">-</div></div>
+<div class="mc"><div class="ml">현재가의 분포상 위치</div><div class="mv" id="sPct">-</div><div class="sm">낮을수록 가격이 분포의 아래쪽</div></div>
+</div>
+<div class="cd" style="margin-top:12px"><p class="sm" id="sMv" style="margin:0;font-size:14px;color:var(--text-primary)">-</p></div>
+<h3>하방과 기다리는 동안</h3>
+<div class="gr">
+<div class="mc"><div class="ml">비관 시나리오 가치 대비 현재가</div><div class="mv" id="sBearV">-</div><div class="sm" id="sBearS">-</div></div>
+<div class="mc"><div class="ml">주당 순차입 등 조정</div><div class="mv" id="sFloor">-</div><div class="sm">순차입 기업이어서 영업가치를 0으로 보면 주주 몫이 남지 않음</div></div>
+<div class="mc"><div class="ml">환원 수익률 (가정)</div><div class="mv" id="sCarry">-</div><div class="sm" id="sCarryS">-</div></div>
+<div class="mc"><div class="ml">수렴 시 기대 연수익률</div><div class="mv" id="rT">-</div><div class="sm" id="rTs">-</div></div>
+</div>
+<div class="g2" style="margin-top:12px">
+<div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>
+<label class="ir"><span>가격이 가치에 수렴하는 기간</span><input id="T" type="number" step="0.5" value="3"><em>년</em></label>
+<label class="ir"><span>연간 주당 환원액</span><input id="dps" type="number" step="1000" value="15000"><em>원</em></label>
+<p id="terr" class="er"></p></div>
+<div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 가치 추정이 맞고 수렴이 일어난다는 조건에서의 총수익 근사이며 예측이 아닙니다. 괴리 해소형 촉매(C05·C06)의 확인 시점이 2027년 3월로 가까워 3년을 기본으로 둡니다. 환원액 15,000원은 회사가 밝힌 2026~2028년 분기배당 계획(주당 5,000원 × 3회)이며 결산배당은 정해지지 않아 하한으로 봅니다. 2027~29년 잉여현금흐름이 음수여서 이 기간의 배당은 차입으로 충당된다는 점을 함께 봐야 합니다.</p></div>
+</div>
+
+<h2>14. 리스크, 역촉매, 체크포인트</h2>
+<div class="cd tw">
+<table class="t l" style="min-width:560px">
+<tbody><tr><th style="width:26%">리스크</th><th style="width:26%">영향받는 입력값</th><th>방향</th><th>확인할 자료</th></tr>
+<tr><td>귀금속 가격 하락과 원가 시차 (N01)</td><td>2027년 성장률·이익률, 전방 가격 변화</td><td>하향</td><td>잠정실적, 분기보고서 가격변동 추이, 재고자산</td></tr>
+<tr><td>미국 제련소 지연·비용 증가 (N02)</td><td>잔여 투자액, 가동 지연, 정상 영업이익</td><td>하향</td><td>주석 29 약정, 신규사업 추진현황</td></tr>
+<tr><td>신주 발행 무효, 워런트 (N02·N03)</td><td>주식 수, 자본 브릿지</td><td>불확실</td><td>소송 공시, Credit Agreement 조건</td></tr>
+<tr><td>금리 상승 (N04)</td><td>금리 충격, 신용 스프레드</td><td>하향</td><td>금통위 결정, 금융투자협회 국고채 금리</td></tr>
+<tr><td>원화 강세 (N05)</td><td>환율 가정</td><td>하향</td><td>한국은행 환율, 주석 환위험</td></tr>
+<tr><td>낮은 제련수수료</td><td>후방 충격, 정상 이익률</td><td>하향</td><td>2027년 벤치마크 TC, 회사 실적 설명</td></tr>
+<tr><td>차입 약정 조항</td><td>신용 스프레드</td><td>하향</td><td>부채비율 300% 이하 등 사채관리계약(현재 이행), 신용등급</td></tr>
+<tr><td>회계 기준 변경 (K-IFRS 1118)</td><td>영업이익 정의</td><td>비교 단절</td><td>2027년 1분기 보고서</td></tr>
+</tbody></table>
+</div>
+<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>
+<ul class="b" style="font-size:13px">
+<li>2026년 11월 26일: 한국은행 금통위 (N04)</li>
+<li>2026년 11월 말: 중국의 갈륨·게르마늄·안티모니 대미 수출 금지 유예 만료 예정(외부 보도로 인지, C02)</li>
+<li>2027년 1월 13일: 자기주식 246,665주 소각 예정</li>
+<li>2027년 1~2월: 4분기 잠정실적. 4분기 매출 5.6조원, 영업이익 0.1조원 가정을 검증 (N01)</li>
+<li>2027년 초: 2027년 아연 벤치마크 TC (C04)</li>
+<li>2027년 3월: 정기주주총회와 이사 선임(C06), 새 주주환원 정책(C05), 사업보고서</li>
+<li>2027년: 미국 제련소 금융 약정과 착공 (C01), 게르마늄 판매 개시 여부 (C02)</li>
+<li>2029년: 미국 제련소 단계적 시운전 목표</li>
+</ul></div>
+
+<h2>15. 다른 시각 (외부 의견)</h2>
+<p class="sm">이 장의 수치는 제3자의 전망이며 계산기 입력값으로 쓰지 않았습니다.</p>
+<div class="cd tw">
+<table class="t l" style="min-width:600px">
+<tbody><tr><th style="width:24%">출처 (작성일)</th><th>전망 항목</th><th>외부 전망</th><th>본 보고서 가정</th><th>차이의 원인</th></tr>
+<tr><td>한화투자증권 (2026-11-06)</td><td>4분기 영업이익, 목표주가</td><td>2,006억원, 127만원</td><td>4분기 약 1,000억원(추정)</td><td>보고서 이후 은 가격 추가 하락과 원가 시차를 더 크게 반영</td></tr>
+<tr><td>현대차증권 (2026-11-10)</td><td>목표주가</td><td>129만원 유지</td><td>해당 없음</td><td>미국 제련소의 가치를 더 크게 평가</td></tr>
+<tr><td>메리츠증권 (2026-10-08)</td><td>3분기 영업이익</td><td>3,888억원, 4분기 완만한 회복</td><td>실제 1,417억원</td><td>원가 시차와 미국 사업 비용이 예상보다 컸음</td></tr>
+<tr><td>신한투자증권 (보도 2026-10-10)</td><td>은 가격 민감도</td><td>온스당 1달러에 연간 영업이익 100억~120억원</td><td>2027년 영업이익 <span class="op27">-</span>, 매출 <span id="rev27">-</span></td><td>본 보고서는 가격 변화를 매출과 고정비 구조로 반영</td></tr>
+</tbody></table>
+</div>
+<div class="g2" style="margin-top:12px">
+<div class="cd"><h3 style="margin:0 0 .4rem">강세 논거</h3><p class="sm" style="margin:0">3분기 부진은 원가 시차와 일회성 비용(미국 사업 회계 처리 약 600억원, 오프테이크·재고 평가손실 약 220억원) 때문이고, 게르마늄 판매와 미국 정부 지원으로 가치가 커진다는 주장입니다. 재고와 재공품 증가, 게르마늄 로열티 부채는 분기보고서로 확인됩니다. 일회성 비용의 규모와 미국 제련소의 수익성은 공시로 확인되지 않습니다.</p></div>
+<div class="cd"><h3 style="margin:0 0 .4rem">약세 논거</h3><p class="sm" style="margin:0">2027년부터 미국 투자 집행이 본격화되어 차입 부담 증가가 불가피하다는 신용평가사의 지적, 아연 정광 현물 TC가 음수라는 분석, 금·은 가격이 14개월 내 최저 수준이라는 보도가 있습니다. 차입금 증가(5.96조 → 8.17조원)는 분기보고서로 확인됩니다. 현물 TC 수준은 공시로 확인되지 않습니다.</p></div>
+</div>
+
+<h2>16. 결론</h2>
+<p>현재 계산기 가정에서 가격은 기본 가치의 <span id="cR" style="font-weight:500">-</span>, 확률가중 가치의 <span id="cW" style="font-weight:500">-</span> 수준이고, 현재 주가는 기존 사업의 정상 이익률 <span id="cI" style="font-weight:500">-</span>를 내포합니다.</p>
+<p>지금 가격이 가치에 부합하려면 믿어야 하는 것은 세 가지입니다. 금속 가격과 환율이 지금 수준에서 더 내리지 않는다는 것, 원가 시차와 낮은 제련수수료가 풀려 정상 이익률이 최근 2년 평균을 뚜렷이 웃돈다는 것, 그리고 미국 제련소가 자본비용 이상을 번다는 것입니다. 가격이 가치에 다가갈 계기는 2027년 3월의 주주총회와 주주환원 정책, 미국 금융 약정의 조건입니다. 반대로 은과 금이 더 내리거나 미국 투자가 지연되면 비관 시나리오에 가까워집니다. 4분기 실적에서 재고 원가 부담이 줄지 않거나 미국 약정에 워런트 등 희석 조건이 크게 붙으면 이 결론을 다시 검토해야 합니다.</p>
+<p class="sm">한계: 사업부별 합산이 아닌 전사 모형에 미국 제련소만 따로 얹었습니다. 2027년 매출은 금속별 가격을 작성자가 환산한 추정입니다. 금·은 현물 가격과 주가 종가는 보도 기준이며 매체 간 차이가 있어 KRX와 LBMA 자료로 대조가 필요합니다. 외화 자산·부채는 9월 말 환율(1,358.4원) 장부가를 그대로 썼습니다. 비영업자산은 장부가이고 처분 시 세금을 반영하지 않았습니다. 연구개발비는 매출의 0.1%여서 자본화하지 않았습니다. 미국 차입에 붙을 워런트, 신주발행무효 소송 결과, 미국 정책금융의 저리 효과는 반영하지 않았습니다. 연도별 과거 실적 가운데 2023년 이전은 연결 실적 공시를 보도로 확인했습니다. 이 보고서는 매수·매도 권유가 아닙니다.</p>
+
+<h2>17. 출처와 가정표</h2>
+<h3>출처</h3>
+<ul class="b" style="font-size:13px">
+<li>[1등급] 고려아연, 분기보고서 (제53기 3분기, 2026-11-16 제출), <a href="https://dart.fss.or.kr">DART 전자공시</a>. 사업의 내용, 연결재무제표와 주석 1·4·8·9·10·16·17·21·22·26·27·28·29·31·32·33, 배당에 관한 사항, 주주에 관한 사항, 우발부채 등</li>
+<li>[1등급] 11월 20일 종가: <a href="https://www.job-post.co.kr/news/articleView.html?idxno=239966">잡포스트</a>, <a href="https://www.anewsa.com/detail.php?number=3220303">아시아뉴스통신</a>. 보도로 확인한 값이며 KRX 정보데이터시스템 대조 필요</li>
+<li>[1등급] 2026년 2분기 잠정실적: <a href="https://www.leadeconomy.co.kr/news/articleView.html?idxno=10909">리드경제</a>. 2012~2021년 연간 실적: <a href="https://ceoscoredaily.com/page/view/2022030415113664139">CEO스코어데일리</a>. 원 공시 대조 필요</li>
+<li>[1등급 · 회사 자료] 2025년 3분기 실적자료(게르마늄·갈륨 투자 계획): <a href="https://investors.koreazinc.co.kr/media/3bgnaiqe/25q3-korea-zinc-ir-presentation-kr.pdf">고려아연 IR</a></li>
+<li>[2등급] 국고채 10년물 3.857%(2026-11-20): <a href="https://news.jkn.co.kr/post/1111054">재경일보</a>. 원/달러 1,336.2원: <a href="https://www.mydaily.co.kr/page/view/2026112015593415824">마이데일리</a>. 기준금리 3.00%와 11월 26일 금통위: <a href="https://www.news1.kr/economy/trend/6361840">뉴스1</a></li>
+<li>[2등급] 다모다란, <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html">국가위험 프리미엄</a>(2026년 1월 5일), <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html">업종 베타</a>(2026년 1월, 미국)</li>
+<li>[2등급] 신용등급: <a href="https://m.news.nate.com/view/20260914n31703">한국신용평가 평가 보도</a>. 법인세 최고세율은 국가법령정보센터 대조 필요</li>
+<li>[사건 인지용] 금·은 가격: <a href="https://biz.sbs.co.kr/article/20000347821">SBS Biz</a>, <a href="https://www.tokenpost.kr/news/economy/441338">토큰포스트</a>. 자기주식 잔여분 활용 계획: <a href="https://www.specialtimes.co.kr/news/articleView.html?idxno=481703">스페셜타임스</a>. 미국 제련소 일정과 전망: <a href="https://m.news.nate.com/view/20260427n30122">국민일보</a>, <a href="https://www.opinionnews.co.kr/news/articleView.html?idxno=130992">오피니언뉴스</a></li>
+<li>[3등급 · 외부 의견] <a href="http://www.ksdaily.co.kr/news/articleView.html?idxno=111411">한화투자증권 (한국증권신문)</a>, <a href="https://view.asiae.co.kr/article/2026111017264603786">현대차증권 (아시아경제)</a>, <a href="https://www.businesspost.co.kr/BP?command=article_view&amp;num=448888">메리츠증권 (비즈니스포스트)</a>, <a href="https://www.fnnews.com/news/202610100730442110">신한투자증권 (파이낸셜뉴스)</a>. 15장 비교와 시장 인지도 판단에만 사용</li>
+</ul>
+<h3>가정표</h3>
+<div class="tw"><table class="t l" style="min-width:620px">
+<tbody><tr><th>ID</th><th style="width:24%">입력값</th><th>기본값</th><th>근거와 산출 방식</th><th>등급</th></tr>
+<tr><td>A01</td><td>2026년 매출</td><td>24.1조원</td><td>1~3분기 확정 18.53조 + 4분기 약 5.6조 가정</td><td>1 + 추정</td></tr>
+<tr><td>A02</td><td>2027년 성장률 · 이익률</td><td>-20% · 5.5%</td><td>현 금속 가격·환율 유지, 원가 시차 (N01)</td><td>1 + 추정</td></tr>
+<tr><td>A03</td><td>2028~29년 경로</td><td>3% · 6.5%, 3% · 7.0%</td><td>2024~2025년 이익률, TC 회복 (C04)</td><td>1 + 추정</td></tr>
+<tr><td>A04</td><td>정상 영업이익률</td><td>7.5%</td><td>제조 부문 9.5% × 사업 구성, 2017~2025년 평균 9.8% 참고</td><td>1 + 판단</td></tr>
+<tr><td>A05</td><td>환율 · 고정 전환비용</td><td>1,336.2원 · 6%</td><td>11월 20일 종가, 별도 비용의 성격별 분류(주석 24)</td><td>2 · 1 + 판단</td></tr>
+<tr><td>A06</td><td>전방·후방·금리 충격</td><td>0 · 0 · 0</td><td>현재 수준. 민감도는 12장</td><td>판단</td></tr>
+<tr><td>A07</td><td>미국 제련소 투자 · 이익 · 지연</td><td>66억 달러 · 5.5억 달러 · 0년</td><td>신규사업 자금 계획, 주석 28·29. 수익은 자본비용 수준 가정</td><td>1 + 판단</td></tr>
+<tr><td>A08</td><td>매출 대비 투하자본</td><td>1.7배</td><td>최근 12개월 매출 ÷ 영업 투하자본</td><td>1 + 판단</td></tr>
+<tr><td>A09</td><td>유효세율 · 한계세율</td><td>30% · 27.5%</td><td>주석 26(별도), 법인세법</td><td>1 · 2</td></tr>
+<tr><td>A10</td><td>무위험이자율</td><td>3.4%</td><td>국고채 10년 3.857% − 부도 스프레드 0.42%</td><td>2</td></tr>
+<tr><td>A11</td><td>베타 · 안정기 베타 · ERP</td><td>1.3 · 1.1 · 5.0%</td><td>업종 베타 가중, 부채비율, 지역 가중</td><td>1 · 2</td></tr>
+<tr><td>A12</td><td>신용 스프레드 · 부채 비중</td><td>1.0% · 35%</td><td>AA 등급과 조달금리(주석 16·17), 시가 기준</td><td>1 · 2 + 판단</td></tr>
+<tr><td>A13</td><td>영구성장률 · 안정기 ROC</td><td>3% · 9%</td><td>무위험이자율 이하, 2025년 투하자본이익률</td><td>판단</td></tr>
+<tr><td>A14</td><td>현금성 · 제한 예금 · 비영업자산</td><td>1.62 · 2.67 · 1.08조원</td><td>연결재무상태표, 주석 8·10</td><td>1</td></tr>
+<tr><td>A15</td><td>부채 · 조건부대가 · 비지배지분</td><td>8.17 · 0.36 · 0.24조원</td><td>주석 16·17·27, 주석 4, 재무상태표</td><td>1</td></tr>
+<tr><td>A16</td><td>4분기 잉여현금 · 미지급 배당</td><td>-0.2 · 0.10조원</td><td>4분기 가정, 주석 33</td><td>추정 · 1</td></tr>
+<tr><td>A17</td><td>주식 수</td><td>20.63백만 주</td><td>발행 20,872,969 − 소각 결정 246,665</td><td>1</td></tr>
+<tr><td>A18</td><td>시나리오 확률</td><td>30 · 50 · 20%</td><td>촉매 등록부 (8장)</td><td>판단</td></tr>
+<tr><td>A19</td><td>수렴 기간 · 주당 환원액</td><td>3년 · 15,000원</td><td>C05·C06의 시점, 분기배당 계획</td><td>판단 · 1</td></tr>
+</tbody></table></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const F=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const W=v=>isFinite(v)?F(Math.round(v/100)*100)+'원':'-';
+const PC=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
+const FX0=1336.2,REF=6.7;
+const K=['rev0','g1','m1','g2','m2','g3','m3','gr','mn','fx','pxs','up','kc','dr','cxU','crE','crD','s2c','tax','taxT','ic0','rf','beta','erp','spr','wd','betaT','gT','roc','cash','cru','q4','nonop','debt','cont','mi','div','sc','px','days','pB','pM','pU','T','dps'];
+const D={};K.forEach(k=>D[k]=$(k).value);
+const isDark=document.documentElement.dataset.mode?document.documentElement.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const tick=(getComputedStyle(document.documentElement).getPropertyValue('--text-muted')||'').trim()||'#898781';
+const grid=isDark?'#2c2c2a':'#e1e0d9';
+const BLUE=isDark?'#3987e5':'#2a78d6',ORG=isDark?'#d95926':'#eb6834',GRAY=isDark?'#5F5E5A':'#B4B2A9';
+Chart.defaults.color=tick;
+Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+const ax=f=>({x:{grid:{display:false},ticks:{color:tick,autoSkip:false,maxRotation:0}},y:{grid:{color:grid},ticks:{color:tick,callback:f}}});
+const OPT=f=>({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:ax(f)});
+const S={bear:{g1:-27,m1:4.5,g2:0,m2:5.5,g3:2,m3:6,gr:3,mn:6.5,s2c:1.6,beta:1.4,roc:8,crE:0.3,cxU:7.3,crD:1},base:{g1:-20,m1:5.5,g2:3,m2:6.5,g3:3,m3:7,gr:4,mn:7.5,s2c:1.7,beta:1.3,roc:9,crE:0.55,cxU:6.6,crD:0},bull:{g1:-12,m1:7,g2:5,m2:8,g3:4,m3:8.5,gr:5,mn:9,s2c:1.8,beta:1.2,roc:10.5,crE:0.8,cxU:6.6,crD:0}};
+const SK=[['g1','2027년 매출 성장률','%',0],['m1','2027년 영업이익률','%',1],['g2','2028년 매출 성장률','%',0],['m2','2028년 영업이익률','%',1],['g3','2029년 매출 성장률','%',0],['m3','2029년 영업이익률','%',1],['gr','2030~31년 매출 성장률','%',0],['mn','정상 영업이익률','%',1],['crE','미국 제련소 영업이익','십억$',2],['cxU','미국 제련소 잔여 투자','십억$',1],['crD','가동 지연','년',0],['s2c','매출 대비 투하자본','배',1],['beta','베타','배',1],['roc','안정기 투하자본이익률','%',1]];
+let R=null,MCR=null,seed=20261120;
+function rd(){const o={};for(const k of K){const v=parseFloat($(k).value);if(!isFinite(v))return null;o[k]=v;}return o;}
+function model(p){
+const rfx=p.rf+p.dr,coe=(rfx+p.beta*p.erp)/100,coeT=(rfx+p.betaT*p.erp)/100;
+const wd=p.wd/100,kd=(rfx+p.spr)/100*(1-p.taxT/100);
+const w0=(1-wd)*coe+wd*kd,wT=(1-wd)*coeT+wd*kd,gT=p.gT/100;
+if(wT<=gT||p.s2c<=0||p.roc<=0||p.sc<=0||p.days<0||p.px<=0||p.fx<=0||p.wd<0||p.wd>=100||p.pxs<=-100||p.crD<0||p.cxU<0)return null;
+const PF=1+p.pxs/100,Fm=(p.fx/FX0)*PF,fxk=p.fx/1000,mAdj=p.up+p.kc*(1-1/Fm),dl=Math.round(p.crD);
+let base=p.rev0,prev=p.rev0,df=1,pv=0,ic=0,cr=0;const rows=[];
+for(let y=1;y<=10;y++){
+let g,m;
+if(y===1){g=p.g1;m=p.m1}else if(y===2){g=p.g2;m=p.m2}else if(y===3){g=p.g3;m=p.m3}
+else if(y<=5){g=p.gr;m=p.m3+(p.mn-p.m3)*(y-3)/2}
+else{g=p.gr+(p.gT-p.gr)*(y-5)/5;m=p.mn}
+const w=y<=5?w0:w0+(wT-w0)*(y-5)/5;
+const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
+base=base*(1+g/100);const rev=base*Fm;
+const k=y-dl;
+if(k<=3)cr=0;else if(k===4)cr=p.crE*fxk*PF*0.5;else if(k===5)cr=p.crE*fxk*PF;else cr=cr*(1+g/100);
+const core=rev*(m+mAdj)/100,ebit=core+cr,nopat=ebit*(1-t/100);
+const cap=y<=3?p.cxU*fxk/3:0;
+const re=Math.max(0,rev-prev)/p.s2c+cap,f=nopat-re;
+const ga=rev/prev-1;prev=rev;
+df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
+rows.push({y:2026+y,rev,ga,m:m+mAdj,core,cr,ebit,nopat,re,f,w,pvy,df});
+}
+const L=rows[9];
+const n11=L.ebit*(1+gT)*(1-p.taxT/100);
+const rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,op=pv+pvtv;
+const adj=p.cash+p.cru+p.q4+p.nonop-p.debt-p.cont-p.mi-p.div,eqY=op+adj;
+const stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub;
+return {rows,coe,coeT,w0,wT,rr,f11,n11,pvtv,pv,op,adj,eqY,eq,vc:eq*1e6/p.sc,vcY:eqY*1e6/p.sc,roic:L.nopat/(p.ic0+ic)};
+}
+function implied(p){
+const f=x=>{const r=model(Object.assign({},p,{mn:x}));return r?r.vc-p.px:NaN;};
+let lo=-5,hi=40;
+if(!(f(lo)<0))return {v:-5,t:'-5% 이하'};
+if(!(f(hi)>0))return {v:40,t:'40% 이상'};
+for(let i=0;i<50;i++){const md=(lo+hi)/2;if(f(md)>0)hi=md;else lo=md;}
+const v=(lo+hi)/2;return {v,t:F(v,1)+'%'};
+}
+new Chart($('cAnn'),{type:'bar',data:{labels:['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026E'],datasets:[{type:'bar',data:[13.6,11.1,12.0,11.8,11.0,8.2,6.8,6.0,7.4,6.5],backgroundColor:[GRAY,GRAY,GRAY,GRAY,GRAY,GRAY,GRAY,GRAY,GRAY,BLUE],borderRadius:4,maxBarThickness:24},{type:'line',data:Array(10).fill(9.8),borderColor:ORG,borderDash:[5,4],borderWidth:2,pointRadius:0}]},options:OPT(v=>v+'%')});
+new Chart($('cQ'),{type:'bar',data:{labels:['25.1Q','25.2Q','25.3Q','25.4Q','26.1Q','26.2Q','26.3Q'],datasets:[{label:'영업이익',data:[0.27,0.26,0.27,0.43,0.75,0.59,0.14],backgroundColor:BLUE,borderRadius:4,maxBarThickness:24}]},options:OPT(v=>v+'조')});
+const cP=new Chart($('cP'),{type:'bar',data:{labels:[],datasets:[{label:'매출',data:[],backgroundColor:BLUE,borderRadius:4,maxBarThickness:20},{label:'FCFF',data:[],backgroundColor:'rgba(235,104,52,0.12)',borderColor:ORG,borderWidth:2,borderRadius:4,maxBarThickness:20}]},options:OPT(v=>v+'조')});
+const cM=new Chart($('cM'),{type:'bar',data:{labels:[],datasets:[{label:'빈도',data:[],backgroundColor:[],borderRadius:3,barPercentage:0.95,categoryPercentage:1}]},options:Object.assign(OPT(v=>v),{scales:{x:{grid:{display:false},ticks:{color:tick,autoSkip:true,maxRotation:0}},y:{grid:{color:grid},ticks:{color:tick}}}})});
+function cell(v,px){const up=v>=px;return '<td style="color:'+(up?'var(--text-success)':'var(--text-danger)')+'">'+(up?'▲ ':'▼ ')+(isFinite(v)?F(Math.round(v/1000)*1000):'-')+'</td>';}
+function sens(p){
+const ms=[-2,-1,0,1,2].map(d=>p.mn+d),bs=[-0.2,-0.1,0,0.1,0.2].map(d=>p.beta+d);
+let h='<tr><th>정상 이익률 / 베타</th>'+bs.map(b=>'<th>'+F(b,2)+'</th>').join('')+'</tr>';
+for(const m of ms){h+='<tr><td>'+F(m,1)+'%</td>';for(const b of bs){const r=model(Object.assign({},p,{mn:m,beta:b}));h+=cell(r?r.vc:NaN,p.px);}h+='</tr>';}
+$('sens').innerHTML=h;
+}
+function macro(p,v0){
+const rows=[['원/달러 환율','fx',1250,1450,'원',0],['금리 충격 (기준금리·시장금리)','dr',-0.5,0.5,'%p',2],['전방: 금속 가격·프리미엄','pxs',-10,10,'%',0],['후방: TC·전력비 (이익률)','up',-1,1,'%p',1]];
+const one=(k,x)=>{const o={};o[k]=x;const r=model(Object.assign({},p,o));return r?r.vc:NaN;};
+const c=v=>W(v)+' ('+PC(v/v0-1)+')';
+let h='<tr><th>변수</th><th>낮은 값</th><th>주당가치 (현재 가정 대비)</th><th>높은 값</th><th>주당가치 (현재 가정 대비)</th></tr>';
+for(const q of rows){const a=one(q[1],q[2]),b=one(q[1],q[3]);h+='<tr><td>'+q[0]+'</td><td>'+F(q[2],q[5])+q[4]+'</td><td>'+(v0>0?c(a):W(a))+'</td><td>'+F(q[3],q[5])+q[4]+'</td><td>'+(v0>0?c(b):W(b))+'</td></tr>';}
+$('macro').innerHTML=h;
+}
+function scn(p,sv){
+const ns=['bear','base','bull'];
+let h='<tr><th>입력값</th><th>비관</th><th>기본</th><th>낙관</th></tr>';
+for(const k of SK)h+='<tr><td>'+k[1]+'</td>'+ns.map(n=>'<td>'+F(S[n][k[0]],k[3])+k[2]+'</td>').join('')+'</tr>';
+h+='<tr><td>실현된 촉매</td><td>N01, N02</td><td></td><td>C01, C02, C04</td></tr>';
+h+='<tr><td>1주당 가치</td>'+ns.map(n=>'<td>'+W(sv[n])+'</td>').join('')+'</tr>';
+h+='<tr><td>현재가 대비</td>'+ns.map(n=>'<td>'+PC(sv[n]/p.px-1)+'</td>').join('')+'</tr>';
+$('scn').innerHTML=h;
+}
+function calc(){
+const p=rd(),err=$('err'),warn=$('warn');
+if(!p){err.textContent='모든 칸에 숫자를 입력하세요.';return;}
+const r=model(p);
+if(!r){err.textContent='안정기 자본비용은 영구성장률보다 커야 합니다. 환율, 매출 대비 투하자본 비율, 안정기 투하자본이익률, 주식 수, 현재가는 0보다 커야 하고, 부채 비중은 0 이상 100 미만, 기간(일)·지연 연수·잔여 투자액은 0 이상, 가격 변화는 -100%보다 커야 합니다.';return;}
+err.textContent='';
+const ok=r.vc>0,ws=[];
+if(p.gT>p.rf+p.dr)ws.push('영구성장률이 무위험이자율보다 높습니다.');
+if(r.pv<0)ws.push('예측 기간 현금흐름의 현재가치가 음수여서 터미널 가치 비중이 100%를 넘습니다. 미국 제련소 투자 기간의 특성입니다.');
+else if(r.pvtv/r.op>0.8)ws.push('터미널 가치 비중이 80%를 넘습니다.');
+if(r.roic>0.25)ws.push('2036년 투하자본이익률이 25%를 넘습니다.');
+if(!ok)ws.push('이 가정에서는 자기자본 가치가 0 이하입니다.');
+warn.textContent=ws.length?'참고: '+ws.join(' '):'';
+const up=ok?r.vc/p.px-1:NaN,ratio=ok?p.px/r.vc:NaN;
+const RT=v=>isFinite(v)?F(v*100,0)+'%':'-';
+$('vC').textContent=W(r.vc);
+$('vUp').textContent=PC(up);
+$('vRatio').textContent=RT(ratio);
+$('vY').textContent=W(r.vcY);
+$('vYs').textContent=F(p.days,0)+'일 할인 전';
+$('bCoe').textContent=F(r.coe*100,2)+'%';
+$('bWt').textContent='안정기 '+F(r.coeT*100,2)+'%';
+$('bWacc').textContent=F(r.w0*100,2)+'%';
+$('bWaccT').textContent='안정기 '+F(r.wT*100,2)+'%';
+$('bPV').textContent=F(r.pv,1);
+$('bTV').textContent=F(r.pvtv,1);
+$('bTVs').textContent=r.op>0?'영업자산 가치의 '+F(r.pvtv/r.op*100,0)+'%':'-';
+$('bOP').textContent=F(r.op,1);
+$('bAdj').textContent=(r.adj>=0?'+':'')+F(r.adj,1);
+$('bAdjs').textContent='주당 약 '+W(r.adj*1e6/p.sc);
+$('bEQ').textContent=F(r.eq,1);
+$('bRoic').textContent=F(r.roic*100,1)+'%';
+$('bRev').textContent='2036년 매출 '+F(r.rows[9].rev,1)+'조원 (2026년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)';
+$('bCr').textContent=F(p.crE*(1-p.taxT/100)/(p.cxU+0.83)*100,1)+'%';
+$('bCrs').textContent='영업이익 × (1 − 한계세율) ÷ 총투자. 자본비용 '+F(r.w0*100,1)+'%';
+$('vMsg').textContent=ok?'현재 가격은 이 가정에서 계산한 가치의 '+RT(ratio)+' 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서는 자기자본 가치가 0 이하로 계산됩니다.';
+$('topV').textContent=W(r.vc);
+$('topU').textContent='현재가 대비 '+PC(up);
+const sv={};for(const n in S){const x=model(Object.assign({},p,S[n]));sv[n]=x?x.vc:NaN;}
+const ps=p.pB+p.pM+p.pU,pok=Math.abs(ps-100)<0.01&&p.pB>=0&&p.pM>=0&&p.pU>=0;
+$('perr').textContent=pok?'':'세 확률은 0 이상이고 합이 100%여야 합니다. 현재 합계 '+F(ps,1)+'%';
+const wv=pok?(p.pB*sv.bear+p.pM*sv.base+p.pU*sv.bull)/100:NaN,wok=pok&&wv>0;
+$('wV').textContent=W(wv);
+$('wU').textContent=wok?'현재가 대비 '+PC(wv/p.px-1)+', 가격은 이 가치의 '+RT(p.px/wv):'-';
+$('topW').textContent=W(wv);
+$('topM').textContent=wok?'안전마진 '+F((1-p.px/wv)*100,1)+'%':'-';
+let ph='<tr><th>확률 (비관·기본·낙관)</th><th>가중 가치</th><th>안전마진</th></tr>';
+for(const w of [[45,45,10],[30,50,20],[20,50,30]]){const v=(w[0]*sv.bear+w[1]*sv.base+w[2]*sv.bull)/100;ph+='<tr><td>'+w.join(' · ')+'</td><td>'+W(v)+'</td><td>'+(v>0?F((1-p.px/v)*100,1)+'%':'-')+'</td></tr>';}
+$('psens').innerHTML=ph;
+scn(p,sv);
+const im=implied(p);
+$('sumV').textContent=W(r.vc);
+$('sumR').textContent=RT(ratio);
+$('sumRange').textContent='비관 '+W(sv.bear)+'에서 낙관 '+W(sv.bull);
+$('sumW').textContent=W(wv);
+$('sumI').textContent=im.t;$('impl').textContent=im.t;$('cI').textContent=im.t;
+$('cR').textContent=RT(ratio);
+$('cW').textContent=wok?RT(p.px/wv):'-';
+let jv;
+if(im.v<REF)jv='내재 정상 이익률 '+im.t+'은 2024~2025년 평균 6.7%보다 낮습니다. 정상 이익률을 높이는 촉매는 가격에 반영되지 않은 것으로 판정합니다.';
+else if(im.v<p.mn)jv='내재 정상 이익률 '+im.t+'은 2024~2025년 평균 6.7%와 계산기 가정 '+F(p.mn,1)+'% 사이입니다. 부분 반영으로 판정합니다.';
+else jv='내재 정상 이익률 '+im.t+'은 계산기 가정 '+F(p.mn,1)+'% 이상입니다. 이미 반영된 것으로 판정합니다. 촉매로서의 효과는 작습니다.';
+$('jv').textContent=jv;
+document.querySelectorAll('.op27').forEach(e=>e.textContent=F(r.rows[0].ebit,2)+'조원');
+$('rev27').textContent=F(r.rows[0].rev,1)+'조원';
+let h='';
+for(const x of r.rows){h+='<tr><td>'+x.y+'</td><td>'+F(x.rev,1)+'</td><td>'+F(x.ga*100,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+F(x.core,2)+'</td><td>'+F(x.cr,2)+'</td><td>'+F(x.nopat,2)+'</td><td>'+F(x.re,2)+'</td><td>'+F(x.f,2)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+F(x.pvy,2)+'</td></tr>';}
+h+='<tr><td>터미널</td><td colspan="7" style="text-align:left;color:var(--text-secondary)">2037년 세후영업이익 '+F(r.n11,2)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+F(r.f11,2)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+F(r.pvtv,2)+'</td></tr>';
+$('ptb').innerHTML=h;
+cP.data.labels=r.rows.map(x=>String(x.y));
+cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);
+cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*100)/100);
+cP.update('none');
+sens(p);macro(p,r.vc);
+R={p,r,sv,wv,pok,wok,ok};
+mos();
+}
+function mos(){
+if(!R)return;
+const p=R.p,r=R.r,sv=R.sv,ok=R.ok;
+const m1=ok?1-p.px/r.vc:NaN,m2=R.wok?1-p.px/R.wv:NaN;
+$('sM1').textContent=isFinite(m1)?F(m1*100,1)+'%':'-';
+$('sM2').textContent=isFinite(m2)?F(m2*100,1)+'%':'-';
+const bok=sv.bear>0,bd=bok?p.px/sv.bear-1:NaN;
+$('sBearV').textContent=PC(bd);
+$('sBearS').textContent='비관 가치 '+W(sv.bear);
+$('sFloor').textContent=W(r.adj*1e6/p.sc);
+const tok=p.T>0&&p.dps>=0;
+$('terr').textContent=tok?'':'수렴 기간은 0보다 크고 주당 환원액은 0 이상이어야 합니다.';
+const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
+if(tok&&ok){$('rT').textContent=PC(ret(p.T));$('rTs').textContent=F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0);}
+else{$('rT').textContent='-';$('rTs').textContent='-';}
+if(tok){$('sCarry').textContent=F(p.dps/p.px*100,1)+'%';$('sCarryS').textContent='주당 '+F(p.dps,0)+'원 가정 ÷ 현재가';}
+else{$('sCarry').textContent='-';$('sCarryS').textContent='-';}
+let bt;
+if(!bok)bt='비관 시나리오에서는 자기자본 가치가 0 이하로 계산됩니다.';
+else if(bd>=0)bt='현재가는 비관 시나리오 가치('+W(sv.bear)+')보다 '+F(bd*100,0)+'% 높아, 비관 시나리오가 실현되면 가격이 가치를 크게 웃돌게 됩니다.';
+else bt='현재가는 비관 시나리오 가치('+W(sv.bear)+')보다도 '+F(-bd*100,0)+'% 낮습니다.';
+$('sumMos').textContent=(isFinite(m1)?'기본 가치 대비 '+F(m1*100,1)+'%':'기본 가치 대비 산출 불가')+(isFinite(m2)?', 확률가중 가치 대비 '+F(m2*100,1)+'%':'')+'입니다(음수는 가격이 가치보다 높다는 뜻). '+bt;
+if(MCR&&MCR.p50>0){
+const req=1-MCR.p10/MCR.p50,cur=1-p.px/MCR.p50;
+$('sM4').textContent=F(cur*100,1)+'%';
+$('sM3').textContent='요구 수준 '+F(req*100,1)+'%';
+$('sPct').textContent='하위 '+F(MCR.pct*100,0)+'%';
+$('sMv').textContent='요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 '+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+bt;
+}else{$('sM4').textContent='-';$('sM3').textContent='-';$('sPct').textContent='-';$('sMv').textContent=bt;}
+}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tri(u,a,c,b){if(b<=a)return c;const fc=(c-a)/(b-a);return u<fc?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));}
+function mc(){
+const p=rd();if(!p||!model(p))return;
+const u=rng(seed),vs=[];
+for(let i=0;i<2000;i++){
+const q=Object.assign({},p,{g1:tri(u(),p.g1-12,p.g1,p.g1+10),m1:tri(u(),p.m1-2,p.m1,p.m1+2),m2:tri(u(),p.m2-2,p.m2,p.m2+2),mn:tri(u(),p.mn-2,p.mn,p.mn+2),beta:tri(u(),p.beta-0.2,p.beta,p.beta+0.2),crE:tri(u(),Math.max(0,p.crE-0.3),p.crE,p.crE+0.3),cxU:tri(u(),Math.max(0,p.cxU-0.3),p.cxU,p.cxU+1.2),fx:tri(u(),Math.max(100,p.fx-130),p.fx,p.fx+150)});
+const r=model(q);if(r&&isFinite(r.vc))vs.push(r.vc);
+}
+if(!vs.length)return;
+vs.sort((a,b)=>a-b);
+const pc=x=>vs[Math.min(vs.length-1,Math.floor(x*vs.length))];
+let below=0;for(const v of vs)if(v<p.px)below++;
+MCR={p10:pc(0.1),p50:pc(0.5),p90:pc(0.9),pct:below/vs.length};
+$('mP10').textContent=W(MCR.p10);$('mP50').textContent=W(MCR.p50);$('mP90').textContent=W(MCR.p90);
+$('mProb').textContent=F((1-MCR.pct)*100,0)+'%';
+const lo=pc(0.01),hi=pc(0.99),B=24,st=(hi-lo)/B||1,cnt=new Array(B).fill(0);
+for(const v of vs){if(v<lo||v>hi)continue;let k=Math.floor((v-lo)/st);if(k>=B)k=B-1;if(k<0)k=0;cnt[k]++;}
+const mids=cnt.map((_,k)=>lo+st*(k+0.5));
+cM.data.labels=mids.map(m=>F(m/10000,0)+'만');
+cM.data.datasets[0].data=cnt;
+cM.data.datasets[0].backgroundColor=mids.map(m=>m<p.px?GRAY:BLUE);
+cM.update('none');
+mos();
+}
+function setS(n){if(n==='reset'){K.forEach(k=>$(k).value=D[k]);}else{for(const k in S[n])$(k).value=S[n][k];}calc();mc();}
+$('sBear').addEventListener('click',()=>setS('bear'));
+$('sBase').addEventListener('click',()=>setS('base'));
+$('sBull').addEventListener('click',()=>setS('bull'));
+$('sReset').addEventListener('click',()=>setS('reset'));
+$('mcBtn').addEventListener('click',()=>{seed++;mc();});
+K.forEach(k=>$(k).addEventListener('input',calc));
+K.forEach(k=>$(k).addEventListener('change',mc));
+calc();mc();
+</script>
+</div></body></html>
