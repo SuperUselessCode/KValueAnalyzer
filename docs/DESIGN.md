@@ -5,7 +5,7 @@
 ## 1. 원칙
 
 - 평평하게 그린다. 그라데이션, 그림자, 흐림 효과를 쓰지 않는다.
-- 글자 굵기는 400과 500 두 가지만 쓴다.
+- 글자 굵기는 400과 500 두 가지만 쓴다. 보고서 제목(`h1`)과 장 제목(`h2`)만 700이다.
 - 색만으로 정보를 구분하지 않는다. 기호(▲·▼), 채움과 테두리, 실선과 점선, 글자를 함께 쓴다.
 - 밝은 화면과 어두운 화면에서 모두 읽혀야 한다. 색은 변수로만 쓴다.
 - 바깥 배경은 페이지 색을 따른다. 카드만 한 단계 밝은 면을 쓴다.
@@ -73,7 +73,7 @@ button:hover{background:var(--bg-neutral)}
 ```css
 .rp{font-size:15px;line-height:1.7;color:var(--text-primary);padding:1rem 0}
 .rp p{margin:0 0 .75rem}
-.rp h2{font-size:18px;font-weight:500;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
+.rp h2{font-size:22.5px;font-weight:700;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
 .rp h3{font-size:16px;font-weight:500;margin:1.25rem 0 .5rem}
 .rp .cd{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
 .rp .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -107,7 +107,7 @@ button:hover{background:var(--bg-neutral)}
 | 요소 | 클래스 | 규칙 |
 |---|---|---|
 | 표지 태그 | `.tag` | 종목코드, 기준일, 단위. 한 줄에 나열 |
-| 제목 | `h1` 22px, `h2` 18px, `h3` 16px | 굵기 500. `h2` 위에 구분선 |
+| 제목 | `h1` 27.5px, `h2` 22.5px, `h3` 16px | 보고서 제목 `h1`과 장 제목 `h2`는 굵기 700, 소제목 `h3`은 500. `h1`과 `h2`는 처음 값(22px, 18px)의 1.25배다 (2026-11-23). `h2` 위에 구분선 |
 | 카드 | `.cd` | 흰 면, 0.5px 테두리, 모서리 12px. 표·입력 묶음·설명 상자를 담는다 |
 | 지표 카드 | `.mc` 안에 `.ml`, `.mv`, `.sm` | 이름 13px, 값 22px, 보조 설명 13px. `.gr` 격자에 놓는다 |
 | 격자 | `.gr`, `.g2`, `.g3` | 지표 카드, 2열 카드, 3단 구성 |

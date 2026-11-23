@@ -26,8 +26,9 @@ if (json) {
   if (ok) Object.assign(o, {
     base: res.base, base_rounded: round100(res.base),
     scenarios: res.scenarios.map(x => Object.assign({}, x, { value_rounded: round100(x.value) })),
-    weighted: res.weighted, weighted_rounded: round100(res.weighted),
-    weighted_floor: res.weightedFloor, weighted_floor_rounded: round100(res.weightedFloor),
+    weighted: res.noProb ? null : res.weighted, weighted_rounded: res.noProb ? null : round100(res.weighted),
+    weighted_floor: res.noProb ? null : res.weightedFloor, weighted_floor_rounded: res.noProb ? null : round100(res.weightedFloor),
+    implied_alt: res.impliedAlt,
     project: r0.pj ? { value: r0.pj.val, capex: r0.pj.cap, simple_return: r0.pj.sret } : null,
     implied: res.implied.t, calc_warnings: res.calcWarnings
   });
@@ -47,11 +48,16 @@ const line = (name, v) => console.log('  ' + pad(name, 18) + W(v).padStart(12) +
 console.log('회사: ' + (s.meta.company || '(이름 없음)') + ' · 단위 ' + s.meta.unit + ' · 기준 연도 ' + s.meta.base_year + ' · 현재가 ' + F(p.px) + '원');
 console.log('주당가치 (100원 단위 반올림)');
 line('입력 기본값', res.base);
-res.scenarios.forEach(x => line(x.name + ' (' + x.prob + '%)', x.value));
-line('확률가중', res.weighted);
-if (res.scenarios.some(x => !(x.value > 0))) line('0 이하를 0으로', res.weightedFloor);
+res.scenarios.forEach(x => line(x.name + (res.noProb ? '' : ' (' + x.prob + '%)'), x.value));
+if (res.noProb) console.log('  확률을 부여하지 않아 확률가중 가치는 산출하지 않습니다.');
+else {
+  line('확률가중', res.weighted);
+  if (res.scenarios.some(x => !(x.value > 0))) line('0 이하를 0으로', res.weightedFloor);
+}
 const R = s.analysis.reverse_dcf;
 console.log('역DCF: 현재가가 정당화되는 ' + (R.name || R.var) + ' ' + res.implied.t + ' (기본 가정 ' + p[R.var] + ')');
+const L = VE.lab(s);
+res.impliedAlt.forEach(a => console.log('  ' + a.label + ': ' + (L[a.k] ? L[a.k][1] : a.k) + ' ' + F(a.v, 1) + (L[a.k] ? L[a.k][3] : '') + (a.edge < 0 ? ' 이하' : a.edge > 0 ? ' 이상' : '')));
 console.log('자기자본비용 ' + F(r.coe * 100, 2) + '%, 안정기 자본비용 ' + F(r.wT * 100, 2) + '%, 터미널 비중 ' + F(r.pvtv / r.opb * 100, 0) + '%');
 if (r.px) console.log('가격·환율 배수 ' + F(r.fm, 3) + '배 (환율 ' + F(r.fxr, 3) + ' × 가격 ' + F(r.pxr, 3) + '), 이익률 조정 ' + (r.madj >= 0 ? '+' : '') + F(r.madj, 2) + '%p');
 if (r.pj) console.log('신규 사업 블록 ' + F(r.pj.val, 2) + s.meta.unit + (r.pj.sret !== null ? ', 단순 세후 수익률 ' + F(r.pj.sret * 100, 1) + '% (투자 합계 ' + F(r.pj.cap, 2) + s.meta.unit + ')' : ''));

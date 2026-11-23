@@ -48,6 +48,8 @@ function evaluate(VE, spec) {
   out.scenarios = spec.scenarios.map(x => ({ id: x.id, name: x.name, prob: x.prob, value: sv[x.id] }));
   out.weighted = VE.wavg(spec, sv, pr);
   out.weightedFloor = VE.wfloor(spec, sv, pr);
+  out.noProb = VE.noProb(spec);
+  out.impliedAlt = VE.arr(spec.analysis.reverse_dcf.alt).map(a => Object.assign({ label: a.label }, VE.impliedX(spec, p, a)));
   out.implied = VE.implied(spec, p);
   out.calcWarnings = VE.warnings(spec, p, r);
   return out;
