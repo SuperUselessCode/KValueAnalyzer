@@ -19,8 +19,62 @@ const rel = inRoot.startsWith('..') ? file : inRoot;
 const loaded = loadSpec(file);
 const res = loaded.error ? { errors: [loaded.error], warnings: [] } : evaluate(VE, loaded.spec);
 const ok = !res.errors.length;
+if (ok && res.noProb) res.warnings.push('시나리오 확률이 없습니다. 가치 변화형 촉매와 역촉매가 하나도 없을 때만 생략할 수 있습니다 (가이드라인 9.6절, 11.2절).');
 
 const r0 = ok ? res.r : null;
+
+// 문장과 구성 점검. 계산과 무관하며 끝 코드를 바꾸지 않는다 (가이드라인 16장의 일부를 기계로 본다).
+function lint(s, p) {
+  const out = [], texts = [];
+  const walk = (v, where) => {
+    if (typeof v === 'string') texts.push([where, v]);
+    else if (Array.isArray(v)) v.forEach(x => walk(x, where));
+    else if (v && typeof v === 'object') for (const k in v) walk(v[k], where === '' ? k : where);
+  };
+  walk(s, '');
+  const nAlt = VE.arr(s.analysis.reverse_dcf && s.analysis.reverse_dcf.alt).length;
+  const known = new Set(['base_value', 'base_up', 'ratio', 'range', 'weighted', 'weighted_floor', 'w_ratio', 'w_mos', 'implied', 'judgment',
+    'mos_summary', 'op_y1', 'rev_y1', 'case', 'case_short', 'case_label', 'op_value', 'ev_ebit', 'ev_nopat', 'reinv10', 'roic10', 'nci_value']);
+  for (let i = 1; i <= nAlt; i++) known.add('implied_alt' + i);
+  const badPh = new Set();
+  for (const [where, t] of texts) {
+    for (const m of t.matchAll(/\{\{\s*([^{}]*?)\s*\}\}/g)) {
+      const k = m[1];
+      if (k.startsWith('in.')) { if (!(k.slice(3) in p)) badPh.add(where + ': {{' + k + '}}'); }
+      else if (!known.has(k)) badPh.add(where + ': {{' + k + '}}');
+    }
+  }
+  if (badPh.size) out.push('채워지지 않는 자리표시자: ' + [...badPh].join(', '));
+  const banned = ['안전마진 충분', '강력 매수', '지금이 기회', '재평가 확실', '곧 오른다', '촉매 임박', '잃을 수 없는 가격', '무조건', '대박', '폭망'];
+  const hit = new Set();
+  for (const [where, t] of texts) for (const b of banned) if (t.includes(b)) hit.add(where + ': "' + b + '"');
+  if (hit.size) out.push('피해야 할 표현 (가이드라인 14.3절): ' + [...hit].join(', '));
+  const cats = VE.arr(s.catalysts).filter(c => Array.isArray(c));
+  if (cats.length) {
+    if (s.template_version >= 1.5 && !VE.arr(s.summary).some(t => /[CN]\d{2}/.test(String(t)))) out.push('핵심 요약에 촉매 ID가 없습니다 (가이드라인 4.2절: 핵심 촉매의 유형, 확인 시점, 확률 구간).');
+    for (const [t, name] of [['가치 변화형', '가치 변화형 촉매'], ['괴리 해소형', '괴리 해소형 촉매'], ['역촉매', '역촉매']])
+      if (!cats.some(c => String(c[1]).includes(t))) out.push('촉매 등록부에 ' + name + '가 없습니다. 후보가 없었다면 catalyst_notes.excluded에 적었는지 확인하세요.');
+  }
+  if (s.views) for (const k of ['bull', 'bear']) if (!String(s.views[k] || '').trim()) out.push('views.' + k + '가 비어 있습니다 (가이드라인 4.17절).');
+  if (s.template_version >= 1.5) {
+    const bk = new Set(VE.brows(s).map(b => b[0]));
+    const miss = [];
+    if (!bk.has('cash') && !bk.has('nc')) miss.push('cash (또는 nc)');
+    if (!bk.has('debt') && !bk.has('nc')) miss.push('debt');
+    for (const k of ['fin', 'q4', 'cb', 'pension', 'div', 'opt']) if (!bk.has(k)) miss.push(k);
+    if (!bk.has('mi') && !('nci' in p)) miss.push('mi (또는 입력값 nci)');
+    if (miss.length) out.push('bridge에 표준 key가 없습니다: ' + miss.join(', ') + '. 해당 사항이 없으면 금액 0으로 줄을 남깁니다 (SCHEMA.md 6.3절).');
+    const S = VE.arr(s.scenarios);
+    if (S.length >= 2 && !VE.noProb(s)) for (const x of [S[0], S[S.length - 1]]) if (!x.def) out.push('시나리오 ' + x.name + '에 def가 없어 확률을 촉매 구간과 대조하지 못했습니다 (SCHEMA.md 6.5절).');
+  }
+  return out;
+}
+const lints = ok ? lint(loaded.spec, res.p) : [];
+const checks = ok ? {
+  operating_value: r0.opb, reinvestment_10y: r0.reinv, revenue_10y_ratio: r0.rows[9].rev / res.p.rev0, roic_10y: r0.roic,
+  ev_ebit_y1: r0.rows[0].ebit > 0 ? r0.opb / r0.rows[0].ebit : null, ev_nopat_y1: r0.rows[0].nopat > 0 ? r0.opb / r0.rows[0].nopat : null,
+  bridge_sum: r0.adj, nci_value: 'nci' in res.p ? r0.nci : null
+} : null;
 if (json) {
   const o = { file: rel, template_version: VE.VER, ok, errors: res.errors, warnings: res.warnings };
   if (ok) Object.assign(o, {
@@ -30,7 +84,7 @@ if (json) {
     weighted_floor: res.noProb ? null : res.weightedFloor, weighted_floor_rounded: res.noProb ? null : round100(res.weightedFloor),
     implied_alt: res.impliedAlt,
     project: r0.pj ? { value: r0.pj.val, capex: r0.pj.cap, simple_return: r0.pj.sret } : null,
-    implied: res.implied.t, calc_warnings: res.calcWarnings
+    implied: res.implied.t, calc_warnings: res.calcWarnings, checks, lint: lints
   });
   console.log(JSON.stringify(o, null, 2));
   process.exit(ok ? 0 : 1);
@@ -61,5 +115,13 @@ res.impliedAlt.forEach(a => console.log('  ' + a.label + ': ' + (L[a.k] ? L[a.k]
 console.log('자기자본비용 ' + F(r.coe * 100, 2) + '%, 안정기 자본비용 ' + F(r.wT * 100, 2) + '%, 터미널 비중 ' + F(r.pvtv / r.opb * 100, 0) + '%');
 if (r.px) console.log('가격·환율 배수 ' + F(r.fm, 3) + '배 (환율 ' + F(r.fxr, 3) + ' × 가격 ' + F(r.pxr, 3) + '), 이익률 조정 ' + (r.madj >= 0 ? '+' : '') + F(r.madj, 2) + '%p');
 if (r.pj) console.log('신규 사업 블록 ' + F(r.pj.val, 2) + s.meta.unit + (r.pj.sret !== null ? ', 단순 세후 수익률 ' + F(r.pj.sret * 100, 1) + '% (투자 합계 ' + F(r.pj.cap, 2) + s.meta.unit + ')' : ''));
+const U = s.meta.unit, mult = v => v === null ? '해당 없음' : F(v, 1) + '배';
+console.log('현실성 점검값 (가이드라인 10장): 영업가치 ' + F(checks.operating_value, 0) + U + ', 10년 누적 재투자 ' + F(checks.reinvestment_10y, 0) + U
+  + ', ' + (s.meta.base_year + 10) + '년 매출은 기준 연도의 ' + F(checks.revenue_10y_ratio * 100, 0) + '%, 투하자본이익률 ' + F(checks.roic_10y * 100, 1) + '%');
+console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(checks.ev_ebit_y1) + ', ÷ 1년차 세후영업이익 ' + mult(checks.ev_nopat_y1)
+  + '. 브릿지 합계 ' + (checks.bridge_sum >= 0 ? '+' : '') + F(checks.bridge_sum, 0) + U
+  + (checks.nci_value !== null ? ', 비지배지분 차감 ' + F(checks.nci_value, 0) + U + ' (영업가치의 ' + F(p.nci, 1) + '%)' : ''));
 if (res.calcWarnings.length) res.calcWarnings.forEach(x => console.log('  계산기 경고: ' + x));
 else console.log('계산기 경고: 없음');
+if (lints.length) lints.forEach(x => console.log('  점검: ' + x));
+else console.log('문장·구성 점검: 지적 없음');
