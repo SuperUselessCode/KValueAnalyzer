@@ -1,0 +1,200 @@
+prefix_rule(
+    # The prefix to match.
+    pattern = ["python", "-m", "venv"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Creating a new virtual environment is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["ls"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Listing directory contents is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["sort"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Sorting directory contents is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["rg"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Searching for patterns in files is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["grep"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Searching for patterns in files is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["head"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing first few lines of a file is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["tail"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing last few lines of a file is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["find"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Finding files is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["cat"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing contents of a file is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["wc"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Counting lines, words, and characters in a file is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["pwd"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing the current directory is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["hexdump"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing hexadecimal representation of file contents is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["objdump"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing object file contents is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["strings"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing strings in a file is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["file"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing file type information is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["readelf"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing file headers is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["size"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing file sizes is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["strace"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing system calls is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["nm"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing symbol tables is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["uname"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "prompt",
+    # Optional rationale for why this rule exists.
+    justification = "Viewing system information is allowed, but requires user confirmation",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["tools/*"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Accessing tools in the tools directory is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = [".venv/bin/python"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Using the Python interpreter from the virtual environment is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = [".venv/bin/pip"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Using pip from the virtual environment is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["uv", "run", "kvc"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Using the Python interpreter from the virtual environment is allowed",
+)
+prefix_rule(
+    # The prefix to match.
+    pattern = ["pdftotext"],
+    # The action to take when Codex requests to run a matching command.
+    decision = "allow",
+    # Optional rationale for why this rule exists.
+    justification = "Converting PDF files to text is allowed",
+)
