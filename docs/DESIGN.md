@@ -112,6 +112,7 @@ button:hover{background:var(--bg-neutral)}
 | 지표 카드 | `.mc` 안에 `.ml`, `.mv`, `.sm` | 이름 13px, 값 22px, 보조 설명 13px. `.gr` 격자에 놓는다 |
 | 격자 | `.gr`, `.g2`, `.g3` | 지표 카드, 2열 카드, 3단 구성 |
 | 표 | `table.t` | 첫 열 왼쪽, 나머지 오른쪽 정렬. 글 위주의 표는 `.l`을 더해 전부 왼쪽. 넓으면 `.tw`로 감싸 가로 스크롤 |
+| 연결표 | `h3` "가치평가와의 연결" 아래 `table.t.l` | 서술 장 끝에 놓는다 (`sections`의 `link`). 열은 확인한 것, 영향받는 입력값·촉매, 방향이다. 입력값은 key가 아니라 이름으로 보여 주고 촉매는 ID로 보여 준다 |
 | 입력 행 | `.ir` | 이름, 입력칸(96px), 단위의 3열. 근거는 묶음 아래 `.sm`으로 |
 | 강조 상자 | `.cd`에 `border-left:2px solid var(--border-accent); border-radius:0` | 한쪽 테두리에는 둥근 모서리를 쓰지 않는다 |
 | 강조 카드 | `.cd`에 `border:2px solid var(--border-accent)` | 3단 구성의 가운데 칸 |

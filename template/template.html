@@ -132,7 +132,7 @@ return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv.bear,bull:
 return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기자본 가치',tvs:'터미널 비중',roic:'투하자본이익률',bear:'비관 가치',bull:'낙관 가치',wv:'확률가중 가치',m1:'안전마진(기본)',m2:'안전마진(가중)',imv:'내재 이익률',p10:'하위 10%',p50:'중앙값',p90:'상위 10%',pct:'분포상 위치',req:'요구 안전마진',ret:'기대 연수익률',carry:'환원 수익률'}};
 })();
 const VE=(function(){
-const VER=1.5;
+const VER=1.6;
 const F=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
 const W=v=>isFinite(v)?F(Math.round(v/100)*100)+'원':'-';
 const PC=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
@@ -185,6 +185,12 @@ if(keys.fx||keys.fx0)need.push('fx','fx0');
 if(s.model.project_fx&&!s.model.project)e.push('model.project_fx는 model.project가 true일 때만 쓸 수 있습니다.');
 if(s.model.project_fx&&!(keys.fx&&keys.fx0))e.push('model.project_fx를 쓰려면 입력값 fx0(기준 환율)과 fx(가정 환율)가 있어야 합니다.');
 for(const n of need)if(!keys[n])e.push('엔진이 쓰는 입력값이 없습니다: '+n);
+const cid={};arr(s.catalysts).forEach(c=>{if(Array.isArray(c))cid[c[0]]=1;});
+arr(s.sections).forEach(x=>{if(!x||x.link===undefined)return;
+if(!Array.isArray(x.link)){e.push('sections "'+x.title+'"의 link는 [확인한 것, 입력값 key나 촉매 ID, 방향] 행의 배열이어야 합니다.');return;}
+x.link.forEach((r,i)=>{const at='sections "'+x.title+'"의 link '+(i+1)+'번째 행';
+if(!Array.isArray(r)||r.length!==3){e.push(at+': [확인한 것, 입력값 key나 촉매 ID, 방향] 순서의 배열이어야 합니다.');return;}
+for(const q of String(r[1]).split(/[,\s]+/).filter(Boolean))if(!keys[q]&&!cid[q])w.push(at+': '+q+'는 입력값 key도 촉매 ID도 아닙니다.');});});
 let ps=0;
 const NPc=arr(s.scenarios).filter(x=>x.prob===undefined||x.prob===null).length,NPa=NPc===arr(s.scenarios).length;
 arr(s.scenarios).forEach(x=>{ps+=x.prob;for(const q in x.set||{})if(!keys[q])e.push('시나리오 '+x.name+'의 set에 정의되지 않은 key: '+q);});
@@ -388,7 +394,7 @@ h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
 h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'<div class="mc"><div class="ml"><span data-k="case_label">-</span></div><div class="mv"><span data-k="base_value">-</span></div><div class="sm"><span data-k="base_up">-</span></div></div>'+mc('확률가중 주당가치','<span data-k="weighted">-</span>','<span data-k="w_mos">-</span>')+'</div>';
 if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+s.summary.map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
 if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
-for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D);
+for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D)+(arr(x.link).length?'<h3>가치평가와의 연결</h3>'+tbl({text:true,head:['이 장에서 확인한 것','영향받는 입력값·촉매','방향'],rows:x.link.map(r=>[String(r[0]),String(r[1]).split(/[,\s]+/).filter(Boolean).map(q=>Lb[q]?Lb[q][1]:q).join(' · '),String(r[2])])},D):'');
 h+='<h2>'+N(1)+'촉매 진단</h2><p>촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치를 계산하는 재료가 아니라 가격이 움직이는 경로에 속하므로, 주당가치나 할인율에 따로 더하지 않습니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로만 반영합니다. 아래 확률은 계산기를 돌리기 전에 기록한 값입니다.</p>';
 h+=tbl({text:true,head:['ID','유형','촉매','작용 대상','확인 시점','확률','근거 (등급)'].slice(0,Math.max(6,...arr(s.catalysts).map(c=>c.length))),rows:arr(s.catalysts)},D);
 if(cn.excluded||cn.to_scenarios)h+='<div class="g2" style="margin-top:12px">'+(cn.excluded?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매로 보지 않은 항목</h3>'+ul(cn.excluded,D)+'</div>':'')+(cn.to_scenarios?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매에서 시나리오 확률로</h3><p class="sm" style="margin:0">'+inline(cn.to_scenarios,D)+'</p></div>':'')+'</div>';
