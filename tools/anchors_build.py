@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # 다모다란 원자료(엑셀, HTML)에서 공통 기준값 JSON을 만든다. 반기마다 새 자료를 받아 다시 돌린다.
 #
-# 실행법 (저장소 루트에서):
-#   uv run --no-project --with xlrd --with openpyxl --with olefile python -I tools/anchors_build.py \
+# 실행법 (저장소 루트에서. 저장소의 가상환경 .venv/의 파이썬으로만 실행한다. 없으면 npm run venv):
+#   .venv/bin/python -I tools/anchors_build.py \
 #       <원자료 폴더> [--betas <BetasGlobal.html>] [--out anchors] [--retrieved YYYY-MM-DD] [--saved YYYY-MM-DD]
 #
 # 원자료 폴더에 있어야 하는 파일 (모두 세계(Global) 자료. 미국 자료를 넣으면 오류로 멈춘다):

@@ -1,0 +1,19 @@
+# tools/*.py와 검산 스크립트가 쓰는 파이썬 환경. 패키지로 배포하는 프로젝트가 아니다.
+# 가상환경은 저장소의 .venv/ 하나만 쓴다. `npm run venv`(uv sync)가 만들고 uv.lock의 버전대로 맞춘다.
+# 실행은 `.venv/bin/python -I <스크립트>`로만 한다 (AGENTS.md "명령").
+[project]
+name = "kvalue-analyzer-tools"
+version = "0"
+description = "kvalue-analyzer의 파이썬 도구가 쓰는 환경"
+requires-python = ">=3.11"
+dependencies = [
+    "pdfplumber",   # tools/extract.py: PDF 텍스트
+    "pypdfium2",    # tools/extract.py: PDF 쪽을 그림으로
+    "xlrd",         # tools/anchors_build.py: 다모다란 xls
+    "openpyxl",     # tools/anchors_build.py: 다모다란 xlsx
+    "olefile",      # tools/anchors_build.py: xls의 저장일
+    "pyyaml",       # 검산 스크립트가 보고서 YAML을 읽을 때
+]
+
+[tool.uv]
+package = false

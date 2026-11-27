@@ -11,7 +11,9 @@
     "test": "node tools/regress.js && node tools/render.js",
     "render": "node tools/render.js",
     "anchors": "node tools/anchors.js",
-    "build": "node tools/build.js"
+    "build": "node tools/build.js",
+    "venv": "uv sync",
+    "extract": ".venv/bin/python -I tools/extract.py"
   },
   "keywords": [],
   "author": "",
