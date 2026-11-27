@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "name": "Damodaran 합성 등급표 (이자보상배율 → 등급 → 부도 스프레드)",
+  "region": "Global",
+  "region_ko": "세계(Global) 공통 표. 나라 구분이 없다",
+  "vintage": "2026-01",
+  "source_updated": null,
+  "retrieved": "2026-11-27",
+  "saved": "2026-11-27",
+  "source_updated_note": "파일 안에 갱신일이 없다. 파일의 마지막 저장일(file_last_saved)로 시점을 정했다.",
+  "size_rule": "Small: <$5 billion",
+  "lookup_rule": "이자보상배율이 하한(gt) 이상인 행 가운데 맨 아래 행을 쓴다 (원자료 엑셀의 VLOOKUP과 같다).",
+  "units": "비율은 소수로 적는다 (0.0479 = 4.79%). unit이 ratio인 칸이 비율이다. multiple(배수)과 number(베타 등)는 그대로, count는 개수, usd_million은 백만 달러. 소수 6자리로 반올림했다.",
+  "sources": [
+   {
+    "file": "ratings.xls",
+    "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ratings.xls",
+    "sheet": "Start here Ratings sheet",
+    "updated_in_file": null,
+    "file_last_saved": "2026-01-09T15:27:52"
+   }
+  ],
+  "notes": [
+   "원자료에는 금융회사용 표와 인프라·유틸리티용 표도 있으나 담지 않았다.",
+   "큰 기업 표와 작은 기업 표는 하한 칸의 머리글이 다르다 (\">\"와 \"greater than\")."
+  ]
+ },
+ "columns": {
+  "large": {
+   "gt": {
+    "ko": "이자보상배율 하한",
+    "header": ">",
+    "unit": "multiple"
+   },
+   "lte": {
+    "ko": "이자보상배율 상한",
+    "header": "≤ to",
+    "unit": "multiple"
+   },
+   "rating": {
+    "ko": "등급 (무디스/S&P)",
+    "header": "Rating is",
+    "unit": "text"
+   },
+   "spread": {
+    "ko": "부도 스프레드",
+    "header": "Spread is",
+    "unit": "ratio"
+   }
+  },
+  "small": {
+   "gt": {
+    "ko": "이자보상배율 하한",
+    "header": "greater than",
+    "unit": "multiple"
+   },
+   "lte": {
+    "ko": "이자보상배율 상한",
+    "header": "≤ to",
+    "unit": "multiple"
+   },
+   "rating": {
+    "ko": "등급 (무디스/S&P)",
+    "header": "Rating is",
+    "unit": "text"
+   },
+   "spread": {
+    "ko": "부도 스프레드",
+    "header": "Spread is",
+    "unit": "ratio"
+   }
+  }
+ },
+ "tables": {
+  "large": {"title": "For large non-financial service firms", "ko": "큰 기업 표 (시가총액 50억 달러 이상)", "rows": [{"gt": -100000.0, "lte": 0.199999, "rating": "D2/D", "moodys": "D2", "sp": "D", "spread": 0.19}, {"gt": 0.2, "lte": 0.649999, "rating": "C2/C", "moodys": "C2", "sp": "C", "spread": 0.16}, {"gt": 0.65, "lte": 0.799999, "rating": "Ca2/CC", "moodys": "Ca2", "sp": "CC", "spread": 0.126101}, {"gt": 0.8, "lte": 1.249999, "rating": "Caa/CCC", "moodys": "Caa", "sp": "CCC", "spread": 0.0885}, {"gt": 1.25, "lte": 1.499999, "rating": "B3/B-", "moodys": "B3", "sp": "B-", "spread": 0.050899}, {"gt": 1.5, "lte": 1.749999, "rating": "B2/B", "moodys": "B2", "sp": "B", "spread": 0.032098}, {"gt": 1.75, "lte": 1.999999, "rating": "B1/B+", "moodys": "B1", "sp": "B+", "spread": 0.027531}, {"gt": 2.0, "lte": 2.25, "rating": "Ba2/BB", "moodys": "Ba2", "sp": "BB", "spread": 0.018395}, {"gt": 2.25, "lte": 2.49999, "rating": "Ba1/BB+", "moodys": "Ba1", "sp": "BB+", "spread": 0.013828}, {"gt": 2.5, "lte": 2.999999, "rating": "Baa2/BBB", "moodys": "Baa2", "sp": "BBB", "spread": 0.011113}, {"gt": 3.0, "lte": 4.249999, "rating": "A3/A-", "moodys": "A3", "sp": "A-", "spread": 0.008872}, {"gt": 4.25, "lte": 5.499999, "rating": "A2/A", "moodys": "A2", "sp": "A", "spread": 0.007751}, {"gt": 5.5, "lte": 6.499999, "rating": "A1/A+", "moodys": "A1", "sp": "A+", "spread": 0.007003}, {"gt": 6.5, "lte": 8.499999, "rating": "Aa2/AA", "moodys": "Aa2", "sp": "AA", "spread": 0.005506}, {"gt": 8.5, "lte": 100000.0, "rating": "Aaa/AAA", "moodys": "Aaa", "sp": "AAA", "spread": 0.004}]},
+  "small": {"title": "For smaller and riskier non-financial service firms", "ko": "작은 기업 표 (시가총액 50억 달러 미만)", "rows": [{"gt": -100000.0, "lte": 0.499999, "rating": "D2/D", "moodys": "D2", "sp": "D", "spread": 0.19}, {"gt": 0.5, "lte": 0.799999, "rating": "C2/C", "moodys": "C2", "sp": "C", "spread": 0.16}, {"gt": 0.8, "lte": 1.249999, "rating": "Ca2/CC", "moodys": "Ca2", "sp": "CC", "spread": 0.126101}, {"gt": 1.25, "lte": 1.499999, "rating": "Caa/CCC", "moodys": "Caa", "sp": "CCC", "spread": 0.0885}, {"gt": 1.5, "lte": 1.999999, "rating": "B3/B-", "moodys": "B3", "sp": "B-", "spread": 0.050899}, {"gt": 2.0, "lte": 2.499999, "rating": "B2/B", "moodys": "B2", "sp": "B", "spread": 0.032098}, {"gt": 2.5, "lte": 2.999999, "rating": "B1/B+", "moodys": "B1", "sp": "B+", "spread": 0.027531}, {"gt": 3.0, "lte": 3.499999, "rating": "Ba2/BB", "moodys": "Ba2", "sp": "BB", "spread": 0.018395}, {"gt": 3.5, "lte": 4.0, "rating": "Ba1/BB+", "moodys": "Ba1", "sp": "BB+", "spread": 0.013828}, {"gt": 4.0, "lte": 4.499999, "rating": "Baa2/BBB", "moodys": "Baa2", "sp": "BBB", "spread": 0.011113}, {"gt": 4.5, "lte": 5.999999, "rating": "A3/A-", "moodys": "A3", "sp": "A-", "spread": 0.008872}, {"gt": 6.0, "lte": 7.499999, "rating": "A2/A", "moodys": "A2", "sp": "A", "spread": 0.007751}, {"gt": 7.5, "lte": 9.499999, "rating": "A1/A+", "moodys": "A1", "sp": "A+", "spread": 0.007003}, {"gt": 9.5, "lte": 12.499999, "rating": "Aa2/AA", "moodys": "Aa2", "sp": "AA", "spread": 0.005506}, {"gt": 12.5, "lte": 100000.0, "rating": "Aaa/AAA", "moodys": "Aaa", "sp": "AAA", "spread": 0.004}]}
+ }
+}
