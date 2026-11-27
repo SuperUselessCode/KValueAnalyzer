@@ -131,7 +131,7 @@ function lint(s, p, r) {
         const xs = VE.arr(s.scenarios).map(x => (x.set || {})[v[0]]).filter(x => typeof x === 'number');
         if (!xs.length) continue;
         const lo = p[v[0]] - Math.min(...xs, p[v[0]]), hi = Math.max(...xs, p[v[0]]) - p[v[0]];
-        if (-v[1] > lo / 2 + 1e-9 || v[2] > hi / 2 + 1e-9) wide.push(v[0] + ' (' + v[1] + '~+' + v[2] + ', 상한 -' + VE.F(lo / 2, 2) + '~+' + VE.F(hi / 2, 2) + ')');
+        if ((lo > 0 && -v[1] > lo / 2 + 1e-9) || (hi > 0 && v[2] > hi / 2 + 1e-9)) wide.push(v[0] + ' (' + v[1] + '~+' + v[2] + ', 상한 ' + (lo > 0 ? '-' + VE.F(lo / 2, 2) : '없음') + '~' + (hi > 0 ? '+' + VE.F(hi / 2, 2) : '없음') + ')');
       }
       if (wide.length) out.push('시뮬레이션 변수의 범위가 시나리오 안의 흔들림 상한(기본값과 시나리오 끝값 사이 간격의 절반)을 넘습니다: ' + wide.join(', ') + '. 시나리오를 확률대로 뽑으므로 범위를 끝값까지 두면 하방을 두 번 셉니다 (가이드라인 11.3절).');
     }
