@@ -39,9 +39,23 @@ function narrative(s) {
     tables: tables.map(x => x.length), table_rows: tables.reduce((a, x) => a + x.reduce((c, v) => c + VE.arr(v.rows).length, 0), 0),
     cols: five.map(x => kind(x, 'cols').length), charts: five.reduce((a, x) => a + kind(x, 'chart').length, 0),
     unknown: (text.match(/미확인|확인되지 않|확인하지 못|공시되지 않|찾지 못/g) || []).length,
+    closed: five.flatMap((x, i) => kind(x, 'note').filter(v => /^\s*미확인 요소\s*:/.test(String(v))).map(v => ({ chapter: i + 1, text: String(v) }))),
     links: secs.slice(0, 7).map(x => VE.arr(x.link).length),
-    linked: [...new Set(secs.flatMap(x => VE.arr(x.link).flatMap(r => Array.isArray(r) ? String(r[1]).split(/[,\s]+/).filter(Boolean) : [])))]
+    linked: [...new Set(secs.flatMap(x => VE.arr(x.link).flatMap(r => Array.isArray(r) ? String(r[1]).split(/[,\s]+/).filter(Boolean) : [])))],
+    acronyms: acronyms(text)
   };
+}
+// 풀이 없이 처음 나온 영문 약어. 바로 뒤에 괄호 풀이가 오거나 약어 자체가 괄호 안에 있으면 풀이한 것으로 본다.
+// 판별이 거칠어서 경고가 아니라 작성자가 훑어볼 목록으로만 쓴다 (가이드라인 14.8절).
+function acronyms(text) {
+  const skip = /^(IR|DART|KRX|KIND|ECOS|[IVX]+|[CN]\d{2})$/, seen = new Set(), out = [];
+  text = text.replace(/\]\([^)]*\)/g, ']').replace(/https?:\/\/\S+/g, '');   // 링크 주소는 보지 않는다
+  for (const m of text.matchAll(/(?<![A-Za-z])([A-Z][A-Z0-9&\/-]{1,9})(?![A-Za-z])/g)) {
+    const w = m[1]; if (seen.has(w) || skip.test(w)) continue; seen.add(w);
+    const before = text.slice(Math.max(0, m.index - 1), m.index), aft = text.slice(m.index + w.length, m.index + w.length + 2);
+    if (before !== '(' && !/^\s?\(/.test(aft)) out.push(w);
+  }
+  return out;
 }
 
 // 문장과 구성 점검. 계산과 무관하며 끝 코드를 바꾸지 않는다 (가이드라인 16장의 일부를 기계로 본다).
@@ -104,7 +118,23 @@ function lint(s, p, r) {
     const noT = [0, 1, 4].filter(i => !N.tables[i]).map(i => (i + 1) + '장');
     if (noT.length) out.push(noT.join(', ') + '에 표가 없습니다. 기본 정보 표, 품목별 매출 표, 동종 기업 비교 표와 해자 표가 골격에 있습니다 (가이드라인 4.3·4.4·4.7절).');
     if (!N.cols[2]) out.push('3장에 후방·회사·전방 3단(cols)이 없습니다 (가이드라인 4.5절).');
-    if (N.unknown > 3) out.push('1~5장에 "미확인" 표현이 ' + N.unknown + '번 나옵니다. 찾아본 곳 둘 이상과 대체 자료를 적었는지, 필수 요소를 미확인으로 닫은 것이 세 개를 넘으면 사용자에게 알렸는지 확인하세요 (가이드라인 2.1절).');
+    if (N.closed.length > 3) out.push('1~5장에서 필수 요소 ' + N.closed.length + '개를 미확인으로 닫았습니다. 세 개를 넘으면 YAML을 끝내기 전에 사용자에게 알립니다 (가이드라인 2.1절).');
+    const badC = N.closed.filter(c => !/찾아본 곳\s*:/.test(c.text) || !/대신 본 것\s*:/.test(c.text)).map(c => c.chapter + '장');
+    if (badC.length) out.push('"미확인 요소:"로 시작하는 블록에 "찾아본 곳:"이나 "대신 본 것:"이 없습니다: ' + badC.join(', ') + ' (가이드라인 2.1절).');
+    // 정상 이익률의 분해 (가이드라인 7.3절)
+    const mnRow = VE.arr(s.assumptions).find(a => Array.isArray(a) && /\{\{\s*in\.mn\s*\}\}/.test(String(a[2])));
+    if (mnRow && !(/매출총이익률/.test(String(mnRow[3])) && /판매관리비|판관비|비용 항목/.test(String(mnRow[3])))) out.push('가정표의 정상 영업이익률 줄(' + mnRow[0] + ')에 매출총이익률과 판매관리비(또는 주요 비용 항목)로 나눈 산식이 없습니다 (가이드라인 7.3절).');
+    // 혼합 시뮬레이션의 범위 (가이드라인 11.3절): 시나리오가 바꾸는 입력값은 기본값과 끝값 사이 간격의 절반까지
+    if (VE.mcMix(s) && s.analysis.monte_carlo) {
+      const wide = [];
+      for (const v of VE.arr(s.analysis.monte_carlo.vars)) {
+        const xs = VE.arr(s.scenarios).map(x => (x.set || {})[v[0]]).filter(x => typeof x === 'number');
+        if (!xs.length) continue;
+        const lo = p[v[0]] - Math.min(...xs, p[v[0]]), hi = Math.max(...xs, p[v[0]]) - p[v[0]];
+        if (-v[1] > lo / 2 + 1e-9 || v[2] > hi / 2 + 1e-9) wide.push(v[0] + ' (' + v[1] + '~+' + v[2] + ', 상한 -' + VE.F(lo / 2, 2) + '~+' + VE.F(hi / 2, 2) + ')');
+      }
+      if (wide.length) out.push('시뮬레이션 변수의 범위가 시나리오 안의 흔들림 상한(기본값과 시나리오 끝값 사이 간격의 절반)을 넘습니다: ' + wide.join(', ') + '. 시나리오를 확률대로 뽑으므로 범위를 끝값까지 두면 하방을 두 번 셉니다 (가이드라인 11.3절).');
+    }
     const noL = N.links.map((c, i) => c ? null : (i + 1) + '장').filter(Boolean);
     for (let i = N.links.length; i < 7; i++) noL.push((i + 1) + '장');
     if (noL.length) out.push('연결표(link)가 없는 장: ' + noL.join(', ') + ' (가이드라인 4.0절, SCHEMA.md 4.3절).');
@@ -112,6 +142,17 @@ function lint(s, p, r) {
     for (const x of VE.arr(s.scenarios)) for (const k in x.set || {}) if (x.set[k] !== p[k]) must.add(k);
     const unl = [...must].filter(k => !linked.has(k));
     if (unl.length) out.push('어느 장의 연결표에도 나오지 않는 입력값: ' + unl.join(', ') + '. 핵심 입력값과 시나리오가 바꾼 입력값은 근거가 되는 장과 이어져야 합니다 (가이드라인 4.0절).');
+    // 독자를 위한 점검 (가이드라인 0.1·4.2·14.8절)
+    const s0 = String(VE.arr(s.summary)[0] || ''), co = String(s.meta.company || '').split(/[\s(]/)[0];
+    if (/\{\{\s*(case|case_short|base_value|base_up|ratio|range|weighted|weighted_floor|w_ratio|w_mos|implied|mos_summary)/.test(s0) || (co && !s0.includes(co)))
+      out.push('핵심 요약의 첫 항목은 무엇을 하는 회사인지 설명합니다. 회사 이름으로 시작하고 계산 결과로 시작하지 않습니다 (가이드라인 4.2절).');
+    const vis = [s.summary, VE.arr(s.sections).map(x => x.blocks), s.catalysts, s.catalyst_notes, s.story, s.valuation, VE.arr(s.scenarios).map(x => [x.when, x.story]), s.risks, s.conclusion, s.mos, s.views];
+    // 아이콘 이름(icon)과 차트 종류(kind)는 화면에 글자로 나오지 않으므로 뺀다
+    const flatStr = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(flatStr).join(' \n ') : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => k !== 'icon' && k !== 'kind').map(([, v]) => flatStr(v)).join(' \n ') : '';
+    const rawK = {};
+    for (const m of flatStr(vis).replace(/\{\{[^}]*\}\}/g, '').matchAll(/(?<![A-Za-z0-9_.])([a-z][a-zA-Z0-9]{1,8})(?![A-Za-z0-9_(])/g)) if (m[1] in p) rawK[m[1]] = (rawK[m[1]] || 0) + 1;
+    const rk = Object.entries(rawK).sort((a, b) => b[1] - a[1]);
+    if (rk.length) out.push('본문에 입력값 key가 그대로 나옵니다: ' + rk.map(x => x[0] + ' ' + x[1] + '회').join(', ') + '. 독자가 읽는 글에는 "정상 영업이익률"처럼 이름으로 적습니다. 장 끝 연결표의 둘째 칸만 key로 적습니다 (가이드라인 14.8절).');
     let pol = 0, pla = 0;
     for (const [, t] of texts) { pol += (t.match(/니다\./g) || []).length; pla += (t.match(/(?<!니)다\.(?=\s|$|["”')\]])/g) || []).length; }
     if (pol + pla >= 20 && pla > (pol + pla) * 0.1) out.push((pla > pol ? '본문이 한다체입니다' : '합니다체와 한다체가 섞여 있습니다') + ' (합니다체 ' + pol + '문장, 한다체 ' + pla + '문장). 본문은 합니다체로 통일합니다 (가이드라인 14.7절).');
@@ -177,8 +218,9 @@ console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(chec
 {
   const N = checks.narrative, nf = v => F(v, 0);
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, b) => a + b, 0) + '개(' + N.table_rows + '행), 3단 '
-    + N.cols.reduce((a, b) => a + b, 0) + '개, 차트 ' + N.charts + '개, "미확인" ' + N.unknown + '회. 연결표 ' + (N.links.some(x => x) ? N.links.join('·') + '줄' : '없음'));
+    + N.cols.reduce((a, b) => a + b, 0) + '개, 차트 ' + N.charts + '개, "미확인" 표현 ' + N.unknown + '회(미확인으로 닫은 필수 요소 ' + N.closed.length + '개). 연결표 ' + (N.links.some(x => x) ? N.links.join('·') + '줄' : '없음'));
 }
+if (checks.narrative.acronyms.length) console.log('  풀이 없이 처음 나온 영문 약어 (1~5장, 확인용): ' + checks.narrative.acronyms.slice(0, 20).join(', ') + (checks.narrative.acronyms.length > 20 ? ' 외 ' + (checks.narrative.acronyms.length - 20) + '종' : ''));
 if (res.calcWarnings.length) res.calcWarnings.forEach(x => console.log('  계산기 경고: ' + x));
 else console.log('계산기 경고: 없음');
 if (lints.length) lints.forEach(x => console.log('  점검: ' + x));

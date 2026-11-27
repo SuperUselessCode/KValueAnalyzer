@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // 화면 점검. YAML을 템플릿에 넣어 jsdom으로 그려 보고 화면 코드의 오류를 찾는다.
-//   node tools/render.js [report.yaml ...] [--text]
+//   node tools/render.js [report.yaml ...] [--text | --reader]
 // 파일을 주지 않으면 tests/fixtures/와 reports/의 YAML을 모두 그린다.
 // --text: 파일 하나를 그린 화면 글자를 출력한다 (수정 전후 비교용).
+// --reader: 독자 시험용. --text와 같되 입력칸을 값만 찍는다 (가이드라인 10.2절).
 // 계산값은 보지 않는다 (regress.js가 본다). 차트는 그리지 않는다 (Chart.js 없이 실행).
 // 끝 코드: 0 오류 없음 또는 jsdom 없음, 1 오류 있음, 2 사용법 오류
 const fs = require('fs');
@@ -17,7 +18,8 @@ catch (e) {
 }
 
 const args = process.argv.slice(2);
-const wantText = args.includes('--text');
+const reader = args.includes('--reader');
+const wantText = args.includes('--text') || reader;
 let files = args.filter(a => !a.startsWith('--'));
 if (!files.length) {
   for (const dir of ['tests/fixtures', 'reports']) {
@@ -44,7 +46,7 @@ function textOf(doc) {
     for (const c of n.childNodes) {
       if (c.nodeType === 3) { const t = c.textContent.replace(/\s+/g, ' ').trim(); if (t) out.push(t); }
       else if (c.nodeType === 1) {
-        if (c.tagName === 'INPUT') { out.push('[입력 ' + c.id + '=' + c.value + ']'); continue; }
+        if (c.tagName === 'INPUT') { out.push(reader ? c.value : '[입력 ' + c.id + '=' + c.value + ']'); continue; }
         walk(c);
         if (/^(P|DIV|TR|LI|H1|H2|H3|TABLE|LABEL)$/.test(c.tagName)) out.push('\n');
       }
@@ -87,7 +89,8 @@ function draw(file) {
   return { problems, states, text: first };
 }
 
-if (wantText) { const r = draw(files[0]); r.problems.forEach(x => console.error('문제: ' + x)); console.log(r.text); process.exit(r.problems.length ? 1 : 0); }
+// 글자를 다 내보낸 뒤에 끝낸다. 바로 끝내면 파이프로 받을 때 뒷부분이 잘린다.
+if (wantText) { const r = draw(files[0]); r.problems.forEach(x => console.error('문제: ' + x)); process.stdout.write(r.text + '\n', () => process.exit(r.problems.length ? 1 : 0)); return; }
 
 let fail = 0;
 for (const f of files) {

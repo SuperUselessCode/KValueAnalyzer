@@ -50,6 +50,20 @@ for (const c of baseline.cases) {
       else { bad = true; parts.push('기본 ' + VE.F(got.base, 0) + '원 (기준값 ' + won(c.base_unrounded) + ' ±' + tol + '%, 차이 ' + VE.F(d, 2) + '%)'); }
     } else parts.push(label + ' ' + won(round100(got[k])) + ' (기준값 없음)');
   }
+  // 선택 기준값: 시뮬레이션(시드 고정)과 대표 역산값. 혼합 시뮬레이션과 price_state의 동작을 붙잡아 둔다.
+  if (c.mc && loaded.spec.analysis.monte_carlo) {
+    checked++;
+    const m = VE.mcRun(loaded.spec, res.p, loaded.spec.analysis.monte_carlo.seed);
+    const g = { p10: round100(m.p10), p50: round100(m.p50), above_pct: Math.round((1 - m.pct) * 1000) / 10, required_pct: Math.round((1 - m.low / m.p50) * 1000) / 10 };
+    const diff = Object.keys(c.mc).filter(k => g[k] !== c.mc[k]);
+    if (diff.length) { bad = true; parts.push('시뮬레이션 ' + diff.map(k => k + ' ' + g[k] + ' (기준값 ' + c.mc[k] + ')').join(', ')); }
+    else parts.push('시뮬레이션 중앙값 ' + won(g.p50) + ', 요구 안전마진 ' + g.required_pct + '%');
+  }
+  if (typeof c.implied === 'string') {
+    checked++;
+    if (res.implied.t === c.implied) parts.push('역산 ' + res.implied.t);
+    else { bad = true; parts.push('역산 ' + res.implied.t + ' (기준값 ' + c.implied + ')'); }
+  }
   if (bad) { fail++; say('어긋남', c.name + ': ' + parts.join(', ')); }
   else if (!checked) { unconfirmed++; say('미확인', c.name + ': ' + parts.join(', ') + '. YAML 검사는 통과'); }
   else { pass++; say('일치', c.name + ': ' + parts.join(', ')); }

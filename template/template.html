@@ -82,7 +82,7 @@ body>.rp{max-width:880px;margin:0 auto}
 <script id="engine">
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function tri(u,a,c,b){if(b<=a)return c;const fc=(c-a)/(b-a);return u<fc?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));}
-function dist(vs,px){vs.sort((a,b)=>a-b);const pc=x=>vs[Math.min(vs.length-1,Math.floor(x*vs.length))];let b=0;for(const v of vs)if(v<px)b++;return{p01:pc(0.01),p10:pc(0.1),p50:pc(0.5),p90:pc(0.9),p99:pc(0.99),pct:b/vs.length,n:vs.length,vs};}
+function dist(vs,px){vs.sort((a,b)=>a-b);const pc=x=>vs[Math.min(vs.length-1,Math.floor(x*vs.length))];let b=0;for(const v of vs)if(v<px)b++;const h=Math.max(1,Math.floor(vs.length/2));let lo=0;for(let i=0;i<h;i++)lo+=Math.max(0,vs[i]);return{p01:pc(0.01),p10:pc(0.1),p50:pc(0.5),p90:pc(0.9),p99:pc(0.99),low:lo/h,pct:b/vs.length,n:vs.length,vs};}
 const REF=(function(){
 const D={rev0:710,g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,tax:23,taxT:27.5,rf:3.5,beta:1.4,erp:5,betaT:1.1,gT:3,roc:15,ic0:340,nc:197.6,q4:55,div:30,assoc:63.2,fvfa:26.2,ltf:34.7,mi:8.7,sc:5846.28,sp:802.37,vp:5,px:195600,pp:157500,days:42,pB:30,pM:50,pU:20,T:3,pay:50};
 const S={bear:{g1:15,m1:48,g2:-15,m2:30,g3:-30,m3:5,gr:4,mn:14,s2c:1.8,beta:1.5,roc:11},base:{g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,beta:1.4,roc:15},bull:{g1:36,m1:58,g2:8,m2:55,g3:-10,m3:30,gr:6,mn:28,s2c:2.2,beta:1.3,roc:18}};
@@ -143,6 +143,7 @@ const arr=x=>x===undefined||x===null?[]:Array.isArray(x)?x:[x];
 function flat(s){const p={};for(const g in s.inputs)for(const r of grows(s.inputs[g]))p[r[0]]=r[2];for(const b of brows(s))p[b[0]]=b[2];return p;}
 function lab(s){const L={};for(const g in s.inputs)for(const r of grows(s.inputs[g]))L[r[0]]=r;for(const b of brows(s))if(!L[b[0]])L[b[0]]=[b[0],b[1],b[2],s.meta.unit,'any',b[4]];return L;}
 const noProb=s=>arr(s.scenarios).every(x=>x.prob===undefined||x.prob===null);
+const V16=s=>+s.template_version>=1.6,mcMix=s=>V16(s)&&!noProb(s);
 const band=t=>{t=String(t);const m=t.match(/(\d+(?:\.\d+)?)\s*%/);if(m)return +m[1];return t.includes('낮음')?15:t.includes('중간')?45:t.includes('높음')?80:NaN;};
 function defProb(s,d){
 if(!d||typeof d!=='object')return {err:'{ids: [...], mode: all|any} 모양이어야 합니다.'};
@@ -191,6 +192,7 @@ if(!Array.isArray(x.link)){e.push('sections "'+x.title+'"의 link는 [확인한 
 x.link.forEach((r,i)=>{const at='sections "'+x.title+'"의 link '+(i+1)+'번째 행';
 if(!Array.isArray(r)||r.length!==3){e.push(at+': [확인한 것, 입력값 key나 촉매 ID, 방향] 순서의 배열이어야 합니다.');return;}
 for(const q of String(r[1]).split(/[,\s]+/).filter(Boolean))if(!keys[q]&&!cid[q])w.push(at+': '+q+'는 입력값 key도 촉매 ID도 아닙니다.');});});
+if(s.price_state!==undefined){if(!s.price_state||typeof s.price_state!=='object'||Array.isArray(s.price_state))e.push('price_state는 {key: 값} 모양이어야 합니다.');else for(const q in s.price_state){if(!keys[q])e.push('price_state에 정의되지 않은 key: '+q);else if(typeof s.price_state[q]!=='number')e.push('price_state의 '+q+' 값이 숫자가 아닙니다.');}}
 let ps=0;
 const NPc=arr(s.scenarios).filter(x=>x.prob===undefined||x.prob===null).length,NPa=NPc===arr(s.scenarios).length;
 arr(s.scenarios).forEach(x=>{ps+=x.prob;for(const q in x.set||{})if(!keys[q])e.push('시나리오 '+x.name+'의 set에 정의되지 않은 key: '+q);});
@@ -271,7 +273,7 @@ const eqY=hn?op+adj-nci:op+adj,stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub,vp=(
 return {fm:Fm,fxr,pxr,madj:mA,px:hfx||p.pxs!==undefined||p.fixc!==undefined||p.mshock!==undefined,rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,nci,reinv:ic,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
 }
 function implied(s,p){
-const R=s.analysis.reverse_dcf,f=x=>{const r=engine(s,Object.assign({},p,{[R.var]:x}));return r?r.vc-p.px:NaN;};
+const R=s.analysis.reverse_dcf,P=s.price_state?Object.assign({},p,s.price_state):p,f=x=>{const r=engine(s,Object.assign({},P,{[R.var]:x}));return r?r.vc-p.px:NaN;};
 let lo=R.lo,hi=R.hi;
 if(!(f(lo)<0))return {v:lo,t:F(lo,0)+'% 이하'};
 if(!(f(hi)>0))return {v:hi,t:F(hi,0)+'% 이상'};
@@ -279,7 +281,7 @@ for(let i=0;i<50;i++){const md=(lo+hi)/2;if(f(md)>0)hi=md;else lo=md;}
 const v=(lo+hi)/2;return {v,t:F(v,1)+'%'};
 }
 function impliedX(s,p,o){
-const R=s.analysis.reverse_dcf,k=o.var||R.var,q=Object.assign({},p,o.set||{}),f=x=>{const r=engine(s,Object.assign({},q,{[k]:x}));return r?r.vc-p.px:NaN;};
+const R=s.analysis.reverse_dcf,k=o.var||R.var,q=Object.assign({},p,s.price_state||{},o.set||{}),f=x=>{const r=engine(s,Object.assign({},q,{[k]:x}));return r?r.vc-p.px:NaN;};
 let lo=o.var!==undefined?o.lo:R.lo,hi=o.var!==undefined?o.hi:R.hi;
 if(!(f(lo)<0))return {k,v:lo,edge:-1};
 if(!(f(hi)>0))return {k,v:hi,edge:1};
@@ -289,9 +291,14 @@ return {k,v:(lo+hi)/2,edge:0};
 function scen(s,p){const o={};for(const x of s.scenarios){const r=engine(s,Object.assign({},p,x.set));o[x.id]=r?r.vc:NaN;}return o;}
 function wavg(s,sv,pr){let a=0;for(const x of s.scenarios)a+=pr[x.id]*sv[x.id];return a/100;}
 function wfloor(s,sv,pr){let a=0;for(const x of s.scenarios)a+=pr[x.id]*Math.max(0,sv[x.id]);return a/100;}
-function mcRun(s,p,seed){
-const M=s.analysis.monte_carlo,u=rng(seed),vs=[];
-for(let i=0;i<M.n;i++){const q=Object.assign({},p);for(const v of M.vars)q[v[0]]=tri(u(),p[v[0]]+v[1],p[v[0]],p[v[0]]+v[2]);const r=engine(s,q);if(r&&isFinite(r.vc))vs.push(r.vc);}
+// 1.6 이상이고 시나리오에 확률이 있으면 뽑을 때마다 시나리오를 확률대로 먼저 고르고(set 적용) 그 값 주변에서 흔든다.
+// 그 밖에는 계산기 값 주변에서만 흔든다 (1.5까지의 방식. 난수 호출 순서도 그대로다).
+function mcRun(s,p,seed,pr){
+const M=s.analysis.monte_carlo,u=rng(seed),vs=[],mix=mcMix(s),S=s.scenarios;
+for(let i=0;i<M.n;i++){const q=Object.assign({},p);
+if(mix){let t=u()*100,x=S[S.length-1];for(const y of S){const w=pr?pr[y.id]:y.prob;if(t<w){x=y;break;}t-=w;}Object.assign(q,x.set||{});}
+for(const v of M.vars){const c=q[v[0]];q[v[0]]=tri(u(),c+v[1],c,c+v[2]);}
+const r=engine(s,q);if(r&&isFinite(r.vc))vs.push(r.vc);}
 return vs.length?dist(vs,p.px):null;
 }
 function summary(s,p){
@@ -320,13 +327,13 @@ const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
 for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
 return {tot,n,bad,ref:a,tpl:b};
 }
-return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,defProb,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,summary,warnings,selfCheck};
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,defProb,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,summary,warnings,selfCheck};
 })();
 </script>
 <!-- 화면. 위 블록의 VE를 쓴다. -->
 <script id="ui">
 function TPL(){
-const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,warnings}=VE;
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,warnings}=VE;
 const NA='해당 없음',NV='가치 0 이하';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -393,13 +400,14 @@ if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+
 h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
 h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'<div class="mc"><div class="ml"><span data-k="case_label">-</span></div><div class="mv"><span data-k="base_value">-</span></div><div class="sm"><span data-k="base_up">-</span></div></div>'+mc('확률가중 주당가치','<span data-k="weighted">-</span>','<span data-k="w_mos">-</span>')+'</div>';
 if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+s.summary.map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
+const lead=x=>x?'<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0"><b>이 장에서 볼 것</b> '+inline(x,D)+'</p></div>':'';
 if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
 for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D)+(arr(x.link).length?'<h3>가치평가와의 연결</h3>'+tbl({text:true,head:['이 장에서 확인한 것','영향받는 입력값·촉매','방향'],rows:x.link.map(r=>[String(r[0]),String(r[1]).split(/[,\s]+/).filter(Boolean).map(q=>Lb[q]?Lb[q][1]:q).join(' · '),String(r[2])])},D):'');
-h+='<h2>'+N(1)+'촉매 진단</h2><p>촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치를 계산하는 재료가 아니라 가격이 움직이는 경로에 속하므로, 주당가치나 할인율에 따로 더하지 않습니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로만 반영합니다. 아래 확률은 계산기를 돌리기 전에 기록한 값입니다.</p>';
+h+='<h2>'+N(1)+'촉매 진단</h2><p>촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치를 계산하는 재료가 아니라 가격이 움직이는 경로에 속하므로, 주당가치나 할인율에 따로 더하지 않습니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로만 반영합니다. 아래 확률은 계산기를 돌리기 전에 기록한 값입니다.</p>'+lead(cn.lead);
 h+=tbl({text:true,head:['ID','유형','촉매','작용 대상','확인 시점','확률','근거 (등급)'].slice(0,Math.max(6,...arr(s.catalysts).map(c=>c.length))),rows:arr(s.catalysts)},D);
 if(cn.excluded||cn.to_scenarios)h+='<div class="g2" style="margin-top:12px">'+(cn.excluded?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매로 보지 않은 항목</h3>'+ul(cn.excluded,D)+'</div>':'')+(cn.to_scenarios?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매에서 시나리오 확률로</h3><p class="sm" style="margin:0">'+inline(cn.to_scenarios,D)+'</p></div>':'')+'</div>';
 h+='<h2>'+N(2)+'스토리에서 숫자로</h2>'+(st.text?'<p>'+inline(st.text,D)+'</p>':'')+(st.map?tbl({text:true,head:['이야기','숫자 (기본 가정)','근거 (1·2등급)','촉매'],rows:st.map},D):'')+(st.check?'<p class="sm" style="margin-top:.75rem">'+inline(st.check,D)+'</p>':'');
-h+='<h2>'+N(3)+'가치평가 계산기</h2>'+(va.intro?'<p class="sm">'+inline(va.intro,D)+'</p>':'');
+h+='<h2>'+N(3)+'가치평가 계산기</h2>'+lead(va.lead)+(va.intro?'<p class="sm">'+inline(va.intro,D)+'</p>':'');
 h+='<div id="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0 1rem">'+S.map(x=>'<button data-s="'+esc(x.id)+'">'+esc(x.name)+' 시나리오</button>').join('')+'<button data-s=""><i class="ti ti-refresh" aria-hidden="true"></i> 처음 값으로</button></div><div class="g2">';
 let mosIn='';
 for(const g in s.inputs){const G=s.inputs[g],body=grows(G).map(r=>row('in_'+r[0],r[1],r[2],r[3],r[4])).join('');
@@ -411,14 +419,14 @@ h+='<div class="cd" style="margin-top:1rem"><div class="ml" id="vLbl">보통주 
 h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></div><h3>연도별 추정 ('+U+')</h3><div class="tw"><table class="t" id="ptb"></table></div><div id="pjw"></div>';
 h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div>';
 h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p>'+(arr(R.alt).length?'<ul class="b" id="impA" style="font-size:13px;margin-top:.5rem"></ul>':'')+'</div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
-h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2><h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
+h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2>'+lead(A.lead)+'<h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">'+(V16(s)?'세로는 '+esc(Lb[A.sensitivity.row[0]][1])+', 가로는 '+esc(Lb[A.sensitivity.col[0]][1])+'을(를) 바꾼 값이고 칸의 숫자는 그때의 1주당 가치입니다. ':'')+'위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
 if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
 h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
 if(NP)h+='<h3>확률가중 가치</h3><div class="cd"><p class="sm" style="margin:0">시나리오에 확률을 부여하지 않았습니다. 확률가중 가치는 산출하지 않고 시나리오 범위만 제시합니다. '+inline(A.prob_note||'',D)+'</p></div>';
 else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률 (촉매 등록부에서 도출)</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p>'+(A.prob_note?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>';
-h+='<h3>몬테카를로 시뮬레이션</h3><p class="sm">아래 변수를 계산기 값을 최빈값으로 한 삼각분포에서 '+F(M.n)+'번 뽑습니다. 범위는 '+esc(M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', '))+'입니다. '+inline(M.note||'',D)+' 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p><button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button><div class="gr" id="mcG"></div>';
+h+='<h3>몬테카를로 시뮬레이션</h3><p class="sm">'+(mcMix(s)?'가정을 '+F(M.n)+'번 바꿔 가며 가치를 계산해 분포를 봅니다. 뽑을 때마다 먼저 시나리오 하나를 확률('+esc(S.map(x=>x.name+' '+x.prob+'%').join(', '))+')대로 고르고, 그 시나리오의 값 주변에서 아래 변수를 흔듭니다(그 값이 가장 자주 나오는 삼각분포). 시나리오 안에서 흔드는 범위는 ':'아래 변수를 계산기 값을 최빈값으로 한 삼각분포에서 '+F(M.n)+'번 뽑습니다. 범위는 ')+esc(M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', '))+'입니다. '+inline(M.note||'',D)+' 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p><button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button><div class="gr" id="mcG"></div>';
 h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+'"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+'"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="몬테카를로 시뮬레이션으로 얻은 보통주 1주당 가치의 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div>';
-h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율에 들어 있으므로 할인율을 더 올려 반영하지 않습니다.</p><div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:14px;color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율에 들어 있으므로 할인율을 더 올려 반영하지 않습니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:14px;color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
 h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
 let n=7;
 if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
@@ -470,7 +478,7 @@ for(const x of r.pj.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.
 $('pjw').innerHTML=h+'<tr><td>터미널</td><td colspan="5" style="text-align:left;color:var(--text-secondary)">지분율 적용 전</td><td>'+A(r.pj.tv)+'</td></tr></table></div>';}else $('pjw').innerHTML='';
 if(cP){cP.data.labels=r.rows.map(x=>String(x.y));cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*10)/10);cP.update('none');}
 const im=implied(s,p),R=s.analysis.reverse_dcf,base=p[R.var],B=R.benchmark,nm=R.name||Lb[R.var][1],bl=R.benchmark_label||'비교 기준';
-$('impS').textContent='다른 가정을 그대로 두면 현재 주가가 정당화되는 값은 '+nm+' '+im.t+'입니다. '+(R.context||'');
+$('impS').textContent='다른 가정을 그대로 두면 현재 주가가 정당화되는 값은 '+nm+' '+im.t+'입니다. '+(s.price_state?'현재 주가를 기준으로 한 상태('+Object.keys(s.price_state).map(k=>Lb[k][1]+' '+F(s.price_state[k],Math.abs(s.price_state[k])<100?2:0)+Lb[k][3]).join(', ')+')에서 계산했습니다. ':'')+(R.context||'');
 const fmtX=x=>{const u=Lb[x.k][3],t=u==='%'?F(x.v,x.edge?0:1)+'%':F(x.v,Math.abs(x.v)<100?1:0)+esc(u);return t+(x.edge<0?' 이하':x.edge>0?' 이상':'');};
 if($('impA')){let ha='';arr(R.alt).forEach((a,i)=>{const x=impliedX(s,p,a),t=fmtX(x);VALS['implied_alt'+(i+1)]=t;ha+='<li>'+inline(a.label,flat(SPEC))+': '+esc(a.name||(a.var?Lb[a.var][1]:nm))+' '+t+'</li>';});$('impA').innerHTML=ha;}
 let jv;
@@ -490,7 +498,7 @@ for(const a of SN.row[1]){h+='<tr><td>'+F(p[rk]+a,1)+esc(Lb[rk][3])+'</td>';for(
 $('sens').innerHTML=h;
 if($('onew')){const nv=x=>String(Math.round(x*1000)/1000),vc1=(k,d)=>{const x=engine(s,Object.assign({},p,{[k]:p[k]+d}));return x?x.vc:NaN;},td=v=>{const u2=v>=p.px;return '<td class="'+(u2?'up':'dn')+'">'+(isFinite(v)?(u2?'▲ ':'▼ ')+F(Math.round(v/1000)*1000):'-')+'</td>';};
 h='<tr><th>입력값</th><th>계산기 값</th><th>낮춘 값</th><th>1주당 가치</th><th>높인 값</th><th>1주당 가치</th><th>차이</th></tr>';
-for(const o of arr(s.analysis.oneway)){const k=o[0],a=vc1(k,o[1]),b=vc1(k,o[2]),un=esc(Lb[k][3]);h+='<tr><td>'+esc(Lb[k][1])+'</td><td>'+nv(p[k])+un+'</td><td>'+nv(p[k]+o[1])+un+'</td>'+td(a)+'<td>'+nv(p[k]+o[2])+un+'</td>'+td(b)+'<td>'+(isFinite(a)&&isFinite(b)?F(Math.round((b-a)/1000)*1000):'-')+'</td></tr>';}
+for(const o of arr(s.analysis.oneway)){const k=o[0],a=vc1(k,o[1]),b=vc1(k,o[2]),un=esc(Lb[k][3]),z=V16(s),E='<td>—</td><td>—</td>';h+='<tr><td>'+esc(Lb[k][1])+'</td><td>'+nv(p[k])+un+'</td>'+(z&&o[1]===0?E:'<td>'+nv(p[k]+o[1])+un+'</td>'+td(a))+(z&&o[2]===0?E:'<td>'+nv(p[k]+o[2])+un+'</td>'+td(b))+'<td>'+(isFinite(a)&&isFinite(b)?F(Math.round((b-a)/1000)*1000):'-')+'</td></tr>';}
 $('onew').innerHTML=h;}
 const sv=scen(s,p),P=probs(),keys=[];
 S.forEach(x=>Object.keys(x.set).forEach(k=>{if(!keys.includes(k))keys.push(k);}));
@@ -517,12 +525,13 @@ const bt=!bpos?S0.name+' 시나리오의 계산값('+W(bear)+')은 0 이하입�
 VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+bt;
 let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV)+mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'-',CUR.ok&&!wpos?NV:''),v=bt;
 if(MCR&&!(MCR.p50>0)){h+=mc('분포 중앙값 대비',NA,'중앙값 0 이하')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');v='분포 중앙값이 0 이하여서 요구 안전마진을 계산할 수 없습니다. '+bt;}
-else if(MCR){const lo0=MCR.p10<0,req=1-Math.max(0,MCR.p10)/MCR.p50,cur=1-p.px/MCR.p50;
+else if(MCR){const z=V16(SPEC),lo0=z?MCR.p01<0:MCR.p10<0,req=z?1-MCR.low/MCR.p50:1-Math.max(0,MCR.p10)/MCR.p50,cur=1-p.px/MCR.p50;
 h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
-v='요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 '+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. ':'')+bt;}
+v=(z?'요구 안전마진은 분포의 중앙값에서 아래 절반의 평균까지의 거리로 정했고 현재 ':'요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 ')+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?(z?'0 이하로 계산된 값은 0으로 두고 평균했습니다. ':'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. '):'')+(z&&mcMix(SPEC)?'이 분포에는 시나리오의 확률이 들어 있습니다. ':'')+bt;}
 $('mosG').innerHTML=h;$('mosS').textContent=v;
 $('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
-h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(r.adj>=0?mc('주당 현금·비영업자산',W(r.adj*r.u/r.den),'영업가치를 0으로 볼 때의 하한'):mc('주당 순차입 등 조정',W(r.adj*r.u/r.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'));
+const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
+h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
 if(tok){const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
 if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc((by+1)+'년 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+(by+1)+'년 FCFF의 '+F(p.pay,0)+'%');}
 else h+=mc((by+1)+'년 환원 수익률 (가정)','해당 없음',(by+1)+'년 FCFF가 음수 (투자기)');
@@ -533,7 +542,7 @@ fill();
 }
 function runMc(){
 const p=read();if(!p||!engine(SPEC,p))return;
-MCR=mcRun(SPEC,p,SEED);
+{const P=probs();MCR=mcRun(SPEC,p,SEED,P.ok?P.o:null);}
 if(!MCR){$('mcG').innerHTML='';return;}
 $('mcG').innerHTML=mc('하위 10%',W(MCR.p10))+mc('중앙값',W(MCR.p50))+mc('상위 10%',W(MCR.p90))+mc('가치가 현재가보다 높을 확률',F((1-MCR.pct)*100,0)+'%');
 if(cM){const lo=MCR.p01,hi=MCR.p99,B=24,stp=(hi-lo)/B||1,cnt=new Array(B).fill(0);
