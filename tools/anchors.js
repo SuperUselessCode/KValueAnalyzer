@@ -4,8 +4,9 @@
 //   node tools/anchors.js list [낱말]                         업종 이름 목록
 //   node tools/anchors.js erp <나라> [<나라> ...] [--jan]      나라별 총 ERP. 기본은 가장 새 자료(7월본), --jan이면 1월본
 //   node tools/anchors.js rating <이자보상배율> [--large]      합성 등급. 기본은 작은 기업 표
+//   node tools/anchors.js tariff <수입국> <품목번호> [원산지 ...]   저장해 둔 관세 기록 (anchors/tariffs.json). tariff list는 전체
 //   모든 명령에 --json을 붙이면 JSON으로 낸다.
-// 끝 코드: 0 찾음, 1 이름을 찾지 못함, 2 사용법 오류
+// 끝 코드: 0 찾음, 1 이름을 찾지 못함, 2 사용법 오류, 3 관세 기록이 오래돼 다시 확인해야 함
 // JSON은 tools/anchors_build.py가 만든다. 비율은 소수로 들어 있고 여기서 %로 바꿔 보여 준다.
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,9 @@ const USAGE = `사용법:
   node tools/anchors.js industry "<업종 이름>" [--all] [--json]
   node tools/anchors.js list [낱말] [--json]
   node tools/anchors.js erp <나라> [<나라> ...] [--jan] [--json]
-  node tools/anchors.js rating <이자보상배율> [--large] [--json]`;
+  node tools/anchors.js rating <이자보상배율> [--large] [--json]
+  node tools/anchors.js tariff <수입국> <품목번호> [원산지 ...] [--json]
+  node tools/anchors.js tariff list [--json]`;
 
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter(a => a.startsWith('--')));
@@ -243,9 +246,46 @@ function rating() {
   console.log(L.join('\n'));
 }
 
+// ---------- tariff ----------
+// 관세는 다모다란 자료와 달리 작성자가 검색해 적는 기록이다. 한 번 확인한 값은 ttl_days 동안 다시 검색하지 않는다.
+function tariff() {
+  const file = path.join(DIR, 'tariffs.json');
+  if (!fs.existsSync(file)) { console.error('anchors/tariffs.json이 없습니다.'); process.exit(2); }
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8')), ttl = doc.ttl_days || 30;
+  const tflag = [...flags].find(f => f.startsWith('--today='));
+  const today = tflag ? new Date(tflag.slice(8) + 'T00:00:00Z') : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+  const norm = v => String(v || '').replace(/[.\s]/g, '').toLowerCase();
+  const age = e => Math.round((today - new Date(e.retrieved + 'T00:00:00Z')) / 86400000);
+  const listAll = pos[0] === 'list';
+  if (!listAll && pos.length < 2) usage('수입국과 품목번호를 적습니다. 예: tariff 미국 8431.49.90 한국');
+  const [imp, hs, ...origins] = pos;
+  const hit = doc.entries.filter(e => listAll || (norm(e.importer) === norm(imp) && norm(e.hs).startsWith(norm(hs)) && (!origins.length || origins.some(o => norm(o) === norm(e.origin)))));
+  const missing = listAll ? [] : origins.filter(o => !hit.some(e => norm(e.origin) === norm(o)));
+  const rows = hit.map(e => ({ ...e, age_days: age(e), stale: age(e) > ttl }));
+  const stale = rows.some(e => e.stale);
+  if (asJson) { out({ ttl_days: ttl, today: today.toISOString().slice(0, 10), entries: rows, missing }); process.exit(!rows.length || missing.length ? 1 : stale ? 3 : 0); }
+  const L = [`관세 기록 (anchors/tariffs.json) · 작성자가 공식 원문에서 확인해 적은 값 · 유효 기간 ${ttl}일 · 오늘 ${today.toISOString().slice(0, 10)}`, ''];
+  for (const e of rows) {
+    L.push(`${e.importer} 수입 · ${e.hs} ${e.item} · 원산지 ${e.origin}`);
+    L.push(`  추가 관세: ${e.rate}% (${e.basis}) · ${e.from || '?'}~${e.to || '종료일 없음'}${e.then ? ' · 다음 변화: ' + e.then : ''}`);
+    L.push(`  근거: ${e.law}`);
+    for (const h of e.history || []) L.push(`  지난 세율 ${h[0]}: ${h[1]}${h[2] ? ' [' + h[2] + ']' : ''}`);
+    L.push(`  출처: ${e.source} · ${e.level}`);
+    if (e.note) L.push(`  남은 의문: ${e.note}`);
+    L.push(`  조회일 ${e.retrieved} (${e.age_days}일 전) · ${e.stale ? '오래됨: 원문을 다시 확인하고 값과 조회일을 고칩니다' : '유효: 다시 검색하지 않습니다'}`, '');
+  }
+  if (!rows.length || missing.length) {
+    L.push(`기록이 없습니다: ${imp} ${hs}${missing.length ? ' 원산지 ' + missing.join(', ') : ''}`);
+    L.push('공식 원문(수입국의 관보와 관세율표)을 검색해 확인한 뒤 anchors/tariffs.json의 entries에 같은 모양으로 더합니다. 원문을 열지 못했으면 level을 "2차 자료"로 적습니다.');
+  }
+  console.log(L.join('\n').trimEnd());
+  process.exit(!rows.length || missing.length ? 1 : stale ? 3 : 0);
+}
+
 if (!cmd || flags.has('--help')) usage();
 else if (cmd === 'industry') industry();
 else if (cmd === 'list') list();
 else if (cmd === 'erp') erp();
 else if (cmd === 'rating') rating();
+else if (cmd === 'tariff') tariff();
 else usage(`모르는 명령: ${cmd}`);
