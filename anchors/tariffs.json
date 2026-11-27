@@ -125,6 +125,44 @@
           "포고문 11021 부속서 I-B FR 2026-06960"
         ]
       ]
+    },
+    {
+      "importer": "미국",
+      "hs": "3304.99",
+      "item": "기타 미용·피부관리 조제품 (일반 스킨케어, HTSUS 3304.99.50.00)",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "전체 세관 과세가격. 기본세율(무세)을 포함한 301조 합계",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "발효가 확정된 다음 세율 없음. USTR 2026-11-25 별도 301조 제안은 MFN 및 기존 301조를 포함해 최대 15%",
+      "law": "무역법 301조 강제노동 수입금지 조사, 91 FR 47318 제49항, HTSUS 9903.05.71",
+      "source": "https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm · https://hts.usitc.gov/reststop/search?keyword=3304.99.50 · https://content.govdelivery.com/bulletins/gd/USDHSCBP-421d887",
+      "level": "원문 확인",
+      "retrieved": "2026-11-27",
+      "note": "3304.99.50은 2026-04-06부터 포고문 11021 Annex II에 따라 232조 파생품 관세에서 제외. 제품별 신고 코드 및 회사가 부담하는 실효율은 미확인. 11월 제안 https://ustr.gov/sites/default/files/files/Press/Releases/2026/Korea%20FRN.pdf",
+      "used_by": ["실리콘투 2026Q3"],
+      "history": [
+        ["2026-02-24~2026-07-24 00:00 ET", "122조 임시 추가관세 10%. 232조 적용 품목은 중첩 제외, 3304.99.50의 232조 관세는 04-06부터 제외", "https://www.govinfo.gov/content/pkg/FR-2026-02-25/pdf/2026-03824.pdf · https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06960.pdf"]
+      ]
+    },
+    {
+      "importer": "유럽연합",
+      "hs": "3304.99",
+      "item": "그 밖의 미용·피부관리 조제품 (CN 3304 99 00)",
+      "origin": "한국",
+      "rate": 0,
+      "basis": "일반 종가 관세. IOSS 또는 우편 소액 직송의 별도 정액 규정 적용 가능",
+      "from": "2026-01-01",
+      "to": "",
+      "then": "EU 2026/382 소액 직송 품목 분류별 3유로 임시 규정의 예정 종료일 2028-07-01. 일반 종가 관세의 확정 변경은 확인되지 않음",
+      "law": "EU 집행위 시행규정 (EU) 2025/1926 CN 3304 99 00 및 이사회 규정 (EU) 2026/382 제2조",
+      "source": "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng/pdf · https://eur-lex.europa.eu/eli/reg/2026/382/oj/eng/pdf",
+      "level": "원문 확인",
+      "retrieved": "2026-11-27",
+      "note": "150유로 이하 IOSS 또는 우편 소포의 3유로는 2026-07-01부터 적용. 현지 창고로 들어가는 일반 수입 종가세율과 구별. 수입 VAT 및 통관비 별도",
+      "used_by": ["실리콘투 2026Q3"],
+      "history": []
     }
   ]
 }
