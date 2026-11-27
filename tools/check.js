@@ -124,6 +124,37 @@ function lint(s, p, r) {
     // 정상 이익률의 분해 (가이드라인 7.3절)
     const mnRow = VE.arr(s.assumptions).find(a => Array.isArray(a) && /\{\{\s*in\.mn\s*\}\}/.test(String(a[2])));
     if (mnRow && !(/매출총이익률/.test(String(mnRow[3])) && /판매관리비|판관비|비용 항목/.test(String(mnRow[3])))) out.push('가정표의 정상 영업이익률 줄(' + mnRow[0] + ')에 매출총이익률과 판매관리비(또는 주요 비용 항목)로 나눈 산식이 없습니다 (가이드라인 7.3절).');
+    // inputs에는 엔진이 읽는 key만 둔다 (SCHEMA.md 1장·6.2절)
+    const ENG = /^(rev0|g\d+|m\d+|gr|mn|s2c|tax|taxT|ic0|rf|erp|beta|betaT|gT|roc|sc|px|days|T|pay|sp|vp|pp|dw|kd|dwT|xre\d+|nci|dps|pj_\w+|fx0|fx|pxs|fixc|mshock)$/;
+    const inKeys = []; for (const g in s.inputs) for (const row of VE.grows(s.inputs[g])) inKeys.push(row);
+    const extra = inKeys.map(x => x[0]).filter(k => !ENG.test(k));
+    if (extra.length) out.push('inputs에 엔진이 읽지 않는 key가 ' + extra.length + '개 있습니다: ' + extra.slice(0, 8).join(', ') + (extra.length > 8 ? ' 등' : '') + '. 계산기에 입력칸으로 나옵니다. 연혁, 과거 실적, 비중 같은 사실 숫자는 본문과 표에 직접 적습니다 (SCHEMA.md 1장·6.2절).');
+    const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
+    const longIn = inKeys.filter(x => ENG.test(x[0]) && x[0] !== 'sc' && x[0] !== 'sp' && dec(x[2]) > 2).map(x => x[0] + ' ' + x[2])
+      .concat(VE.brows(s).filter(b => dec(b[2]) > 2).map(b => b[0] + ' ' + b[2]));
+    if (longIn.length) out.push('소수 셋째 자리 이상으로 적은 입력값: ' + longIn.slice(0, 8).join(', ') + (longIn.length > 8 ? ' 등 ' + longIn.length + '개' : '') + '. 금액과 비율은 소수 둘째 자리까지 적고 반올림 전의 값은 가정표에 둡니다. 값이 본문에 그대로 찍힙니다 (SCHEMA.md 6.2절).');
+    // 정상 이익률의 분해를 검사할 수 있는 모양으로 (가이드라인 7.3절, SCHEMA.md 6.6절)
+    const MP = s.analysis.mn_parts, num = v => typeof v === 'number' && isFinite(v), rng = v => Array.isArray(v) && v.length === 2 && v.every(num);
+    if ('mn' in p) {
+      if (!MP) out.push('analysis.mn_parts가 없습니다. 정상 이익률을 나눈 매출총이익률과 판매관리비 비율, 각각의 과거 10년 범위를 적으면 검사 도구가 대조합니다 (가이드라인 7.3절, SCHEMA.md 6.6절).');
+      else if (!num(MP.gm) || !num(MP.sga) || !rng(MP.gm_range) || !rng(MP.sga_range)) out.push('analysis.mn_parts의 모양이 다릅니다. {gm, sga, gm_range: [최저, 최고], sga_range: [최저, 최고]}로 적습니다 (SCHEMA.md 6.6절).');
+      else {
+        if (Math.abs(MP.gm - MP.sga - p.mn) > 0.051) out.push('mn_parts의 매출총이익률 ' + MP.gm + '% − 판매관리비 ' + MP.sga + '% = ' + VE.F(MP.gm - MP.sga, 2) + '%가 정상 이익률 ' + p.mn + '%와 다릅니다 (가이드라인 7.3절).');
+        const off = [];
+        if (MP.gm < MP.gm_range[0] || MP.gm > MP.gm_range[1]) off.push('매출총이익률 ' + MP.gm + '% (과거 ' + MP.gm_range.join('~') + '%)');
+        if (MP.sga < MP.sga_range[0] || MP.sga > MP.sga_range[1]) off.push('판매관리비 ' + MP.sga + '% (과거 ' + MP.sga_range.join('~') + '%)');
+        if (off.length) out.push('정상 이익률을 나눈 값이 과거 10년 범위 밖입니다: ' + off.join(', ') + '. 분해는 기준값을 구한 자료에서 가져오고, 범위 밖의 값은 사유를 가정표에 적습니다 (가이드라인 7.3절).');
+      }
+      // 해자 판단과 이익률 (가이드라인 4.7절)
+      const MO = s.analysis.moat;
+      if (!MO) out.push('analysis.moat가 없습니다. 해자 판단(none, narrow, wide)과 업종값, 동종 기업의 영업이익률을 적으면 검사 도구가 정상 이익률과 대조합니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
+      else if (!['none', 'narrow', 'wide'].includes(MO.judgment) || !(num(MO.industry) || num(MO.peer))) out.push('analysis.moat의 모양이 다릅니다. {judgment: none | narrow | wide, industry: 업종값, peer: 동종 기업 값}으로 적습니다 (SCHEMA.md 6.6절).');
+      else if (MO.judgment === 'none') {
+        const ref = Math.max(num(MO.industry) ? MO.industry : -Infinity, num(MO.peer) ? MO.peer : -Infinity);
+        if (ref > 0 && p.mn > ref * 1.5 + 1e-9) out.push('해자 판단이 "없음"인데 정상 이익률 ' + p.mn + '%가 업종·동종 값 ' + ref + '%의 ' + VE.F(p.mn / ref, 2) + '배입니다(기준 1.5배). 정상 이익률을 업종·동종 값 쪽으로 내리거나, 해자 판단을 "있음"으로 바꾸고 근거와 버티는 기간을 적습니다 (가이드라인 4.7절).');
+        if (p.roc - r.wT * 100 > 0.05) out.push('해자 판단이 "없음"인데 안정기 투하자본이익률 ' + p.roc + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%보다 높습니다 (가이드라인 4.7·7.6절).');
+      }
+    }
     // 혼합 시뮬레이션의 범위 (가이드라인 11.3절): 시나리오가 바꾸는 입력값은 기본값과 끝값 사이 간격의 절반까지
     if (VE.mcMix(s) && s.analysis.monte_carlo) {
       const wide = [];
@@ -151,6 +182,12 @@ function lint(s, p, r) {
     const flatStr = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(flatStr).join(' \n ') : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => k !== 'icon' && k !== 'kind').map(([, v]) => flatStr(v)).join(' \n ') : '';
     const rawK = {};
     for (const m of flatStr(vis).replace(/\{\{[^}]*\}\}/g, '').matchAll(/(?<![A-Za-z0-9_.])([a-z][a-zA-Z0-9]{1,8})(?![A-Za-z0-9_(])/g)) if (m[1] in p) rawK[m[1]] = (rawK[m[1]] || 0) + 1;
+    // 숫자 표기 (가이드라인 14.2절). {{in.key}}는 값으로 바꿔서 본다
+    const shown = flatStr(vis).replace(/\{\{\s*in\.(\w+)\s*\}\}/g, (m, k) => k in p ? String(p[k]) : '').replace(/\{\{[^}]*\}\}/g, '').replace(/https?:\S+/g, '');
+    const bad = new Set();
+    for (const m of shown.matchAll(/(?<![\d,.])\d+\.\d{3,}\s*(?:억원|조원|백만원|%p|%|배|원)/g)) bad.add(m[0].replace(/\s+/g, ''));
+    for (const m of shown.matchAll(/(?<![\d,.])\d{4,}(?:\.\d+)?\s*(?:억원|조원|백만원|원|주(?![가주총식])|명)/g)) bad.add(m[0].replace(/\s+/g, ''));
+    if (bad.size) out.push('본문의 숫자 표기 ' + bad.size + '곳: ' + [...bad].slice(0, 8).join(', ') + (bad.size > 8 ? ' 등' : '') + '. 네 자리 이상에는 쉼표를 넣고 금액과 비율의 소수 자리를 줄입니다 (가이드라인 14.2절).');
     const rk = Object.entries(rawK).sort((a, b) => b[1] - a[1]);
     if (rk.length) out.push('본문에 입력값 key가 그대로 나옵니다: ' + rk.map(x => x[0] + ' ' + x[1] + '회').join(', ') + '. 독자가 읽는 글에는 "정상 영업이익률"처럼 이름으로 적습니다. 장 끝 연결표의 둘째 칸만 key로 적습니다 (가이드라인 14.8절).');
     let pol = 0, pla = 0;
