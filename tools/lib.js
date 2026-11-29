@@ -57,4 +57,25 @@ function evaluate(VE, spec) {
 
 const round100 = v => Math.round(v / 100) * 100;
 
-module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, evaluate, round100 };
+// 간이 보고서 (가이드라인 3.4절, SCHEMA.md 11장): 해자 판단이 "없음"이어서 1~5장과 결론에서 멈춘 YAML.
+// 검사와 화면은 템플릿에 있다 (엔진의 validateBrief, 화면 코드의 renderBrief). 여기서는 엔진의 검사를 부르기만 한다.
+const isBrief = spec => !!spec && spec.stage === 'brief';
+const isNum = v => typeof v === 'number' && isFinite(v);
+let engineOnce = null;
+function validateBrief(spec) {
+  engineOnce = engineOnce || loadEngine().VE;
+  const c = engineOnce.validateBrief(spec);
+  return { errors: c.e, warnings: c.w };
+}
+
+// 해자 지표 셋이 한쪽으로 모였을 때의 기본 판정 (가이드라인 4.7절). 지표가 없거나 엇갈리면 null.
+function moatDefault(mo) {
+  if (!mo || !isNum(mo.margin_avg) || !isNum(mo.roic_years) || !isNum(mo.loss_years)) return null;
+  const yrs = isNum(mo.years) ? mo.years : 10, ref = isNum(mo.industry) ? mo.industry : mo.peer;
+  if (!isNum(ref)) return null;
+  if (mo.roic_years <= yrs / 2 && mo.margin_avg < ref && mo.loss_years >= 2) return 'none';
+  if (mo.roic_years >= yrs * 0.8 && mo.margin_avg >= ref && mo.loss_years === 0) return 'has';
+  return null;
+}
+
+module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatDefault };

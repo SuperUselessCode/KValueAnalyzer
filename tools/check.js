@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // YAML 하나를 검사하고 시나리오별 주당가치를 출력한다.
 //   node tools/check.js reports/<회사>_<기준분기>.yaml [--json]
+// stage: brief인 간이 보고서는 계산 없이 1~5장, 해자 지표, 가격 점검만 본다 (가이드라인 3.4절).
 // 끝 코드: 0 통과, 1 검사 오류 또는 계산 불가, 2 사용법 오류
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100 } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatDefault } = require('./lib');
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -17,11 +18,12 @@ const { VE } = loadEngine();
 const inRoot = path.relative(ROOT, path.resolve(file));
 const rel = inRoot.startsWith('..') ? file : inRoot;
 const loaded = loadSpec(file);
-const res = loaded.error ? { errors: [loaded.error], warnings: [] } : evaluate(VE, loaded.spec);
+const brief = !loaded.error && isBrief(loaded.spec);
+const res = loaded.error ? { errors: [loaded.error], warnings: [] } : brief ? validateBrief(loaded.spec) : evaluate(VE, loaded.spec);
 const ok = !res.errors.length;
 if (ok && res.noProb) res.warnings.push('시나리오 확률이 없습니다. 가치 변화형 촉매와 역촉매가 하나도 없을 때만 생략할 수 있습니다 (가이드라인 9.6절, 11.2절).');
 
-const r0 = ok ? res.r : null;
+const r0 = ok && !brief ? res.r : null;
 
 // 서술 장의 분량과 구성 (가이드라인 4.0절). 글자 수는 블록에 든 문자열 길이의 합이고,
 // 수치는 단위가 붙은 숫자와 {{in.key}} 참조의 개수다.
@@ -58,15 +60,74 @@ function acronyms(text) {
   return out;
 }
 
-// 문장과 구성 점검. 계산과 무관하며 끝 코드를 바꾸지 않는다 (가이드라인 16장의 일부를 기계로 본다).
-function lint(s, p, r) {
-  const out = [], texts = [];
+// 서술 장의 골격과 분량 (가이드라인 2.1·4.0절). n은 제목을 볼 장의 수다 (전체 보고서 7, 간이 보고서 5).
+function skeleton(N, out, n) {
+  const nf = v => VE.F(v, 0);
+  const badT = STD_TITLES.slice(0, n).map((t, i) => (N.titles[i] || '').startsWith(t) ? null : '"' + t + '"').filter(Boolean);
+  if (badT.length) out.push('장 제목이 표준과 다르거나 장이 없습니다: ' + badT.join(', ') + '로 시작해야 합니다 (가이드라인 4.0절).');
+  const thin = N.chars.map((c, i) => c < 500 ? (i + 1) + '장 ' + nf(c) + '자' : null).filter(Boolean);
+  if (thin.length) out.push('500자에 못 미치는 장: ' + thin.join(', ') + '. 표준 골격의 요소가 빠졌는지 확인하세요 (가이드라인 4.3~4.7절).');
+  if (N.total < 4000) out.push('1~5장이 합쳐서 ' + nf(N.total) + '자입니다. 하한은 4,000자입니다 (가이드라인 4.0절).');
+  if (N.numbers < 100) out.push('1~5장의 수치가 ' + N.numbers + '개입니다. 하한은 100개입니다 (가이드라인 4.0절).');
+  const noT = [0, 1, 4].filter(i => !N.tables[i]).map(i => (i + 1) + '장');
+  if (noT.length) out.push(noT.join(', ') + '에 표가 없습니다. 기본 정보 표, 품목별 매출 표, 동종 기업 비교 표와 해자 표가 골격에 있습니다 (가이드라인 4.3·4.4·4.7절).');
+  if (!N.cols[2]) out.push('3장에 후방·회사·전방 3단(cols)이 없습니다 (가이드라인 4.5절).');
+  if (N.closed.length > 3) out.push('1~5장에서 필수 요소 ' + N.closed.length + '개를 미확인으로 닫았습니다. 세 개를 넘으면 YAML을 끝내기 전에 사용자에게 알립니다 (가이드라인 2.1절).');
+  const badC = N.closed.filter(c => !/찾아본 곳\s*:/.test(c.text) || !/대신 본 것\s*:/.test(c.text)).map(c => c.chapter + '장');
+  if (badC.length) out.push('"미확인 요소:"로 시작하는 블록에 "찾아본 곳:"이나 "대신 본 것:"이 없습니다: ' + badC.join(', ') + ' (가이드라인 2.1절).');
+}
+const BANNED = ['안전마진 충분', '강력 매수', '지금이 기회', '재평가 확실', '곧 오른다', '촉매 임박', '잃을 수 없는 가격', '무조건', '대박', '폭망'];
+function allTexts(s) {
+  const texts = [];
   const walk = (v, where) => {
     if (typeof v === 'string') texts.push([where, v]);
     else if (Array.isArray(v)) v.forEach(x => walk(x, where));
     else if (v && typeof v === 'object') for (const k in v) walk(v[k], where === '' ? k : where);
   };
   walk(s, '');
+  return texts;
+}
+function bannedLint(texts, out) {
+  const hit = new Set();
+  for (const [where, t] of texts) for (const b of BANNED) if (t.includes(b)) hit.add(where + ': "' + b + '"');
+  if (hit.size) out.push('피해야 할 표현 (가이드라인 14.3절): ' + [...hit].join(', '));
+}
+function politeLint(texts, out) {
+  let pol = 0, pla = 0;
+  for (const [, t] of texts) { pol += (t.match(/니다\./g) || []).length; pla += (t.match(/(?<!니)다\.(?=\s|$|["”')\]])/g) || []).length; }
+  if (pol + pla >= 20 && pla > (pol + pla) * 0.1) out.push((pla > pol ? '본문이 한다체입니다' : '합니다체와 한다체가 섞여 있습니다') + ' (합니다체 ' + pol + '문장, 한다체 ' + pla + '문장). 본문은 합니다체로 통일합니다 (가이드라인 14.7절).');
+}
+function firstItemLint(s, out) {
+  const s0 = String(VE.arr(s.summary)[0] || ''), co = String(s.meta.company || '').split(/[\s(]/)[0];
+  if (/\{\{\s*(case|case_short|base_value|base_up|ratio|range|weighted|weighted_floor|w_ratio|w_mos|implied|mos_summary)/.test(s0) || (co && !s0.includes(co)))
+    out.push('핵심 요약의 첫 항목은 무엇을 하는 회사인지 설명합니다. 회사 이름으로 시작하고 계산 결과로 시작하지 않습니다 (가이드라인 4.2절).');
+}
+// 해자 지표와 판단의 대조 (가이드라인 4.7절). 지표를 적은 YAML에만 건다.
+function moatLint(mo, out) {
+  const d = moatDefault(mo);
+  if (d === 'none' && mo.judgment !== 'none') out.push('해자 지표 셋이 모두 불리한데(투하자본이익률이 자본비용을 넘은 해가 절반 이하, 평균 이익률이 업종값 미만, 영업적자 2년 이상) 판단이 "있음"입니다. 구조가 바뀐 사실과 시점, 그 뒤의 햇수를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+  if (d === 'has' && mo.judgment === 'none') out.push('해자 지표 셋이 모두 유리한데 판단이 "없음"입니다. 사유를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+}
+
+// 간이 보고서의 점검 (가이드라인 3.4절). 계산 결과가 없으므로 서술 장과 문턱 지표만 본다.
+function lintBrief(s) {
+  const out = [], texts = allTexts(s), N = narrative(s);
+  const ph = new Set();
+  for (const [where, t] of texts) for (const m of t.matchAll(/\{\{\s*([^{}]*?)\s*\}\}/g)) ph.add(where + ': {{' + m[1] + '}}');
+  if (ph.size) out.push('간이 보고서에는 계산 결과와 입력값이 없어 자리표시자를 쓸 수 없습니다: ' + [...ph].slice(0, 6).join(', ') + (ph.size > 6 ? ' 등' : ''));
+  bannedLint(texts, out);
+  skeleton(N, out, 5);
+  if (s.analysis && s.analysis.moat) moatLint(s.analysis.moat, out);
+  const pc = s.price_check || {};
+  if (pc.pbr < 1 || pc.net_cash_pct >= 50) out.push('가격 점검: 주가순자산비율 ' + pc.pbr + '배, 순현금·금융자산이 시가총액의 ' + pc.net_cash_pct + '%입니다. 해자가 없어도 자산에 비해 싼 가격일 수 있으므로 사용자에게 전체 보고서 검토를 권합니다 (가이드라인 3.4절).');
+  firstItemLint(s, out);
+  politeLint(texts, out);
+  return out;
+}
+
+// 문장과 구성 점검. 계산과 무관하며 끝 코드를 바꾸지 않는다 (가이드라인 16장의 일부를 기계로 본다).
+function lint(s, p, r) {
+  const out = [], texts = allTexts(s);
   const nAlt = VE.arr(s.analysis.reverse_dcf && s.analysis.reverse_dcf.alt).length;
   const known = new Set(['base_value', 'base_up', 'ratio', 'range', 'weighted', 'weighted_floor', 'w_ratio', 'w_mos', 'implied', 'judgment',
     'mos_summary', 'op_y1', 'rev_y1', 'case', 'case_short', 'case_label', 'op_value', 'ev_ebit', 'ev_nopat', 'reinv10', 'roic10', 'nci_value']);
@@ -80,10 +141,7 @@ function lint(s, p, r) {
     }
   }
   if (badPh.size) out.push('채워지지 않는 자리표시자: ' + [...badPh].join(', '));
-  const banned = ['안전마진 충분', '강력 매수', '지금이 기회', '재평가 확실', '곧 오른다', '촉매 임박', '잃을 수 없는 가격', '무조건', '대박', '폭망'];
-  const hit = new Set();
-  for (const [where, t] of texts) for (const b of banned) if (t.includes(b)) hit.add(where + ': "' + b + '"');
-  if (hit.size) out.push('피해야 할 표현 (가이드라인 14.3절): ' + [...hit].join(', '));
+  bannedLint(texts, out);
   const cats = VE.arr(s.catalysts).filter(c => Array.isArray(c));
   if (cats.length) {
     if (s.template_version >= 1.5 && !VE.arr(s.summary).some(t => /[CN]\d{2}/.test(String(t)))) out.push('핵심 요약에 촉매 ID가 없습니다 (가이드라인 4.2절: 핵심 촉매의 유형, 확인 시점, 확률 구간).');
@@ -108,19 +166,8 @@ function lint(s, p, r) {
     if (!ow.has('mn')) out.push((R.var === 'mn' && p.mn > R.benchmark ? '정상 이익률 ' + p.mn + '%가 역산의 비교 기준 ' + R.benchmark + '%보다 높은데 ' : '') + '한 변수 민감도(analysis.oneway)에 mn이 없습니다. 최근 12개월, 과거 10년 단순 평균, 업종값에서의 주당가치가 보이게 넣습니다 (가이드라인 7.3절).');
     if (p.dwT !== undefined && Math.abs(p.dwT - (p.dw || 0)) > 5 && !ow.has('dwT')) out.push('안정기 부채 비중 dwT ' + p.dwT + '%가 현재 부채 비중 dw ' + (p.dw || 0) + '%와 5%p 넘게 다른데 한 변수 민감도에 dwT가 없습니다. 기준값은 현재 부채 비중입니다 (가이드라인 6.7절).');
     // 서술 장의 골격, 분량, 연결표, 문체 (가이드라인 2.1·4.0·14.7절)
-    const N = narrative(s), nf = v => VE.F(v, 0);
-    const badT = STD_TITLES.map((t, i) => (N.titles[i] || '').startsWith(t) ? null : '"' + t + '"').filter(Boolean);
-    if (badT.length) out.push('장 제목이 표준과 다르거나 장이 없습니다: ' + badT.join(', ') + '로 시작해야 합니다 (가이드라인 4.0절).');
-    const thin = N.chars.map((c, i) => c < 500 ? (i + 1) + '장 ' + nf(c) + '자' : null).filter(Boolean);
-    if (thin.length) out.push('500자에 못 미치는 장: ' + thin.join(', ') + '. 표준 골격의 요소가 빠졌는지 확인하세요 (가이드라인 4.3~4.7절).');
-    if (N.total < 4000) out.push('1~5장이 합쳐서 ' + nf(N.total) + '자입니다. 하한은 4,000자입니다 (가이드라인 4.0절).');
-    if (N.numbers < 100) out.push('1~5장의 수치가 ' + N.numbers + '개입니다. 하한은 100개입니다 (가이드라인 4.0절).');
-    const noT = [0, 1, 4].filter(i => !N.tables[i]).map(i => (i + 1) + '장');
-    if (noT.length) out.push(noT.join(', ') + '에 표가 없습니다. 기본 정보 표, 품목별 매출 표, 동종 기업 비교 표와 해자 표가 골격에 있습니다 (가이드라인 4.3·4.4·4.7절).');
-    if (!N.cols[2]) out.push('3장에 후방·회사·전방 3단(cols)이 없습니다 (가이드라인 4.5절).');
-    if (N.closed.length > 3) out.push('1~5장에서 필수 요소 ' + N.closed.length + '개를 미확인으로 닫았습니다. 세 개를 넘으면 YAML을 끝내기 전에 사용자에게 알립니다 (가이드라인 2.1절).');
-    const badC = N.closed.filter(c => !/찾아본 곳\s*:/.test(c.text) || !/대신 본 것\s*:/.test(c.text)).map(c => c.chapter + '장');
-    if (badC.length) out.push('"미확인 요소:"로 시작하는 블록에 "찾아본 곳:"이나 "대신 본 것:"이 없습니다: ' + badC.join(', ') + ' (가이드라인 2.1절).');
+    const N = narrative(s);
+    skeleton(N, out, 7);
     // 정상 이익률의 분해 (가이드라인 7.3절)
     const mnRow = VE.arr(s.assumptions).find(a => Array.isArray(a) && /\{\{\s*in\.mn\s*\}\}/.test(String(a[2])));
     if (mnRow && !(/매출총이익률/.test(String(mnRow[3])) && /판매관리비|판관비|비용 항목/.test(String(mnRow[3])))) out.push('가정표의 정상 영업이익률 줄(' + mnRow[0] + ')에 매출총이익률과 판매관리비(또는 주요 비용 항목)로 나눈 산식이 없습니다 (가이드라인 7.3절).');
@@ -154,6 +201,7 @@ function lint(s, p, r) {
         if (ref > 0 && p.mn > ref * 1.5 + 1e-9) out.push('해자 판단이 "없음"인데 정상 이익률 ' + p.mn + '%가 업종·동종 값 ' + ref + '%의 ' + VE.F(p.mn / ref, 2) + '배입니다(기준 1.5배). 정상 이익률을 업종·동종 값 쪽으로 내리거나, 해자 판단을 "있음"으로 바꾸고 근거와 버티는 기간을 적습니다 (가이드라인 4.7절).');
         if (p.roc - r.wT * 100 > 0.05) out.push('해자 판단이 "없음"인데 안정기 투하자본이익률 ' + p.roc + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%보다 높습니다 (가이드라인 4.7·7.6절).');
       }
+      if (MO) moatLint(MO, out);
     }
     // 혼합 시뮬레이션의 범위 (가이드라인 11.3절): 시나리오가 바꾸는 입력값은 기본값과 끝값 사이 간격의 절반까지
     if (VE.mcMix(s) && s.analysis.monte_carlo) {
@@ -174,9 +222,7 @@ function lint(s, p, r) {
     const unl = [...must].filter(k => !linked.has(k));
     if (unl.length) out.push('어느 장의 연결표에도 나오지 않는 입력값: ' + unl.join(', ') + '. 핵심 입력값과 시나리오가 바꾼 입력값은 근거가 되는 장과 이어져야 합니다 (가이드라인 4.0절).');
     // 독자를 위한 점검 (가이드라인 0.1·4.2·14.8절)
-    const s0 = String(VE.arr(s.summary)[0] || ''), co = String(s.meta.company || '').split(/[\s(]/)[0];
-    if (/\{\{\s*(case|case_short|base_value|base_up|ratio|range|weighted|weighted_floor|w_ratio|w_mos|implied|mos_summary)/.test(s0) || (co && !s0.includes(co)))
-      out.push('핵심 요약의 첫 항목은 무엇을 하는 회사인지 설명합니다. 회사 이름으로 시작하고 계산 결과로 시작하지 않습니다 (가이드라인 4.2절).');
+    firstItemLint(s, out);
     const vis = [s.summary, VE.arr(s.sections).map(x => x.blocks), s.catalysts, s.catalyst_notes, s.story, s.valuation, VE.arr(s.scenarios).map(x => [x.when, x.story]), s.risks, s.conclusion, s.mos, s.views];
     // 아이콘 이름(icon)과 차트 종류(kind)는 화면에 글자로 나오지 않으므로 뺀다
     const flatStr = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(flatStr).join(' \n ') : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => k !== 'icon' && k !== 'kind').map(([, v]) => flatStr(v)).join(' \n ') : '';
@@ -190,15 +236,13 @@ function lint(s, p, r) {
     if (bad.size) out.push('본문의 숫자 표기 ' + bad.size + '곳: ' + [...bad].slice(0, 8).join(', ') + (bad.size > 8 ? ' 등' : '') + '. 네 자리 이상에는 쉼표를 넣고 금액과 비율의 소수 자리를 줄입니다 (가이드라인 14.2절).');
     const rk = Object.entries(rawK).sort((a, b) => b[1] - a[1]);
     if (rk.length) out.push('본문에 입력값 key가 그대로 나옵니다: ' + rk.map(x => x[0] + ' ' + x[1] + '회').join(', ') + '. 독자가 읽는 글에는 "정상 영업이익률"처럼 이름으로 적습니다. 장 끝 연결표의 둘째 칸만 key로 적습니다 (가이드라인 14.8절).');
-    let pol = 0, pla = 0;
-    for (const [, t] of texts) { pol += (t.match(/니다\./g) || []).length; pla += (t.match(/(?<!니)다\.(?=\s|$|["”')\]])/g) || []).length; }
-    if (pol + pla >= 20 && pla > (pol + pla) * 0.1) out.push((pla > pol ? '본문이 한다체입니다' : '합니다체와 한다체가 섞여 있습니다') + ' (합니다체 ' + pol + '문장, 한다체 ' + pla + '문장). 본문은 합니다체로 통일합니다 (가이드라인 14.7절).');
+    politeLint(texts, out);
     if (Math.abs(p.roc - r.wT * 100) < 0.05 && r.roic > 2 * r.wT) out.push('안정기 ROIC를 자본비용과 같게 뒀는데 10년차 투하자본이익률 ' + VE.F(r.roic * 100, 1) + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%의 ' + VE.F(r.roic / r.wT, 1) + '배입니다. 해자 판단과 정상 이익률이 맞는지, 장부에 잡히지 않는 자산이 많은 업종인지 사유를 확인하세요 (가이드라인 4.7·7.6절).');
   }
   return out;
 }
-const lints = ok ? lint(loaded.spec, res.p, r0) : [];
-const checks = ok ? {
+const lints = !ok ? [] : brief ? lintBrief(loaded.spec) : lint(loaded.spec, res.p, r0);
+const checks = ok && brief ? { narrative: narrative(loaded.spec) } : ok ? {
   operating_value: r0.opb, reinvestment_10y: r0.reinv, revenue_10y_ratio: r0.rows[9].rev / res.p.rev0, roic_10y: r0.roic,
   ev_ebit_y1: r0.rows[0].ebit > 0 ? r0.opb / r0.rows[0].ebit : null, ev_nopat_y1: r0.rows[0].nopat > 0 ? r0.opb / r0.rows[0].nopat : null,
   bridge_sum: r0.adj, nci_value: 'nci' in res.p ? r0.nci : null,
@@ -207,7 +251,8 @@ const checks = ok ? {
 } : null;
 if (json) {
   const o = { file: rel, template_version: VE.VER, ok, errors: res.errors, warnings: res.warnings };
-  if (ok) Object.assign(o, {
+  if (brief) Object.assign(o, { stage: 'brief' }, ok ? { moat: loaded.spec.analysis.moat, price_check: loaded.spec.price_check, checks, lint: lints } : {});
+  else if (ok) Object.assign(o, {
     base: res.base, base_rounded: round100(res.base),
     scenarios: res.scenarios.map(x => Object.assign({}, x, { value_rounded: round100(x.value) })),
     weighted: res.noProb ? null : res.weighted, weighted_rounded: res.noProb ? null : round100(res.weighted),
@@ -221,10 +266,26 @@ if (json) {
 }
 
 console.log('파일: ' + rel);
-console.log('템플릿 ' + VE.VER + ' YAML 검사: ' + (ok ? '통과' : '오류 ' + res.errors.length + '건'));
+console.log((brief ? '간이 보고서 검사 (stage: brief. 계산 없음): ' : '템플릿 ' + VE.VER + ' YAML 검사: ') + (ok ? '통과' : '오류 ' + res.errors.length + '건'));
 res.warnings.forEach(x => console.log('  경고: ' + x));
 res.errors.forEach(x => console.log('  오류: ' + x));
 if (!ok) process.exit(1);
+if (brief) {
+  const b = loaded.spec, mo = b.analysis.moat, pc = b.price_check, N = checks.narrative, nf = v => VE.F(v, 0);
+  const jn = { none: '확인된 해자 없음', narrow: '해자 있음(좁음)', wide: '해자 있음(넓음)' }[mo.judgment];
+  console.log('회사: ' + b.meta.company + (b.meta.price_date ? ' · 주가 기준일 ' + b.meta.price_date : ''));
+  console.log('해자 판단: ' + jn + ' · 과거 ' + (mo.years || 10) + '년 평균 영업이익률 ' + mo.margin_avg + '%'
+    + ' (업종 ' + (typeof mo.industry === 'number' ? mo.industry + '%' : '없음') + ', 동종 ' + (typeof mo.peer === 'number' ? mo.peer + '%' : '없음') + ')'
+    + ' · 투하자본이익률이 자본비용을 넘은 해 ' + mo.roic_years + '/' + (mo.years || 10) + ' · 영업적자 ' + mo.loss_years + '년');
+  console.log('가격 점검: 주가순자산비율 ' + pc.pbr + '배, 순현금·금융자산 ÷ 시가총액 ' + pc.net_cash_pct + '%');
+  console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, c) => a + c, 0) + '개(' + N.table_rows + '행), 3단 '
+    + N.cols.reduce((a, c) => a + c, 0) + '개, 차트 ' + N.charts + '개, "미확인" 표현 ' + N.unknown + '회(미확인으로 닫은 필수 요소 ' + N.closed.length + '개)');
+  if (N.acronyms.length) console.log('  풀이 없이 처음 나온 영문 약어 (1~5장, 확인용): ' + N.acronyms.slice(0, 20).join(', ') + (N.acronyms.length > 20 ? ' 외 ' + (N.acronyms.length - 20) + '종' : ''));
+  if (lints.length) lints.forEach(x => console.log('  점검: ' + x));
+  else console.log('문장·구성 점검: 지적 없음');
+  console.log('전체 보고서로 이어 가려면 stage와 price_check를 지우고 작업 A의 5단계부터 진행합니다.');
+  process.exit(0);
+}
 
 const s = loaded.spec, p = res.p, r = res.r, { F, W, PC } = VE;
 const pad = (t, n) => t + ' '.repeat(Math.max(0, n - [...t].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0)));

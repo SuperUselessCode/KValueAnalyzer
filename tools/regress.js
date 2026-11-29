@@ -5,7 +5,7 @@
 // 끝 코드: 0 어긋남 없음, 1 어긋남 있음
 const fs = require('fs');
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100 } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief } = require('./lib');
 
 const strict = process.argv.includes('--strict');
 const FIX = path.join(ROOT, 'tests', 'fixtures');
@@ -72,6 +72,12 @@ for (const c of baseline.cases) {
 // 3. 기준값에 없는 fixture: YAML 검사와 계산이 되는지만 본다.
 for (const f of fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x) && !seen[x]).sort()) {
   const loaded = loadSpec(path.join(FIX, f));
+  if (!loaded.error && isBrief(loaded.spec)) {
+    const b = validateBrief(loaded.spec);
+    if (b.errors.length) { fail++; say('어긋남', f + ': 간이 보고서 검사 오류 ' + b.errors.length + '건. ' + b.errors[0]); }
+    else { pass++; say('일치', f + ': 간이 보고서 검사 통과 (계산 없음)'); }
+    continue;
+  }
   const res = loaded.error ? { errors: [loaded.error] } : evaluate(VE, loaded.spec);
   if (res.errors.length) { fail++; say('어긋남', f + ': YAML 검사 오류 ' + res.errors.length + '건. ' + res.errors[0]); }
   else { unconfirmed++; say('미확인', f + ': 기준값에 등록되지 않았습니다. 기본 ' + won(round100(res.base)) + '. YAML 검사는 통과'); }

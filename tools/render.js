@@ -5,10 +5,11 @@
 // --text: 파일 하나를 그린 화면 글자를 출력한다 (수정 전후 비교용).
 // --reader: 독자 시험용. --text와 같되 입력칸을 값만 찍는다 (가이드라인 10.2절).
 // 계산값은 보지 않는다 (regress.js가 본다). 차트는 그리지 않는다 (Chart.js 없이 실행).
+// 간이 보고서(stage: brief)도 같은 템플릿으로 그린다. 계산기가 없어 화면 상태는 하나다.
 // 끝 코드: 0 오류 없음 또는 jsdom 없음, 1 오류 있음, 2 사용법 오류
 const fs = require('fs');
 const path = require('path');
-const { ROOT, readTemplate, loadSpec } = require('./lib');
+const { ROOT, readTemplate, loadSpec, isBrief } = require('./lib');
 
 let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
@@ -28,6 +29,8 @@ if (!files.length) {
   }
 }
 if (wantText && files.length !== 1) { console.error('사용법: node tools/render.js <report.yaml> --text'); process.exit(2); }
+// 간이 보고서(stage: brief)는 결과 줄의 이름표만 다르다.
+const briefSet = new Set(files.filter(f => { const l = loadSpec(path.resolve(ROOT, f)); return !l.error && isBrief(l.spec); }));
 
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const jsYaml = fs.readFileSync(path.join(ROOT, 'node_modules', 'js-yaml', 'dist', 'js-yaml.min.js'), 'utf8');
@@ -56,6 +59,14 @@ function textOf(doc) {
   return out.join(' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n');
 }
 
+// 화면 글자에서 그려지지 않은 흔적을 찾는다.
+function scan(t, state, problems) {
+  if (t.length < 500) problems.push(state + ': 화면이 그려지지 않았습니다.');
+  if (t.includes('{{')) problems.push(state + ': 채워지지 않은 자리표시자가 있습니다. ' + (t.match(/\{\{[^}]*\}\}/) || [''])[0]);
+  const bad = t.match(/[^\n]{0,30}\b(NaN|undefined|Infinity)\b[^\n]{0,30}/);
+  if (bad) problems.push(state + ': 화면에 ' + bad[1] + '이(가) 보입니다. "' + bad[0].trim() + '"');
+}
+
 function draw(file) {
   const problems = [];
   const loaded = loadSpec(path.resolve(ROOT, file));
@@ -71,10 +82,7 @@ function draw(file) {
     const verr = doc.getElementById('verr').textContent.trim();
     if (/오류|문제를 찾았습니다/.test(verr)) problems.push(state + ': ' + verr.slice(0, 200));
     const t = textOf(doc);
-    if (t.length < 500) problems.push(state + ': 화면이 그려지지 않았습니다.');
-    if (t.includes('{{')) problems.push(state + ': 채워지지 않은 자리표시자가 있습니다. ' + (t.match(/\{\{[^}]*\}\}/) || [''])[0]);
-    const bad = t.match(/[^\n]{0,30}\b(NaN|undefined|Infinity)\b[^\n]{0,30}/);
-    if (bad) problems.push(state + ': 화면에 ' + bad[1] + '이(가) 보입니다. "' + bad[0].trim() + '"');
+    scan(t, state, problems);
     return t;
   };
   const first = inspect('처음 화면');
@@ -86,7 +94,7 @@ function draw(file) {
     states++;
   }
   dom.window.close();
-  return { problems, states, text: first };
+  return { problems, states, text: first, brief: briefSet.has(file) };
 }
 
 // 글자를 다 내보낸 뒤에 끝낸다. 바로 끝내면 파이프로 받을 때 뒷부분이 잘린다.
@@ -96,6 +104,7 @@ let fail = 0;
 for (const f of files) {
   const r = draw(f);
   if (r.problems.length) { fail++; console.log('[오류] ' + f); [...new Set(r.problems)].forEach(x => console.log('  ' + x)); }
+  else if (r.brief) console.log('[정상] ' + f + ': 간이 보고서 화면 (계산기 없음)');
   else console.log('[정상] ' + f + ': 화면 ' + r.states + '개 상태 (처음, 시나리오 버튼, 처음 값으로)');
 }
 console.log('');

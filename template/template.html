@@ -67,7 +67,7 @@ body>.rp{max-width:880px;margin:0 auto}
 </style>
 </style></head><body>
 <div class="rp">
-<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.4</h2>
+<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.7</h2>
 <p id="boot" class="sm">템플릿을 준비하는 중…</p>
 <div id="chk" class="sm"></div>
 <div id="verr"></div>
@@ -132,7 +132,7 @@ return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv.bear,bull:
 return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기자본 가치',tvs:'터미널 비중',roic:'투하자본이익률',bear:'비관 가치',bull:'낙관 가치',wv:'확률가중 가치',m1:'안전마진(기본)',m2:'안전마진(가중)',imv:'내재 이익률',p10:'하위 10%',p50:'중앙값',p90:'상위 10%',pct:'분포상 위치',req:'요구 안전마진',ret:'기대 연수익률',carry:'환원 수익률'}};
 })();
 const VE=(function(){
-const VER=1.6;
+const VER=1.7;
 const F=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
 const W=v=>isFinite(v)?F(Math.round(v/100)*100)+'원':'-';
 const PC=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
@@ -154,9 +154,33 @@ if(!ps.length)return {err:'ids가 비어 있습니다.'};
 const all=d.mode==='all',ind=(all?ps.reduce((a,b)=>a*b,1):1-ps.reduce((a,b)=>a*(1-b),1))*100,com=(all?Math.min(...ps):Math.max(...ps))*100;
 return {ind,com,lo:Math.min(ind,com),hi:Math.max(ind,com),mid:Math.round((ind+com)/2)};
 }
+// 간이 보고서 (stage: brief). 해자 판단이 "없음"이어서 1~5장과 결론에서 멈춘 YAML이다. 계산하지 않는다 (SCHEMA.md 11장).
+const isBrief=s=>!!s&&s.stage==='brief';
+function validateBrief(s){
+const e=[],w=[],num=v=>typeof v==='number'&&isFinite(v);
+if(s.template_version!==undefined&&Math.floor(s.template_version)!==Math.floor(VER))w.push('YAML의 template_version '+s.template_version+'이 템플릿 버전 '+VER+'과 맞지 않습니다.');
+if(!s.meta||!s.meta.company)e.push('meta.company가 없습니다.');
+if(arr(s.sections).length<5)e.push('sections에 1~5장이 모두 있어야 합니다 (지금 '+arr(s.sections).length+'개).');
+const mo=s.analysis&&s.analysis.moat;
+if(!mo)e.push('analysis.moat가 없습니다. 해자 판단과 세 지표를 적습니다 (SCHEMA.md 11장).');
+else{
+if(!['none','narrow','wide'].includes(mo.judgment))e.push('analysis.moat.judgment는 none, narrow, wide 가운데 하나입니다.');
+for(const k of ['margin_avg','roic_years','loss_years'])if(!num(mo[k]))e.push('analysis.moat.'+k+'가 숫자가 아닙니다. 과거 10년 평균 영업이익률, 투하자본이익률이 자본비용을 넘은 햇수, 영업적자 햇수를 적습니다 (가이드라인 4.7절).');
+if(!num(mo.industry)&&!num(mo.peer))e.push('analysis.moat에 업종값(industry)이나 동종 기업 값(peer)이 없습니다.');
+if(['narrow','wide'].includes(mo.judgment))w.push('해자 판단이 "없음"이 아닙니다. 간이 보고서는 "확인된 해자 없음"일 때만 쓰고, 해자가 있으면 stage 줄을 지우고 전체 보고서로 진행합니다 (가이드라인 3.4절).');
+}
+const pc=s.price_check;
+if(!pc||!num(pc.pbr)||!num(pc.net_cash_pct))e.push('price_check: {pbr, net_cash_pct}가 없습니다. 주가순자산비율(배)과 순현금·금융자산 ÷ 시가총액(%)을 적습니다 (가이드라인 3.4절).');
+const ct=s.conclusion&&s.conclusion.text;
+if(!(typeof ct==='string'?ct.trim():arr(ct).length))e.push('conclusion.text가 없습니다. 간이 결론을 적습니다 (가이드라인 4.18절).');
+const calc=['model','inputs','bridge','scenarios'].filter(k=>s[k]!==undefined);
+if(calc.length)w.push('간이 보고서에 계산 항목('+calc.join(', ')+')이 있습니다. 전체 보고서로 이어 갈 때는 stage와 price_check를 지웁니다.');
+return {e,w};
+}
 function validate(s){
 const e=[],w=[];
 if(!s||typeof s!=='object')return {e:['YAML 최상위가 맵이 아닙니다.'],w};
+if(isBrief(s))return validateBrief(s);
 for(const k of ['meta','model','inputs','bridge','scenarios','analysis'])if(!s[k])e.push('필수 항목이 없습니다: '+k);
 if(e.length)return {e,w};
 if(s.template_version!==undefined&&Math.floor(s.template_version)!==Math.floor(VER))w.push('YAML의 template_version '+s.template_version+'이 템플릿 버전 '+VER+'과 맞지 않습니다.');
@@ -327,13 +351,13 @@ const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
 for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
 return {tot,n,bad,ref:a,tpl:b};
 }
-return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,defProb,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,summary,warnings,selfCheck};
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,defProb,isBrief,validateBrief,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,summary,warnings,selfCheck};
 })();
 </script>
 <!-- 화면. 위 블록의 VE를 쓴다. -->
 <script id="ui">
 function TPL(){
-const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,warnings}=VE;
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,mcMix,isBrief,validate,engine,implied,impliedX,scen,wavg,wfloor,mcRun,warnings}=VE;
 const NA='해당 없음',NV='가치 0 이하';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -389,7 +413,33 @@ if(same)return {name:'기본 시나리오',short:'기본',base:true};
 for(const x of SPEC.scenarios){const t=Object.assign({},d,x.set);let ok=true;for(const k in d)if(!eq(p[k],t[k])){ok=false;break;}if(ok)return {name:x.name+' 시나리오',short:x.name,base:false};}
 return {name:'현재 가정',short:'현재 가정',base:false};
 }
+// 간이 보고서의 화면: 표지, 핵심 요약, 해자 판단과 가격 점검, 1~5장, 결론, 출처. 계산기와 주당가치가 없다 (SCHEMA.md 11장).
+function renderBrief(s){
+SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
+const m=s.meta,D={},mo=s.analysis.moat,pc=s.price_check,cl=s.changelog||{},n0=arr(s.sections).length,num=v=>typeof v==='number'&&isFinite(v),yrs=num(mo.years)?mo.years:10;
+const JG={none:'확인된 해자 없음',narrow:'해자 있음 (좁음)',wide:'해자 있음 (넓음)'};
+let n=1;
+let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+['간이 보고서',m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,m.unit&&'단위 '+m.unit+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
+h+='<h1 style="font-size:27.5px;font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 간이 보고서: 사업과 해자')+'</h1>';
+h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 판단에 기반한 분석이며, 특정 증권의 매수·매도를 권유하지 않습니다. 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' 해자 판단에서 멈춘 간이 보고서여서 가치평가를 하지 않았고 주당가치와 계산기가 없습니다.</p>';
+if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
+if(arr(s.headline).length)h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'</div>';
+if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+arr(s.summary).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
+if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
+h+='<h3>해자 판단과 가격 점검</h3><div class="gr">'+mc('해자 판단',esc(JG[mo.judgment]||mo.judgment),'근거는 '+n0+'장')
++mc('자본비용을 넘은 햇수',esc(mo.roic_years)+'년','과거 '+yrs+'년 가운데. 투하자본이익률 기준')
++mc(yrs+'년 평균 영업이익률',esc(mo.margin_avg)+'%',esc([num(mo.industry)&&'업종 '+mo.industry+'%',num(mo.peer)&&'동종 기업 '+mo.peer+'%'].filter(Boolean).join(' · ')))
++mc('영업적자 햇수',esc(mo.loss_years)+'년','과거 '+yrs+'년 가운데')
++mc('주가순자산비율',esc(pc.pbr)+'배','1배 미만이면 전체 보고서 검토')
++mc('순현금·금융자산 ÷ 시가총액',esc(pc.net_cash_pct)+'%','50% 이상이면 전체 보고서 검토')+'</div>';
+for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D);
+h+='<h2>'+(n0+n++)+'. 결론</h2>'+arr(s.conclusion.text).map(x=>'<p>'+inline(x,D)+'</p>').join('')+(s.conclusion.limits?'<p class="sm">'+inline(s.conclusion.limits,D)+'</p>':'');
+if(s.sources||arr(cl.log).length)h+='<h2>'+(n0+n++)+'. 출처</h2>'+(s.sources?ul(s.sources,D):'')+(arr(cl.log).length?'<h3>변경 기록</h3>'+tbl({text:true,head:['버전','날짜','변경 내용','사유'],rows:cl.log},D):'');
+$('rep').innerHTML=h;
+if(window.Chart)for(const x of PEND)try{CH.push(mkChart(x[0],x[1]));}catch(e){}
+}
 function render(s){
+if(isBrief(s))return renderBrief(s);
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
 const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
 SEED=M.seed;NP=noProb(s);const cl=s.changelog||{};
