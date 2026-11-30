@@ -165,7 +165,7 @@ const mo=s.analysis&&s.analysis.moat;
 if(!mo)e.push('analysis.moat가 없습니다. 해자 판단과 세 지표를 적습니다 (SCHEMA.md 11장).');
 else{
 if(!['none','narrow','wide'].includes(mo.judgment))e.push('analysis.moat.judgment는 none, narrow, wide 가운데 하나입니다.');
-for(const k of ['margin_avg','roic_years','loss_years'])if(!num(mo[k]))e.push('analysis.moat.'+k+'가 숫자가 아닙니다. 과거 10년 평균 영업이익률, 투하자본이익률이 자본비용을 넘은 햇수, 영업적자 햇수를 적습니다 (가이드라인 4.7절).');
+for(const k of ['margin_avg','roic_years','loss_years'])if(!num(mo[k]))e.push('analysis.moat.'+k+'가 숫자가 아닙니다. 평균 영업이익률, 투하자본이익률이 자본비용을 넘은 햇수, 영업적자 햇수를 적습니다 (가이드라인 4.7절).');
 if(!num(mo.industry)&&!num(mo.peer))e.push('analysis.moat에 업종값(industry)이나 동종 기업 값(peer)이 없습니다.');
 if(['narrow','wide'].includes(mo.judgment))w.push('해자 판단이 "없음"이 아닙니다. 간이 보고서는 "확인된 해자 없음"일 때만 쓰고, 해자가 있으면 stage 줄을 지우고 전체 보고서로 진행합니다 (가이드라인 3.4절).');
 }

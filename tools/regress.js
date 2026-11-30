@@ -5,7 +5,7 @@
 // 끝 코드: 0 어긋남 없음, 1 어긋남 있음
 const fs = require('fs');
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, segmentsCheck } = require('./lib');
 
 const strict = process.argv.includes('--strict');
 const FIX = path.join(ROOT, 'tests', 'fixtures');
@@ -63,6 +63,13 @@ for (const c of baseline.cases) {
     checked++;
     if (res.implied.t === c.implied) parts.push('역산 ' + res.implied.t);
     else { bad = true; parts.push('역산 ' + res.implied.t + ' (기준값 ' + c.implied + ')'); }
+  }
+  // 선택 기준값: 부문표(analysis.segments). 연결 입력값과의 대조가 통과하고 사업별 영업가치의 합이 기준값과 같은지 본다.
+  if (typeof c.segments_sum === 'number') {
+    checked++;
+    const sg = segmentsCheck(VE, loaded.spec, res.p), g = sg && sg.sum !== undefined ? Math.round(sg.sum) : null;
+    if (!sg || sg.issues.length || g !== c.segments_sum) { bad = true; parts.push('부문표 ' + (!sg ? '없음' : sg.issues.length ? '지적 ' + sg.issues.length + '건: ' + sg.issues[0] : '합 ' + g + ' (기준값 ' + c.segments_sum + ')')); }
+    else parts.push('부문표 대조 통과, 사업별 영업가치의 합 ' + VE.F(g, 0) + ', 연결과의 차이 ' + VE.F(sg.diff * 100, 1) + '%');
   }
   if (bad) { fail++; say('어긋남', c.name + ': ' + parts.join(', ')); }
   else if (!checked) { unconfirmed++; say('미확인', c.name + ': ' + parts.join(', ') + '. YAML 검사는 통과'); }

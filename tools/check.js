@@ -4,7 +4,7 @@
 // stage: brief인 간이 보고서는 계산 없이 1~5장, 해자 지표, 가격 점검만 본다 (가이드라인 3.4절).
 // 끝 코드: 0 통과, 1 검사 오류 또는 계산 불가, 2 사용법 오류
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatDefault } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, segmentsCheck } = require('./lib');
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -70,7 +70,7 @@ function skeleton(N, out, n) {
   if (N.total < 4000) out.push('1~5장이 합쳐서 ' + nf(N.total) + '자입니다. 하한은 4,000자입니다 (가이드라인 4.0절).');
   if (N.numbers < 100) out.push('1~5장의 수치가 ' + N.numbers + '개입니다. 하한은 100개입니다 (가이드라인 4.0절).');
   const noT = [0, 1, 4].filter(i => !N.tables[i]).map(i => (i + 1) + '장');
-  if (noT.length) out.push(noT.join(', ') + '에 표가 없습니다. 기본 정보 표, 품목별 매출 표, 동종 기업 비교 표와 해자 표가 골격에 있습니다 (가이드라인 4.3·4.4·4.7절).');
+  if (noT.length) out.push(noT.join(', ') + '에 표가 없습니다. 기본 정보 표, 품목별 매출 표, 동종 기업 비교 표와 내러티브 확인 표가 골격에 있습니다 (가이드라인 4.3·4.4·4.7절).');
   if (!N.cols[2]) out.push('3장에 후방·회사·전방 3단(cols)이 없습니다 (가이드라인 4.5절).');
   if (N.closed.length > 3) out.push('1~5장에서 필수 요소 ' + N.closed.length + '개를 미확인으로 닫았습니다. 세 개를 넘으면 YAML을 끝내기 전에 사용자에게 알립니다 (가이드라인 2.1절).');
   const badC = N.closed.filter(c => !/찾아본 곳\s*:/.test(c.text) || !/대신 본 것\s*:/.test(c.text)).map(c => c.chapter + '장');
@@ -104,9 +104,28 @@ function firstItemLint(s, out) {
 }
 // 해자 지표와 판단의 대조 (가이드라인 4.7절). 지표를 적은 YAML에만 건다.
 function moatLint(mo, out) {
-  const d = moatDefault(mo);
-  if (d === 'none' && mo.judgment !== 'none') out.push('해자 지표 셋이 모두 불리한데(투하자본이익률이 자본비용을 넘은 해가 절반 이하, 평균 이익률이 업종값 미만, 영업적자 2년 이상) 판단이 "있음"입니다. 구조가 바뀐 사실과 시점, 그 뒤의 햇수를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+  const b = moatBasis(mo);
+  if (!b) return;
+  const d = b.state;
+  if (d === 'none' && mo.judgment !== 'none') out.push(b.cur
+    ? '해자 지표 셋이 모두 불리한데(투하자본이익률이 자본비용을 넘은 해가 절반 이하, 평균 이익률이 ' + b.refName + ' 미만, 영업적자 1년 이상) 판단이 "있음"입니다. 구조가 바뀐 사실과 시점, 그 뒤의 햇수를 5장에 적었는지 확인하세요 (가이드라인 4.7절).'
+    : '해자 지표 셋이 모두 불리한데(투하자본이익률이 자본비용을 넘은 해가 절반 이하, 평균 이익률이 업종값 미만, 영업적자 2년 이상) 판단이 "있음"입니다. 구조가 바뀐 사실과 시점, 그 뒤의 햇수를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
   if (d === 'has' && mo.judgment === 'none') out.push('해자 지표 셋이 모두 유리한데 판단이 "없음"입니다. 사유를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+  if (!b.cur) return;
+  // 아래는 2026-11-30 기준(years가 5 이하)으로 쓴 YAML에만 건다.
+  const nv = mo.narrative;
+  if (!['none', 'candidate', 'confirmed'].includes(nv)) out.push('analysis.moat.narrative가 없습니다. 내러티브 확인의 결과를 none(서지 않음), candidate(섰고 원천은 후보), confirmed(섰고 증거가 확인된 원천이 있음) 가운데 하나로 적습니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
+  if (nv === 'none') {
+    if (mo.judgment !== 'none') out.push('내러티브가 서지 않았는데(narrative: none) 해자 판단이 "있음"입니다. 원천 후보를 하나도 대지 못하면 "확인된 해자 없음"입니다 (가이드라인 4.7절).');
+    if (mo.roic_years >= b.years * 0.8) out.push('내러티브가 서지 않았는데 투하자본이익률이 자본비용을 넘은 해가 ' + b.years + '년 가운데 ' + mo.roic_years + '년입니다. 다섯 질문으로 원천을 한 번 더 찾았는지, 판단이 갈릴 수 있는 지점으로 사용자에게 보고하고 간이 결론에 적었는지 확인하세요 (가이드라인 4.7절).');
+    return;   // 서지 않은 회사는 동종 기업의 5년 평균과 10년 확인을 구하지 않는다
+  }
+  if (nv === 'candidate' && mo.judgment === 'narrow' && d !== 'has') out.push('원천이 후보뿐인데(narrative: candidate) 해자 판단이 "좁음"입니다. 후보만으로 인정하려면 세 지표가 모두 유리하고 10년 확인을 통과해야 합니다. 그렇지 않으면 증거가 확인된 원천이 있어야 합니다 (가이드라인 4.7절).');
+  if (nv === 'candidate' && mo.judgment === 'wide') out.push('원천이 후보뿐인데(narrative: candidate) 해자 판단이 "넓음"입니다. 넓음에는 증거가 확인된 원천이 있어야 합니다 (가이드라인 4.7절).');
+  if (d === 'unconfirmed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리합니다. 과거 10년으로 넓혀 자본비용을 넘은 해와 영업적자 햇수를 다시 세고 analysis.moat.confirm에 적으세요({years, roic_years, loss_years}). 적지 않으면 지표가 엇갈린 것으로 봅니다 (가이드라인 4.7절).');
+  if (d === 'confirm_failed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리하지만 ' + mo.confirm.years + '년으로 넓히면 자본비용을 넘은 해가 ' + mo.confirm.roic_years + '년, 영업적자가 ' + mo.confirm.loss_years + '년입니다(넘은 해가 절반 이하이거나 영업적자 2년 이상). 지표가 엇갈린 것으로 보고 보조 지표 셋과 증거가 확인된 원천으로 판단했는지 확인하세요 (가이드라인 4.7절).');
+  if (mo.judgment === 'wide' && d !== 'has') out.push('해자 판단이 "넓음"인데 세 지표가 모두 유리하고 10년 확인을 통과한 경우가 아닙니다. 넓음의 요건을 확인하세요 (가이드라인 4.7절).');
+  if (b.refName !== '동종 기업') out.push('analysis.moat.peer가 없어 평균 이익률을 세계 업종값과 견줬습니다. 기준은 국내 동종 기업 두 곳 이상의 같은 기간 평균입니다. 국내 상장 동종 기업이 없으면 찾아본 범위를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
 }
 
 // 간이 보고서의 점검 (가이드라인 3.4절). 계산 결과가 없으므로 서술 장과 문턱 지표만 본다.
@@ -242,6 +261,9 @@ function lint(s, p, r) {
   return out;
 }
 const lints = !ok ? [] : brief ? lintBrief(loaded.spec) : lint(loaded.spec, res.p, r0);
+// 부문표 (가이드라인 7.11절). analysis.segments를 적은 YAML에만 건다.
+const seg = ok && !brief ? segmentsCheck(VE, loaded.spec, res.p) : null;
+if (seg) lints.push(...seg.issues);
 const checks = ok && brief ? { narrative: narrative(loaded.spec) } : ok ? {
   operating_value: r0.opb, reinvestment_10y: r0.reinv, revenue_10y_ratio: r0.rows[9].rev / res.p.rev0, roic_10y: r0.roic,
   ev_ebit_y1: r0.rows[0].ebit > 0 ? r0.opb / r0.rows[0].ebit : null, ev_nopat_y1: r0.rows[0].nopat > 0 ? r0.opb / r0.rows[0].nopat : null,
@@ -249,6 +271,7 @@ const checks = ok && brief ? { narrative: narrative(loaded.spec) } : ok ? {
   wacc_stable: r0.wT, rf_plus_erp: (res.p.rf + res.p.erp) / 100, roic_10y_to_wacc: r0.roic / r0.wT,
   narrative: narrative(loaded.spec)
 } : null;
+if (seg && checks) checks.segments = { blend: seg.blend, rows: seg.rows || null, sum: seg.sum === undefined ? null : seg.sum, consolidated: seg.consolidated === undefined ? null : seg.consolidated, diff: seg.diff === undefined ? null : seg.diff };
 if (json) {
   const o = { file: rel, template_version: VE.VER, ok, errors: res.errors, warnings: res.warnings };
   if (brief) Object.assign(o, { stage: 'brief' }, ok ? { moat: loaded.spec.analysis.moat, price_check: loaded.spec.price_check, checks, lint: lints } : {});
@@ -277,6 +300,11 @@ if (brief) {
   console.log('해자 판단: ' + jn + ' · 과거 ' + (mo.years || 10) + '년 평균 영업이익률 ' + mo.margin_avg + '%'
     + ' (업종 ' + (typeof mo.industry === 'number' ? mo.industry + '%' : '없음') + ', 동종 ' + (typeof mo.peer === 'number' ? mo.peer + '%' : '없음') + ')'
     + ' · 투하자본이익률이 자본비용을 넘은 해 ' + mo.roic_years + '/' + (mo.years || 10) + ' · 영업적자 ' + mo.loss_years + '년');
+  const mb = moatBasis(mo), ST = { none: '모두 불리', has: '모두 유리', unconfirmed: '모두 유리(10년 확인 없음)', confirm_failed: '모두 유리하나 10년 확인에서 엇갈림', mixed: '엇갈림' };
+  if (mb) console.log('해자 지표의 기준: ' + (mb.cur ? '최근 ' + mb.years + '년 · 이익률은 ' + mb.refName + ' ' + mb.ref + '%와 대조 (2026-11-30 기준)' : '과거 ' + mb.years + '년 · 이익률은 ' + mb.refName + ' ' + mb.ref + '%와 대조 (2026-11-30 전의 기준. 새 보고서는 years: 5로 적습니다)')
+    + (mb.cur ? ' · 내러티브: ' + ({ none: '서지 않음', candidate: '섰음(원천은 후보)', confirmed: '섰음(증거 확인)' }[mo.narrative] || '적지 않음') : '')
+    + ' · 세 지표: ' + ST[mb.state]
+    + (mo.confirm && typeof mo.confirm.years === 'number' ? ' · ' + mo.confirm.years + '년 확인: 넘은 해 ' + mo.confirm.roic_years + ', 영업적자 ' + mo.confirm.loss_years + '년' : ''));
   console.log('가격 점검: 주가순자산비율 ' + pc.pbr + '배, 순현금·금융자산 ÷ 시가총액 ' + pc.net_cash_pct + '%');
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, c) => a + c, 0) + '개(' + N.table_rows + '행), 3단 '
     + N.cols.reduce((a, c) => a + c, 0) + '개, 차트 ' + N.charts + '개, "미확인" 표현 ' + N.unknown + '회(미확인으로 닫은 필수 요소 ' + N.closed.length + '개)');
@@ -313,6 +341,11 @@ console.log('현실성 점검값 (가이드라인 10장): 영업가치 ' + F(che
 console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(checks.ev_ebit_y1) + ', ÷ 1년차 세후영업이익 ' + mult(checks.ev_nopat_y1)
   + '. 브릿지 합계 ' + (checks.bridge_sum >= 0 ? '+' : '') + F(checks.bridge_sum, 0) + U
   + (checks.nci_value !== null ? ', 비지배지분 차감 ' + F(checks.nci_value, 0) + U + ' (영업가치의 ' + F(p.nci, 1) + '%)' : ''));
+if (seg && seg.rows) {
+  console.log('부문표 (가이드라인 7.11절): 사업별 영업가치 ' + seg.rows.map(x => x.name + ' ' + F(x.value, 0) + U + '(' + F(x.share * 100, 0) + '%)').join(' · ') + ', 합 ' + F(seg.sum, 0) + U
+    + '. 연결 입력값으로 구한 영업가치' + (Object.keys(p).some(q => /^xre\d+$/.test(q)) ? '(추가 투자 제외)' : '') + '는 ' + F(seg.consolidated, 0) + U + '으로 합보다 ' + F(Math.abs(seg.diff) * 100, 1) + '% ' + (seg.diff < 0 ? '작음' : '큼'));
+  console.log('  부문표의 베타: 비레버드 가중값 ' + F(seg.blend.beta_u, 2) + ', 차입 반영 ' + F(seg.blend.beta, 2) + ' (입력값 ' + p.beta + ')');
+}
 {
   const N = checks.narrative, nf = v => F(v, 0);
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, b) => a + b, 0) + '개(' + N.table_rows + '행), 3단 '
