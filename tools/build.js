@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 보고서 빌드. YAML을 템플릿에 넣은 단독 HTML을 dist/에 만든다.
-//   node tools/build.js reports/<회사>_<기준분기>.yaml [-o dist/이름.html]
+//   node tools/build.js reports/<종목명>_<기준분기>_<작성일>_<작성자>.yaml [-o dist/이름.html]
 // YAML 검사를 통과하지 못하면 만들지 않는다. 간이 보고서(stage: brief)도 같은 템플릿에 넣는다 (계산기 없는 화면).
 // 만든 파일은 열자마자 보고서를 그린다. Chart.js, js-yaml, 아이콘 글꼴은 CDN에서 받으므로 인터넷이 필요하다.
 const fs = require('fs');

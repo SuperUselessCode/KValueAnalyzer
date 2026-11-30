@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // YAML 하나를 검사하고 시나리오별 주당가치를 출력한다.
-//   node tools/check.js reports/<회사>_<기준분기>.yaml [--json]
+//   node tools/check.js reports/<종목명>_<기준분기>_<작성일>_<작성자>.yaml [--json]
 // stage: brief인 간이 보고서는 계산 없이 1~5장, 해자 지표, 가격 점검만 본다 (가이드라인 3.4절).
 // 끝 코드: 0 통과, 1 검사 오류 또는 계산 불가, 2 사용법 오류
 const path = require('path');
