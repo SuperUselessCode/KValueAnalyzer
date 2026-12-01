@@ -114,6 +114,7 @@ function moatLint(mo, out) {
   if (!b.cur) return;
   // 아래는 2026-11-30 기준(years가 5 이하)으로 쓴 YAML에만 건다.
   const nv = mo.narrative;
+  if (mo.excluded !== undefined && (!Array.isArray(mo.excluded) || !mo.excluded.length || mo.excluded.some(y => !Number.isInteger(y)))) out.push('analysis.moat.excluded는 외부 충격으로 지표에서 뺀 연도의 배열입니다(예: [2020, 2021, 2022]). 뺀 해가 없으면 적지 않습니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
   if (!['none', 'candidate', 'confirmed'].includes(nv)) out.push('analysis.moat.narrative가 없습니다. 내러티브 확인의 결과를 none(서지 않음), candidate(섰고 원천은 후보), confirmed(섰고 증거가 확인된 원천이 있음) 가운데 하나로 적습니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
   if (nv === 'none') {
     if (mo.judgment !== 'none') out.push('내러티브가 서지 않았는데(narrative: none) 해자 판단이 "있음"입니다. 원천 후보를 하나도 대지 못하면 "확인된 해자 없음"입니다 (가이드라인 4.7절).');
@@ -124,8 +125,29 @@ function moatLint(mo, out) {
   if (nv === 'candidate' && mo.judgment === 'wide') out.push('원천이 후보뿐인데(narrative: candidate) 해자 판단이 "넓음"입니다. 넓음에는 증거가 확인된 원천이 있어야 합니다 (가이드라인 4.7절).');
   if (d === 'unconfirmed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리합니다. 과거 10년으로 넓혀 자본비용을 넘은 해와 영업적자 햇수를 다시 세고 analysis.moat.confirm에 적으세요({years, roic_years, loss_years}). 적지 않으면 지표가 엇갈린 것으로 봅니다 (가이드라인 4.7절).');
   if (d === 'confirm_failed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리하지만 ' + mo.confirm.years + '년으로 넓히면 자본비용을 넘은 해가 ' + mo.confirm.roic_years + '년, 영업적자가 ' + mo.confirm.loss_years + '년입니다(넘은 해가 절반 이하이거나 영업적자 2년 이상). 지표가 엇갈린 것으로 보고 보조 지표 셋과 증거가 확인된 원천으로 판단했는지 확인하세요 (가이드라인 4.7절).');
+  if (mo.judgment === 'wide' && d === 'has') {   // 넓음의 요건 (가이드라인 4.7절, 2026-12-01): 10년 기록과 동종 기업을 웃돈 햇수
+    const c = mo.confirm, n = v => typeof v === 'number' && isFinite(v);
+    if (c.years < 8 || c.roic_years < c.years * 0.8 || c.loss_years !== 0) out.push('해자 판단이 "넓음"인데 10년 기록이 요건에 못 미칩니다(' + c.years + '년 가운데 넘은 해 ' + c.roic_years + '년, 영업적자 ' + c.loss_years + '년). 넓음은 과거 10년 가운데 넘은 해가 8년 이상이고 영업적자가 없어야 합니다. 외부 충격의 해를 뺐으면 남은 해가 8년 이상이고 그 80% 이상을 넘어야 합니다 (가이드라인 4.7절의 "넓음의 요건").');
+    if (b.refName !== '동종 기업') out.push('해자 판단이 "넓음"인데 analysis.moat.peer가 없습니다. 국내 상장 동종 기업과 견주지 못한 회사는 넓음으로 적지 않습니다 (가이드라인 4.7절).');
+    else if (!n(c.peer_span) || !n(c.peer_years)) out.push('해자 판단이 "넓음"인데 confirm에 peer_years(동종 기업 평균을 웃돈 햇수)와 peer_span(견줄 수 있었던 햇수)이 없습니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
+    else if (c.peer_span < 5 || c.peer_years < c.peer_span * 0.8) out.push('해자 판단이 "넓음"인데 영업이익률이 동종 기업 평균을 웃돈 해가 ' + c.peer_span + '년 가운데 ' + c.peer_years + '년입니다. 견줄 수 있는 기간이 5년 이상이고 그 80% 이상을 웃돌아야 합니다 (가이드라인 4.7절).');
+  }
   if (mo.judgment === 'wide' && d !== 'has') out.push('해자 판단이 "넓음"인데 세 지표가 모두 유리하고 10년 확인을 통과한 경우가 아닙니다. 넓음의 요건을 확인하세요 (가이드라인 4.7절).');
   if (b.refName !== '동종 기업') out.push('analysis.moat.peer가 없어 평균 이익률을 세계 업종값과 견줬습니다. 기준은 국내 동종 기업 두 곳 이상의 같은 기간 평균입니다. 국내 상장 동종 기업이 없으면 찾아본 범위를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+}
+
+// 5장의 첫머리 (가이드라인 4.7절, 2026-12-01): 사업 구조의 설명 다음에 "먼저 떠오르는 의문과 답" 표가 있어야 한다.
+// 그날부터 쓴 YAML(years가 5 이하)에만 건다. 문단의 내용은 기계로 볼 수 없어 표의 머리글만 본다.
+function moatLeadLint(s, out) {
+  const mo = s.analysis && s.analysis.moat;
+  if (!mo || !(typeof mo.years === 'number' && mo.years <= 5) || !(String(s.meta && s.meta.written || '') >= '2026-12-01')) return;
+  const sec = VE.arr(s.sections)[4], blocks = VE.arr(sec && sec.blocks);
+  if (String(s.meta.written) >= '2026-12-02' && !/특수관계자|계열사/.test(JSON.stringify(blocks))) out.push('5장에 특수관계자(계열사) 매출 비중이 없습니다. 최근 두 해의 값을 적고, 없으면 없다고 적습니다. 계열사와의 거래에서 나오는 원천은 후보로 세지 않습니다 (가이드라인 4.7절의 "계열사 거래").');
+  const qi = blocks.findIndex(b => b && b.table && VE.arr(b.table.head).some(h => /의문/.test(String(h))));
+  if (qi < 0) { out.push('5장에 "먼저 떠오르는 의문과 답" 표가 없습니다. 머리글에 "의문"이 든 표로 적습니다. 그 앞에는 사업 구조로 본 해자를 문단으로 적습니다 (가이드라인 4.7절의 "5장의 첫머리").'); return; }
+  const ti = blocks.findIndex(b => b && b.table);
+  if (ti < qi) out.push('5장에서 "먼저 떠오르는 의문과 답"보다 앞에 다른 표가 있습니다. 5장은 사업 구조의 설명과 의문에 대한 답으로 시작하고 원천 표, 비교표, 지표 표는 그 뒤에 둡니다 (가이드라인 4.7절).');
+  if (!blocks.slice(0, qi).some((b, i) => i > 0 && b && typeof b.p === 'string')) out.push('5장의 결론 문단과 "먼저 떠오르는 의문과 답" 사이에 사업 구조로 본 해자를 적은 문단이 없습니다 (가이드라인 4.7절).');
 }
 
 // 간이 보고서의 점검 (가이드라인 3.4절). 계산 결과가 없으므로 서술 장과 문턱 지표만 본다.
@@ -137,6 +159,7 @@ function lintBrief(s) {
   bannedLint(texts, out);
   skeleton(N, out, 5);
   if (s.analysis && s.analysis.moat) moatLint(s.analysis.moat, out);
+  moatLeadLint(s, out);
   const pc = s.price_check || {};
   if (pc.pbr < 1 || pc.net_cash_pct >= 50) out.push('가격 점검: 주가순자산비율 ' + pc.pbr + '배, 순현금·금융자산이 시가총액의 ' + pc.net_cash_pct + '%입니다. 해자가 없어도 자산에 비해 싼 가격일 수 있으므로 사용자에게 전체 보고서 검토를 권합니다 (가이드라인 3.4절).');
   firstItemLint(s, out);
@@ -221,6 +244,7 @@ function lint(s, p, r) {
         if (p.roc - r.wT * 100 > 0.05) out.push('해자 판단이 "없음"인데 안정기 투하자본이익률 ' + p.roc + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%보다 높습니다 (가이드라인 4.7·7.6절).');
       }
       if (MO) moatLint(MO, out);
+      moatLeadLint(s, out);
     }
     // 혼합 시뮬레이션의 범위 (가이드라인 11.3절): 시나리오가 바꾸는 입력값은 기본값과 끝값 사이 간격의 절반까지
     if (VE.mcMix(s) && s.analysis.monte_carlo) {
@@ -304,6 +328,7 @@ if (brief) {
   if (mb) console.log('해자 지표의 기준: ' + (mb.cur ? '최근 ' + mb.years + '년 · 이익률은 ' + mb.refName + ' ' + mb.ref + '%와 대조 (2026-11-30 기준)' : '과거 ' + mb.years + '년 · 이익률은 ' + mb.refName + ' ' + mb.ref + '%와 대조 (2026-11-30 전의 기준. 새 보고서는 years: 5로 적습니다)')
     + (mb.cur ? ' · 내러티브: ' + ({ none: '서지 않음', candidate: '섰음(원천은 후보)', confirmed: '섰음(증거 확인)' }[mo.narrative] || '적지 않음') : '')
     + ' · 세 지표: ' + ST[mb.state]
+    + (Array.isArray(mo.excluded) && mo.excluded.length ? ' · 외부 충격으로 뺀 해: ' + mo.excluded.join(', ') : '')
     + (mo.confirm && typeof mo.confirm.years === 'number' ? ' · ' + mo.confirm.years + '년 확인: 넘은 해 ' + mo.confirm.roic_years + ', 영업적자 ' + mo.confirm.loss_years + '년' : ''));
   console.log('가격 점검: 주가순자산비율 ' + pc.pbr + '배, 순현금·금융자산 ÷ 시가총액 ' + pc.net_cash_pct + '%');
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, c) => a + c, 0) + '개(' + N.table_rows + '행), 3단 '
