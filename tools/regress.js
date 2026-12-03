@@ -5,7 +5,7 @@
 // 끝 코드: 0 어긋남 없음, 1 어긋남 있음
 const fs = require('fs');
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, segmentsCheck } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, segmentsCheck, incrementalMargin } = require('./lib');
 
 const strict = process.argv.includes('--strict');
 const FIX = path.join(ROOT, 'tests', 'fixtures');
@@ -70,6 +70,15 @@ for (const c of baseline.cases) {
     const sg = segmentsCheck(VE, loaded.spec, res.p), g = sg && sg.sum !== undefined ? Math.round(sg.sum) : null;
     if (!sg || sg.issues.length || g !== c.segments_sum) { bad = true; parts.push('부문표 ' + (!sg ? '없음' : sg.issues.length ? '지적 ' + sg.issues.length + '건: ' + sg.issues[0] : '합 ' + g + ' (기준값 ' + c.segments_sum + ')')); }
     else parts.push('부문표 대조 통과, 사업별 영업가치의 합 ' + VE.F(g, 0) + ', 연결과의 차이 ' + VE.F(sg.diff * 100, 1) + '%');
+  }
+  // 선택 기준값: 증분 이익률(analysis.history). 가정 구간(기준 연도→5년차)과 과거 구간의 값을 소수 첫째 자리로 본다.
+  if (c.incremental) {
+    checked++;
+    const im = incrementalMargin(loaded.spec, res.p, res.r), r1 = v => v === null ? null : Math.round(v * 10) / 10;
+    const g = { y1_5: im.projected.linked ? r1(im.projected.y1_5.inc) : null, history: im.history ? r1(im.history.total.inc) : null };
+    const diff = Object.keys(c.incremental).filter(k => g[k] !== c.incremental[k]);
+    if (im.issues.length || diff.length) { bad = true; parts.push('증분 이익률 ' + (im.issues.length ? '지적: ' + im.issues[0] : diff.map(k => k + ' ' + g[k] + ' (기준값 ' + c.incremental[k] + ')').join(', '))); }
+    else parts.push('증분 이익률 가정 ' + g.y1_5 + '%, 과거 ' + g.history + '%');
   }
   if (bad) { fail++; say('어긋남', c.name + ': ' + parts.join(', ')); }
   else if (!checked) { unconfirmed++; say('미확인', c.name + ': ' + parts.join(', ') + '. YAML 검사는 통과'); }
