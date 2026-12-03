@@ -152,4 +152,50 @@ function segmentsCheck(VE, spec, p) {
   return { issues, blend, rows: S.map((x, i) => ({ name: x.name, value: vals[i], share: vals[i] / total })), sum: total, consolidated: rc.opb, diff };
 }
 
-module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck };
+// 증분 이익률 (가이드라인 7.3절, SCHEMA.md 6.6절): 영업이익 증가분 ÷ 매출 증가분.
+// 엔진은 이익률을 경로로 받을 뿐 고정비와 변동비를 나눠 계산하지 않는다. 그래서 가정한 이익률 경로가 매출이 늘 때
+// 늘어난 매출의 몇 %를 영업이익으로 남긴다고 전제하는지를 꺼내, 과거에 실제로 남긴 비율(analysis.history)과 나란히 보여 준다.
+// 참고값이다. 가격이 움직인 해, 제품 구성이 바뀐 해, 인수로 매출이 뛴 해에는 고정비와 무관한 변화가 섞이므로 문턱을 두고 경고하지 않는다.
+// 매출 변화가 직전 매출의 INC_MIN_GROWTH% 미만인 구간은 분모가 작아 값이 튀므로 비율을 구하지 않고 이익률 변화만 남긴다.
+// 돌려주는 값: { min_growth, issues, projected: { linked, why, steps, y1_5, y6_10 }, history: null | { steps, total } }
+//   step: { label, growth(매출 변화 %), margin_from, margin_to, inc(증분 이익률 %. 구하지 않았으면 null) }
+const INC_MIN_GROWTH = 3;
+function incStep(label, rev0, op0, rev1, op1) {
+  const growth = (rev1 / rev0 - 1) * 100;
+  return { label, growth, margin_from: op0 / rev0 * 100, margin_to: op1 / rev1 * 100, inc: Math.abs(growth) >= INC_MIN_GROWTH ? (op1 - op0) / (rev1 - rev0) * 100 : null };
+}
+function incrementalMargin(spec, p, r) {
+  const out = { min_growth: INC_MIN_GROWTH, issues: [], projected: null, history: null };
+  const by = spec.meta.base_year, H = spec.analysis && spec.analysis.history;
+  let hist = null;
+  if (H !== undefined) {
+    const n = H && Array.isArray(H.years) ? H.years.length : 0;
+    const okShape = n >= 2 && H.years.every((y, i) => Number.isInteger(y) && (i === 0 || y > H.years[i - 1]))
+      && Array.isArray(H.rev) && H.rev.length === n && H.rev.every(v => isNum(v) && v > 0)
+      && Array.isArray(H.op) && H.op.length === n && H.op.every(isNum);
+    if (!okShape) out.issues.push('analysis.history의 모양이 다릅니다. {years: [연도…], rev: [매출…], op: [영업이익…]}로 적습니다. 세 배열의 길이가 같고 연도는 오름차순, 매출은 0보다 커야 합니다 (SCHEMA.md 6.6절).');
+    else hist = H;
+  }
+  // 기준 연도의 영업이익. history의 마지막 해가 기준 연도이고 그 매출이 rev0와 1% 안에서 같을 때만 1년차를 잇는다.
+  let op0 = null, why = null;
+  if (!hist) why = (H === undefined ? 'analysis.history가 없어' : 'analysis.history의 모양이 달라') + ' 기준 연도의 영업이익을 알 수 없습니다';
+  else {
+    const i = hist.years.length - 1;
+    if (hist.years[i] !== by) why = 'analysis.history의 마지막 해(' + hist.years[i] + ')가 기준 연도(' + by + ')와 다릅니다';
+    else if (Math.abs(hist.rev[i] / p.rev0 - 1) > 0.01) why = 'analysis.history의 ' + by + '년 매출 ' + hist.rev[i] + '이 기준 매출(rev0) ' + p.rev0 + '과 1% 넘게 다릅니다';
+    else op0 = hist.op[i];
+  }
+  const pts = [{ rev: p.rev0, op: op0 }].concat(r.rows.map(x => ({ rev: x.rev, op: x.ebit })));
+  const step = (a, b, label) => incStep(label, pts[a].rev, pts[a].op, pts[b].rev, pts[b].op);
+  const first = op0 === null ? 1 : 0, steps = [];
+  for (let y = first + 1; y <= 10; y++) steps.push(step(y - 1, y, by + y));
+  out.projected = { linked: op0 !== null, why, steps, y1_5: step(first, 5, (by + first) + '→' + (by + 5)), y6_10: step(5, 10, (by + 5) + '→' + (by + 10)) };
+  if (hist) {
+    const hs = [], n = hist.years.length;
+    for (let i = 1; i < n; i++) if (hist.years[i] === hist.years[i - 1] + 1) hs.push(incStep(hist.years[i], hist.rev[i - 1], hist.op[i - 1], hist.rev[i], hist.op[i]));
+    out.history = { steps: hs, total: incStep(hist.years[0] + '→' + hist.years[n - 1], hist.rev[0], hist.op[0], hist.rev[n - 1], hist.op[n - 1]) };
+  }
+  return out;
+}
+
+module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck, incrementalMargin };

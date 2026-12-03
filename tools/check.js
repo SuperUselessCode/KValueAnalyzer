@@ -4,7 +4,7 @@
 // stage: brief인 간이 보고서는 계산 없이 1~5장, 해자 지표, 가격 점검만 본다 (가이드라인 3.4절).
 // 끝 코드: 0 통과, 1 검사 오류 또는 계산 불가, 2 사용법 오류
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, segmentsCheck } = require('./lib');
+const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, segmentsCheck, incrementalMargin } = require('./lib');
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -288,6 +288,9 @@ const lints = !ok ? [] : brief ? lintBrief(loaded.spec) : lint(loaded.spec, res.
 // 부문표 (가이드라인 7.11절). analysis.segments를 적은 YAML에만 건다.
 const seg = ok && !brief ? segmentsCheck(VE, loaded.spec, res.p) : null;
 if (seg) lints.push(...seg.issues);
+// 증분 이익률 (가이드라인 7.3절). 참고값이며 analysis.history의 모양이 다를 때만 지적한다.
+const inc = ok && !brief ? incrementalMargin(loaded.spec, res.p, r0) : null;
+if (inc) lints.push(...inc.issues);
 const checks = ok && brief ? { narrative: narrative(loaded.spec) } : ok ? {
   operating_value: r0.opb, reinvestment_10y: r0.reinv, revenue_10y_ratio: r0.rows[9].rev / res.p.rev0, roic_10y: r0.roic,
   ev_ebit_y1: r0.rows[0].ebit > 0 ? r0.opb / r0.rows[0].ebit : null, ev_nopat_y1: r0.rows[0].nopat > 0 ? r0.opb / r0.rows[0].nopat : null,
@@ -295,6 +298,7 @@ const checks = ok && brief ? { narrative: narrative(loaded.spec) } : ok ? {
   wacc_stable: r0.wT, rf_plus_erp: (res.p.rf + res.p.erp) / 100, roic_10y_to_wacc: r0.roic / r0.wT,
   narrative: narrative(loaded.spec)
 } : null;
+if (inc) checks.incremental_margin = { min_growth: inc.min_growth, projected: inc.projected, history: inc.history };
 if (seg && checks) checks.segments = { blend: seg.blend, rows: seg.rows || null, sum: seg.sum === undefined ? null : seg.sum, consolidated: seg.consolidated === undefined ? null : seg.consolidated, diff: seg.diff === undefined ? null : seg.diff };
 if (json) {
   const o = { file: rel, template_version: VE.VER, ok, errors: res.errors, warnings: res.warnings };
@@ -366,6 +370,19 @@ console.log('현실성 점검값 (가이드라인 10장): 영업가치 ' + F(che
 console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(checks.ev_ebit_y1) + ', ÷ 1년차 세후영업이익 ' + mult(checks.ev_nopat_y1)
   + '. 브릿지 합계 ' + (checks.bridge_sum >= 0 ? '+' : '') + F(checks.bridge_sum, 0) + U
   + (checks.nci_value !== null ? ', 비지배지분 차감 ' + F(checks.nci_value, 0) + U + ' (영업가치의 ' + F(p.nci, 1) + '%)' : ''));
+{
+  // 증분 이익률: 늘어난 매출의 몇 %가 영업이익으로 남는가. 가정한 경로와 과거 실적을 나란히 찍는다 (가이드라인 7.3절).
+  const pm = v => (v >= 0 ? '+' : '') + F(v, 1);
+  const one = x => x.label + ' ' + (x.inc === null ? '구하지 않음(매출 ' + pm(x.growth) + '%, 이익률 ' + pm(x.margin_to - x.margin_from) + '%p)' : F(x.inc, 1) + '%' + (x.growth < 0 ? '(매출 감소)' : ''));
+  const span = x => (x.inc === null ? '구하지 않음' : F(x.inc, 1) + '%' + (x.growth < 0 ? '(매출 감소)' : '')) + ' (매출 ' + pm(x.growth) + '%, 이익률 ' + F(x.margin_from, 1) + '% → ' + F(x.margin_to, 1) + '%)';
+  const P = inc.projected, by = s.meta.base_year;
+  console.log('증분 이익률 (영업이익 증가분 ÷ 매출 증가분. 가이드라인 7.3절. 참고값이며 매출 변화가 ' + inc.min_growth + '% 미만인 구간은 구하지 않음)');
+  console.log('  가정 ' + (by + 1) + '~' + (by + 5) + ': ' + P.steps.filter(x => x.label <= by + 5).map(one).join(' · ') + ' → 구간 ' + P.y1_5.label + ' ' + span(P.y1_5));
+  console.log('  가정 ' + (by + 6) + '~' + (by + 10) + ': 구간 ' + P.y6_10.label + ' ' + span(P.y6_10));
+  if (!P.linked) console.log('  1년차(' + (by + 1) + ')는 뺐습니다: ' + P.why + '.');
+  if (inc.history) console.log('  과거 ' + inc.history.total.label.replace('→', '~') + ': ' + inc.history.steps.map(one).join(' · ') + ' → 구간 ' + inc.history.total.label + ' ' + span(inc.history.total));
+  else console.log(inc.issues.length ? '  과거값: analysis.history의 모양이 달라 견주지 못했습니다 (아래 점검).' : '  과거값: analysis.history가 없어 견주지 못했습니다. 연도별 매출과 영업이익을 적으면 나란히 찍습니다 (SCHEMA.md 6.6절).');
+}
 if (seg && seg.rows) {
   console.log('부문표 (가이드라인 7.11절): 사업별 영업가치 ' + seg.rows.map(x => x.name + ' ' + F(x.value, 0) + U + '(' + F(x.share * 100, 0) + '%)').join(' · ') + ', 합 ' + F(seg.sum, 0) + U
     + '. 연결 입력값으로 구한 영업가치' + (Object.keys(p).some(q => /^xre\d+$/.test(q)) ? '(추가 투자 제외)' : '') + '는 ' + F(seg.consolidated, 0) + U + '으로 합보다 ' + F(Math.abs(seg.diff) * 100, 1) + '% ' + (seg.diff < 0 ? '작음' : '큼'));
