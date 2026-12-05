@@ -10,6 +10,8 @@
   --font-voice:ui-serif,Georgia,"Times New Roman",serif;
   --font-mono:ui-monospace,Menlo,Consolas,monospace;
   --radius:8px;
+  --fs-body:15px; --fs-list:14px; --fs-sm:13px; --fs-label:13px; --fs-tbl:13px; --fs-xs:12px;
+  --fs-h1:27.5px; --fs-h2:22.5px; --fs-h3:16px; --fs-mv:22px; --fs-big:48px; --fs-in:14px; --fs-code:12px;
   --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
   --text-accent:#184f95; --text-danger:#8e2626; --text-success:#006300; --text-warning:#734500;
   --surface-1:#fcfcfb; --surface-2:#ffffff;
@@ -25,45 +27,78 @@
 }}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;padding:16px;background:var(--surface-1);font-family:var(--font-sans)}
-input,textarea{width:100%;height:32px;padding:4px 8px;font:inherit;font-size:14px;color:var(--text-primary);
+input,textarea{width:100%;height:32px;padding:4px 8px;font:inherit;font-size:var(--fs-in);color:var(--text-primary);
   background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;outline:none}
 textarea{height:auto}
 input:focus,textarea:focus{border-color:var(--border-accent)}
-button{padding:8px 16px;font:inherit;font-size:14px;color:var(--text-primary);background:transparent;
+button{padding:8px 16px;font:inherit;font-size:var(--fs-in);color:var(--text-primary);background:transparent;
   border:0.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer}
 button:hover{background:var(--bg-neutral)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 body>.rp{max-width:880px;margin:0 auto}
 /* 보고서 스타일: docs/DESIGN.md 3장 */
-.rp{font-size:15px;line-height:1.7;color:var(--text-primary);padding:1rem 0}
+.rp{font-size:var(--fs-body);line-height:1.7;color:var(--text-primary);padding:1rem 0}
 .rp p{margin:0 0 .75rem}
-.rp h2{font-size:22.5px;font-weight:700;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
-.rp h3{font-size:16px;font-weight:500;margin:1.25rem 0 .5rem}
+.rp h2{font-size:var(--fs-h2);font-weight:700;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
+.rp h3{font-size:var(--fs-h3);font-weight:500;margin:1.25rem 0 .5rem}
 .rp .cd{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
 .rp .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .rp .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .rp .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .rp .mc{background:var(--bg-neutral);border-radius:var(--radius);padding:.85rem 1rem}
-.rp .ml{font-size:13px;color:var(--text-secondary)}
-.rp .mv{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
-.rp .sm{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.rp .ml{font-size:var(--fs-label);color:var(--text-secondary)}
+.rp .mv{font-size:var(--fs-mv);font-weight:500;font-variant-numeric:tabular-nums}
+.rp .sm{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
 .rp .tw{overflow-x:auto}
-.rp table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rp table.t{width:100%;border-collapse:collapse;font-size:var(--fs-tbl);font-variant-numeric:tabular-nums}
 .rp table.t th,.rp table.t td{padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:right;vertical-align:top}
 .rp table.t th{color:var(--text-secondary);font-weight:500}
 .rp table.t td:first-child,.rp table.t th:first-child,.rp table.l td,.rp table.l th{text-align:left}
-.rp .ir{display:grid;grid-template-columns:minmax(0,1fr) 96px 30px;gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);margin:6px 0}
+.rp .ir{display:grid;grid-template-columns:minmax(0,1fr) 96px 30px;gap:8px;align-items:center;font-size:var(--fs-label);color:var(--text-secondary);margin:6px 0}
 .rp .ir input{text-align:right}
-.rp .ir em{font-style:normal;font-size:12px;color:var(--text-muted)}
-.rp .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent)}
-.rp .lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px}
+.rp .ir em{font-style:normal;font-size:var(--fs-xs);color:var(--text-muted)}
+.rp .tag{display:inline-block;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent)}
+.rp .lg{display:flex;flex-wrap:wrap;gap:16px;font-size:var(--fs-xs);color:var(--text-secondary);margin:4px 0 8px}
 .rp .lg span{display:flex;align-items:center;gap:6px}
 .rp .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
-.rp ul.b{margin:.25rem 0;padding-left:1.1rem;font-size:14px;line-height:1.65}
+.rp ul.b{margin:.25rem 0;padding-left:1.1rem;font-size:var(--fs-list);line-height:1.65}
 .rp ul.b li{margin:.25rem 0}
-.rp .er{font-size:13px;color:var(--text-danger);margin:.5rem 0 0}
+.rp .er{font-size:var(--fs-sm);color:var(--text-danger);margin:.5rem 0 0}
 .rp .up{color:var(--text-success)}
 .rp .dn{color:var(--text-danger)}
+/* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
+@media (max-width:640px){
+:root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
+  --fs-h1:25px;--fs-h2:21px;--fs-h3:18px;--fs-mv:21px;--fs-big:42px;--fs-in:16px;--fs-code:16px}
+body{padding:12px}
+input{height:40px}
+button{padding:10px 14px}
+.rp{word-break:keep-all;overflow-wrap:break-word}
+.rp .cd{padding:.875rem 1rem}
+.rp .mc{padding:.75rem .875rem}
+.rp .gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rp .g2,.rp .g3{grid-template-columns:minmax(0,1fr)}
+.rp .ir{grid-template-columns:minmax(0,1fr) 104px 34px}
+/* 숫자 표: 칸을 찌그러뜨리지 않고 가로로 민다. 첫 열은 제자리에 둔다 */
+.rp .tw{--tb:var(--surface-1)}
+.rp .cd.tw,.rp .cd .tw{--tb:var(--surface-2)}
+.rp table.t:not(.l){border-collapse:separate;border-spacing:0}
+.rp table.t:not(.l) td{white-space:nowrap}
+.rp table.t:not(.l) td.w,.rp table.t:not(.l) td[colspan]{white-space:normal}
+.rp table.t:not(.l) td.w{min-width:11em}
+.rp table.t:not(.l) td:first-child,.rp table.t:not(.l) th:first-child{position:sticky;left:0;max-width:42vw;white-space:normal;background:var(--tb);border-right:0.5px solid var(--border);box-shadow:-1rem 0 0 var(--tb)}
+/* 글 위주의 표: 행마다 머리글과 값을 위아래로 쌓는다 */
+.rp table.l,.rp table.l tbody,.rp table.l tr,.rp table.l td{display:block}
+.rp table.l tr.hd{display:none}
+.rp table.l tr{padding:.6rem 0;border-bottom:0.5px solid var(--border)}
+.rp table.l tr:first-child,.rp table.l tr.hd+tr{padding-top:0}
+.rp table.l tr:last-child{border-bottom:0;padding-bottom:0}
+.rp table.l td{padding:0 0 .35rem;border:0;font-size:var(--fs-sm);line-height:1.6}
+.rp table.l td:last-child{padding-bottom:0}
+.rp table.l td:empty{display:none}
+.rp table.l td[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-xs);color:var(--text-secondary);font-weight:400}
+.rp table.l td:first-child{font-weight:500}
+}
 </style>
 </style></head><body>
 <div class="rp">
@@ -73,7 +108,7 @@ body>.rp{max-width:880px;margin:0 auto}
 <div id="verr"></div>
 <div id="rep"><p class="sm">아래 YAML 원문 칸에 report.yaml을 붙여 넣고 렌더링을 누르세요.</p></div>
 <h2>YAML 원문</h2>
-<textarea id="ya" rows="12" spellcheck="false" placeholder="report.yaml 내용을 여기에 붙여 넣으세요" style="font-family:var(--font-mono);font-size:12px;line-height:1.5"></textarea>
+<textarea id="ya" rows="12" spellcheck="false" placeholder="report.yaml 내용을 여기에 붙여 넣으세요" style="font-family:var(--font-mono);font-size:var(--fs-code);line-height:1.5"></textarea>
 <div style="margin:.5rem 0"><button id="reb">이 YAML로 렌더링</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -377,8 +412,8 @@ const OPT=f=>({responsive:true,maintainAspectRatio:false,animation:false,plugins
 let SPEC=null,NP=false,SEED=0,MCR=null,CUR=null,CH=[],PEND=[],VALS={},cP=null,cM=null;
 const mc=(l,v,sh)=>'<div class="mc"><div class="ml">'+esc(l)+'</div><div class="mv">'+v+'</div>'+(sh?'<div class="sm">'+sh+'</div>':'')+'</div>';
 const row=(id,l,v,u,st)=>'<label class="ir"><span>'+esc(l)+'</span><input id="'+id+'" type="number" step="'+st+'" value="'+v+'"><em>'+esc(u)+'</em></label>';
-const ul=(l,D)=>'<ul class="b" style="font-size:13px">'+arr(l).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul>';
-function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr>'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map(x=>'<td>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
+const ul=(l,D)=>'<ul class="b" style="font-size:var(--fs-sm)">'+arr(l).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul>';
+function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr class="hd">'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map((x,i)=>'<td'+(v.text?(i&&v.head&&v.head.length>2&&v.head[i]!==undefined&&v.head[i]!==''?' data-l="'+inline(v.head[i],D).replace(/<[^>]+>/g,'')+'"':''):String(x).length>16?' class="w"':'')+'>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
 function chartBox(v){
 const id='ch'+PEND.length,L=v.legend||[];PEND.push([id,v]);
 const lg=v.kind==='bar_line'?'<span><span class="sw" style="background:'+GRAY+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[1]||'')+'</span><span><span style="width:16px;border-top:2px dashed '+ORG+';display:inline-block"></span>'+esc(L[2]||'')+'</span>':'<span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>'+esc(L[1]||'')+'</span>';
@@ -420,7 +455,7 @@ const m=s.meta,D={},mo=s.analysis.moat,pc=s.price_check,cl=s.changelog||{},n0=ar
 const JG={none:'확인된 해자 없음',narrow:'해자 있음 (좁음)',wide:'해자 있음 (넓음)'};
 let n=1;
 let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+['간이 보고서',m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,m.unit&&'단위 '+m.unit+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
-h+='<h1 style="font-size:27.5px;font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 간이 보고서: 사업과 해자')+'</h1>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 간이 보고서: 사업과 해자')+'</h1>';
 h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 판단에 기반한 분석이며, 특정 증권의 매수·매도를 권유하지 않습니다. 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' 해자 판단에서 멈춘 간이 보고서여서 가치평가를 하지 않았고 주당가치와 계산기가 없습니다.</p>';
 if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
 if(arr(s.headline).length)h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'</div>';
@@ -444,7 +479,7 @@ SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
 const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
 SEED=M.seed;NP=noProb(s);const cl=s.changelog||{};
 let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(m.valuation_date?'평가 시점 '+m.valuation_date+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
-h+='<h1 style="font-size:27.5px;font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 가치평가 보고서: 다모다란 방식')+'</h1>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 가치평가 보고서: 다모다란 방식')+'</h1>';
 h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 가정에 기반한 내재가치 추정이며, 특정 증권의 매수·매도를 권유하지 않습니다. 가정이 달라지면 결과도 크게 달라질 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' '+(n0+3)+'장의 계산기에서 모든 가정을 바꿀 수 있고 보고서 곳곳의 수치가 함께 다시 계산됩니다.</p>';
 if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
 h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
@@ -464,11 +499,11 @@ for(const g in s.inputs){const G=s.inputs[g],body=grows(G).map(r=>row('in_'+r[0]
 if(!Array.isArray(G)&&G.place==='mos'){mosIn+=body;continue;}
 h+='<div class="cd"><div class="ml" style="margin-bottom:4px">'+esc(g)+'</div>'+body+(Array.isArray(G)?'':arr(G.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div>';}
 h+='<div class="cd"><div class="ml" style="margin-bottom:4px">주주 몫으로 넘어가기 (자본 브릿지)</div>'+brows(s).map(b=>row('in_'+b[0],(b[3]<0?'− ':'+ ')+b[1],b[2],U,'any')).join('')+(Array.isArray(s.bridge)?'':arr(s.bridge.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div></div>';
-h+='<p id="err" class="er"></p><p id="warn" style="font-size:13px;color:var(--text-warning);margin:.25rem 0 0"></p>';
-h+='<div class="cd" style="margin-top:1rem"><div class="ml" id="vLbl">보통주 1주당 내재가치 (주가 기준일 기준)</div><div id="vC" style="font-family:var(--font-voice);font-size:48px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums lining-nums">-</div><div class="sm" id="vMsg" style="margin-top:.25rem">-</div><div class="gr" id="vG" style="margin-top:12px"></div></div>';
+h+='<p id="err" class="er"></p><p id="warn" style="font-size:var(--fs-sm);color:var(--text-warning);margin:.25rem 0 0"></p>';
+h+='<div class="cd" style="margin-top:1rem"><div class="ml" id="vLbl">보통주 1주당 내재가치 (주가 기준일 기준)</div><div id="vC" style="font-family:var(--font-voice);font-size:var(--fs-big);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums lining-nums">-</div><div class="sm" id="vMsg" style="margin-top:.25rem">-</div><div class="gr" id="vG" style="margin-top:12px"></div></div>';
 h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></div><h3>연도별 추정 ('+U+')</h3><div class="tw"><table class="t" id="ptb"></table></div><div id="pjw"></div>';
 h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div>';
-h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p>'+(arr(R.alt).length?'<ul class="b" id="impA" style="font-size:13px;margin-top:.5rem"></ul>':'')+'</div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
+h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p>'+(arr(R.alt).length?'<ul class="b" id="impA" style="font-size:var(--fs-sm);margin-top:.5rem"></ul>':'')+'</div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
 h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2>'+lead(A.lead)+'<h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">'+(V16(s)?'세로는 '+esc(Lb[A.sensitivity.row[0]][1])+', 가로는 '+esc(Lb[A.sensitivity.col[0]][1])+'을(를) 바꾼 값이고 칸의 숫자는 그때의 1주당 가치입니다. ':'')+'위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
 if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
 h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
@@ -476,7 +511,7 @@ if(NP)h+='<h3>확률가중 가치</h3><div class="cd"><p class="sm" style="margi
 else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률 (촉매 등록부에서 도출)</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p>'+(A.prob_note?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>';
 h+='<h3>몬테카를로 시뮬레이션</h3><p class="sm">'+(mcMix(s)?'가정을 '+F(M.n)+'번 바꿔 가며 가치를 계산해 분포를 봅니다. 뽑을 때마다 먼저 시나리오 하나를 확률('+esc(S.map(x=>x.name+' '+x.prob+'%').join(', '))+')대로 고르고, 그 시나리오의 값 주변에서 아래 변수를 흔듭니다(그 값이 가장 자주 나오는 삼각분포). 시나리오 안에서 흔드는 범위는 ':'아래 변수를 계산기 값을 최빈값으로 한 삼각분포에서 '+F(M.n)+'번 뽑습니다. 범위는 ')+esc(M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', '))+'입니다. '+inline(M.note||'',D)+' 난수 시드를 고정해 같은 입력이면 같은 결과가 나옵니다.</p><button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button><div class="gr" id="mcG"></div>';
 h+='<div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+'"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+'"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="몬테카를로 시뮬레이션으로 얻은 보통주 1주당 가치의 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div>';
-h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율에 들어 있으므로 할인율을 더 올려 반영하지 않습니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:14px;color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 가치입니다. 가치평가를 대신하는 규칙이 아니라 평가 뒤에 오는 지표이고, 필요한 크기는 추정의 불확실성에 비례합니다. 위험은 이미 할인율에 들어 있으므로 할인율을 더 올려 반영하지 않습니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
 h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
 let n=7;
 if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
