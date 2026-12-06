@@ -25,6 +25,7 @@
 | `tests/baseline.json` | 검증 기준값 | 템플릿 수정 |
 | `archive/` | 이전 화면 저장본, 원본 삼성전자 HTML, 개정안 원문 | 필요할 때만 |
 | `dist/` | YAML과 고정 템플릿으로 빌드한 보고서 HTML과 보고서 목록(`index.html`). Nextcloud로 공유하는 폴더다. git에 올리지 않는다 | 보고서 작성·갱신 후 빌드. 읽지 않는다 |
+| `deploy/` | 공유 서버 설정. `nextcloud_csp`는 Nextcloud가 `dist/`의 HTML을 열 때 쓰는 콘텐츠 보안 정책(CSP) 값이다 | 템플릿의 외부 자원을 바꿀 때 |
 
 작업에 필요한 파일만 읽는다. 보고서를 쓸 때 `template/`과 `docs/DESIGN.md`는 읽지 않는다.
 
