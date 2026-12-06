@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
+const assert = require('assert');
 
 const ROOT = path.join(__dirname, '..');
 const TEMPLATE = path.join(ROOT, 'template', 'template.html');
@@ -198,4 +199,53 @@ function incrementalMargin(spec, p, r) {
   return out;
 }
 
-module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck, incrementalMargin };
+// 숫자만 든 여러 줄 배열(`- 15` 줄의 나열)을 한 줄 배열(`[15, 70, 15]`)로 바꾼 YAML 글을 돌려준다. 빌드가 HTML에 넣는 글에 쓴다.
+// 줄마다 하이픈과 숫자만 이어지는 표기는 사용자가 파일을 여는 경로의 개인정보 가림이 전화번호로 읽어 지운 일이 있다
+// (prob_alt 두 행이 통째로 `[REDACTED-PHONE]`이 되어 열리지 않은 HTML 다섯 건, 2026-12. docs/STATUS.md "템플릿과 도구").
+// 쉼표로 적은 배열에서는 생기지 않았다.
+// 값은 바꾸지 않는다: 숫자는 원문 글자 그대로 옮기고, 바꾼 글을 다시 읽은 결과가 원문과 다르면 원문을 그대로 돌려준다.
+// 줄 끝에 주석이 달린 배열과 이미 한 줄로 적은 배열은 건드리지 않는다.
+// 돌려주는 값: { text, changed: 바꾼 배열 수, error: 바꾸지 못한 사유(있을 때만) }
+function inlineNumberLists(text) {
+  const same = (a, b) => { try { assert.deepStrictEqual(a, b); return true; } catch (e) { return false; } };
+  const edits = [], stack = [];
+  let spec;
+  try {
+    spec = yaml.load(text, {
+      listener(ev, st) {
+        if (ev === 'open') { stack.push(st.position); return; }
+        const start = stack.pop();
+        if (st.kind !== 'sequence' || !Array.isArray(st.result) || !st.result.length || !st.result.every(v => typeof v === 'number')) return;
+        const raw = text.slice(start, st.position);
+        const lead = raw.match(/^\s*/)[0];
+        const lines = raw.slice(lead.length).split('\n');
+        // 배열 뒤에 딸려 온 빈 줄과 주석 줄은 그대로 남긴다.
+        let n = lines.length;
+        while (n > 0 && /^\s*(#.*)?$/.test(lines[n - 1])) n--;
+        if (n !== st.result.length) return;
+        const toks = [];
+        for (let i = 0; i < n; i++) {
+          const m = lines[i].match(/^\s*-[ \t]+([-+.\w]+)\s*$/);
+          if (!m) return;
+          let v;
+          try { v = yaml.load(m[1]); } catch (e) { return; }
+          if (typeof v !== 'number' || !Object.is(v, st.result[i])) return;
+          toks.push(m[1]);
+        }
+        const tail = lines.slice(n).join('\n');
+        edits.push({ start, end: st.position, to: (lead.includes('\n') ? ' ' : lead) + '[' + toks.join(', ') + ']' + (n < lines.length ? '\n' + tail : '') });
+      },
+    });
+  } catch (e) {
+    return { text, changed: 0 };
+  }
+  if (!edits.length) return { text, changed: 0 };
+  let out = text;
+  edits.sort((a, b) => b.start - a.start).forEach(x => { out = out.slice(0, x.start) + x.to + out.slice(x.end); });
+  let again;
+  try { again = yaml.load(out); } catch (e) { return { text, changed: 0, error: '바꾼 글을 다시 읽지 못했습니다: ' + e.message }; }
+  if (!same(again, spec)) return { text, changed: 0, error: '바꾼 글을 다시 읽은 값이 원문과 다릅니다.' };
+  return { text: out, changed: edits.length };
+}
+
+module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, inlineNumberLists, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck, incrementalMargin };

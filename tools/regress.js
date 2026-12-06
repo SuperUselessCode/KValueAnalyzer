@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // 회귀 검사. 템플릿 자체 점검과 tests/fixtures/ 전체를 돌려 tests/baseline.json과 비교한다.
+// 끝에 빌드가 HTML에 넣는 YAML의 표기(숫자만 든 여러 줄 배열을 한 줄로)를 점검한다.
 //   node tools/regress.js [--strict]
 // --strict: 기준값에 적힌 fixture 파일이 없을 때도 실패로 본다.
 // 끝 코드: 0 어긋남 없음, 1 어긋남 있음
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { ROOT, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief, segmentsCheck, incrementalMargin } = require('./lib');
+const assert = require('assert');
+const { spawnSync } = require('child_process');
+const yaml = require('js-yaml');
+const { ROOT, loadEngine, loadSpec, inlineNumberLists, evaluate, round100, isBrief, validateBrief, segmentsCheck, incrementalMargin } = require('./lib');
 
 const strict = process.argv.includes('--strict');
 const FIX = path.join(ROOT, 'tests', 'fixtures');
@@ -97,6 +102,58 @@ for (const f of fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x) && !seen[x]).
   const res = loaded.error ? { errors: [loaded.error] } : evaluate(VE, loaded.spec);
   if (res.errors.length) { fail++; say('어긋남', f + ': YAML 검사 오류 ' + res.errors.length + '건. ' + res.errors[0]); }
   else { unconfirmed++; say('미확인', f + ': 기준값에 등록되지 않았습니다. 기본 ' + won(round100(res.base)) + '. YAML 검사는 통과'); }
+}
+
+// 4. 빌드가 HTML에 넣는 YAML의 표기 (lib.js의 inlineNumberLists, build.js).
+// 줄마다 하이픈과 숫자만 이어지는 배열은 여는 경로의 개인정보 가림이 전화번호로 읽어 지운 일이 있어, 빌드가 한 줄 배열로 바꿔 넣는다.
+// fixture를 모두 여러 줄 표기로 바꿔 쓴 글(js-yaml의 dump)에서 숫자만 든 여러 줄 배열이 남지 않고 값이 같은지 보고,
+// 그 가운데 하나를 실제로 빌드해 HTML 안의 YAML과 계산값을 원본과 대조한다.
+{
+  const same = (a, b) => { try { assert.deepStrictEqual(a, b); return true; } catch (e) { return false; } };
+  const files = fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x)).sort();
+  const bad = [];
+  let lists = 0, buildFrom = null;
+  for (const f of files) {
+    const loaded = loadSpec(path.join(FIX, f));
+    if (loaded.error) continue;
+    const asIs = inlineNumberLists(loaded.text);
+    if (asIs.error || !same(yaml.load(asIs.text), loaded.spec)) bad.push(f + ' (원문): ' + (asIs.error || '값이 달라졌습니다'));
+    const block = yaml.dump(loaded.spec, { flowLevel: -1, lineWidth: -1 });
+    const r = inlineNumberLists(block);
+    lists += r.changed;
+    if (r.error) bad.push(f + ': ' + r.error);
+    else if (!r.changed) bad.push(f + ': 여러 줄 표기로 바꿔 쓴 글에서 바꾼 배열이 없습니다');
+    else if (!same(yaml.load(r.text), loaded.spec)) bad.push(f + ': 값이 달라졌습니다');
+    else if (inlineNumberLists(r.text).changed) bad.push(f + ': 숫자만 든 여러 줄 배열이 남았습니다');
+    if (!buildFrom && !isBrief(loaded.spec) && Array.isArray(loaded.spec.analysis.prob_alt) && loaded.spec.analysis.prob_alt.length) buildFrom = { f, spec: loaded.spec, block };
+  }
+  if (!buildFrom) bad.push('prob_alt가 있는 fixture가 없어 빌드 점검을 하지 못했습니다');
+  else {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kvalue-regress-'));
+    try {
+      const src = path.join(dir, 'multiline.yaml'), out = path.join(dir, 'multiline.html');
+      fs.writeFileSync(src, buildFrom.block);
+      const b = spawnSync(process.execPath, [path.join(__dirname, 'build.js'), src, '-o', out, '--no-index'], { encoding: 'utf8' });
+      if (b.status !== 0) bad.push(buildFrom.f + ' 빌드 실패: ' + ((b.stderr || '') + (b.stdout || '')).trim().split('\n')[0]);
+      else {
+        const m = fs.readFileSync(out, 'utf8').match(/<textarea id="ya"[^>]*>\n([\s\S]*?)<\/textarea>/);
+        const text = m ? m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : null;
+        const spec = text === null ? null : yaml.load(text);
+        const pa = buildFrom.spec.analysis.prob_alt;
+        if (text === null) bad.push(buildFrom.f + ': 빌드한 HTML에서 YAML 입력칸을 찾지 못했습니다');
+        else if (inlineNumberLists(text).changed) bad.push(buildFrom.f + ': 빌드한 HTML의 YAML에 숫자만 든 여러 줄 배열이 남았습니다');
+        else if (!pa.every(v => text.includes('[' + v.join(', ') + ']'))) bad.push(buildFrom.f + ': 빌드한 HTML의 prob_alt가 한 줄 배열이 아닙니다');
+        else if (!same(spec, buildFrom.spec)) bad.push(buildFrom.f + ': 빌드한 HTML의 YAML 값이 원본과 다릅니다');
+        else {
+          const a = evaluate(VE, buildFrom.spec), g = evaluate(VE, spec);
+          const pick = x => ({ errors: x.errors, base: x.base, scenarios: x.scenarios, weighted: x.weighted });
+          if (!same(pick(g), pick(a))) bad.push(buildFrom.f + ': 빌드한 HTML의 YAML로 구한 주당가치가 원본과 다릅니다');
+        }
+      }
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+  if (bad.length) { fail++; say('어긋남', '빌드 표기: ' + bad.join(' / ')); }
+  else { pass++; say('일치', '빌드 표기: fixture ' + files.length + '개를 여러 줄 표기로 바꿔 쓴 글에서 숫자 배열 ' + lists + '개를 한 줄로 바꿨고 값이 같음. ' + buildFrom.f + '를 여러 줄 표기로 빌드한 HTML의 prob_alt와 주당가치가 원본과 같음'); }
 }
 
 console.log('');
