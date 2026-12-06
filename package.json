@@ -12,6 +12,7 @@
     "render": "node tools/render.js",
     "anchors": "node tools/anchors.js",
     "build": "node tools/build.js",
+    "index": ".venv/bin/python -I tools/make_index.py",
     "venv": "uv sync",
     "extract": ".venv/bin/python -I tools/extract.py"
   },

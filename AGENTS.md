@@ -16,7 +16,7 @@
 | `docs/가이드라인_참고.md` | 가이드라인에서 떼어 낸 참고 자료. 자주 하는 실수, 공식 모음, 용어집, 출처 표기 예시 | 필요할 때만 |
 | `docs/STATUS.md` | 현재 상태, 작업 이력, 보고서별 경위와 확인하지 못한 것, 미결 사항 | 해당 회사를 다시 다룰 때, 과거 결정의 이유가 필요할 때 |
 | `template/template.html` | 단독 템플릿. `<script id="engine">`에 엔진과 YAML 검사가, `<script id="ui">`에 화면 코드가 있다. 전체 보고서와 간이 보고서(`stage: brief`)를 모두 그린다 | 템플릿 수정 |
-| `tools/` | 명령줄 도구. `check.js`(검사), `regress.js`(회귀 검사), `build.js`(보고서 빌드), `extract.py`(원문을 텍스트로). 템플릿의 엔진 블록을 읽어 실행하며 계산 코드를 따로 두지 않는다 | 검증, 빌드 |
+| `tools/` | 명령줄 도구. `check.js`(검사), `regress.js`(회귀 검사), `build.js`(보고서 빌드), `make_index.py`(보고서 목록), `extract.py`(원문을 텍스트로). 템플릿의 엔진 블록을 읽어 실행하며 계산 코드를 따로 두지 않는다 | 검증, 빌드 |
 | `reports/` | 회사별 보고서 YAML. 이름은 `<종목명>_<기준분기>_<작성일>_<작성자>.yaml` (아래 "보고서 파일 이름") | 해당 회사 작업. 새 회사를 시작할 때 구성과 깊이의 참고로 한 개 |
 | `sources/<회사>/` | 사용자가 넣어 준 공시 자료와 원문 추출본(`extract/`). git에 올리지 않는다 | 해당 회사 작업 |
 | `../kvalue-collector/` | 자료 수집기. 이 저장소 밖의 별도 프로젝트다. 쓰는 법은 아래 "자료 수집" | 보고서 작성 |
@@ -24,7 +24,7 @@
 | `tests/fixtures/` | 검증용 YAML | 템플릿 수정 |
 | `tests/baseline.json` | 검증 기준값 | 템플릿 수정 |
 | `archive/` | 이전 화면 저장본, 원본 삼성전자 HTML, 개정안 원문 | 필요할 때만 |
-| `dist/` | YAML과 고정 템플릿으로 빌드한 보고서 HTML. git에 올리지 않는다 | 보고서 작성·갱신 후 빌드. 읽지 않는다 |
+| `dist/` | YAML과 고정 템플릿으로 빌드한 보고서 HTML과 보고서 목록(`index.html`). Nextcloud로 공유하는 폴더다. git에 올리지 않는다 | 보고서 작성·갱신 후 빌드. 읽지 않는다 |
 
 작업에 필요한 파일만 읽는다. 보고서를 쓸 때 `template/`과 `docs/DESIGN.md`는 읽지 않는다.
 
@@ -64,6 +64,7 @@
 | `npm run venv` | 파이썬 가상환경 `.venv/`를 만들고 `pyproject.toml`의 패키지를 `uv.lock`의 버전대로 설치한다 (`uv sync`). 이미 있으면 패키지만 맞춘다 |
 | `npm run extract -- <회사> <접수번호 \| pdf>…` | 공시 원문과 PDF를 `sources/<회사>/extract/`에 텍스트로 바꿔 둔다 (`.venv/bin/python -I tools/extract.py`) |
 | `npm run build -- reports/<파일>.yaml` | YAML을 넣은 단독 HTML을 `dist/`에 만든다. 검사를 통과하지 못하면 만들지 않는다. 간이 보고서도 같은 템플릿에 넣으며 계산기 없는 화면으로 열린다 |
+| `npm run index` | `dist/`의 HTML을 훑어 보고서 목록 `dist/index.html`을 만든다 (`.venv/bin/python -I tools/make_index.py`). 작성일과 기본 시나리오 주당가치를 보여 주며, 주당가치는 각 HTML에 든 엔진을 돌려 구한다. 맨 위에 둘 보고서는 `dist/pinned.txt`에 파일 이름을 적는다 |
 
 이 저장소의 파이썬 코드(`tools/*.py`와 작업 중에 쓰는 계산 스크립트)는 저장소의 가상환경 `.venv/`에 있는 파이썬(`.venv/bin/python -I`)으로만 실행한다. 시스템 파이썬, `uv run`, 수집기의 환경으로 실행하지 않는다. 가상환경이 없으면 `npm run venv`로 만들고, 패키지가 더 필요하면 `pyproject.toml`의 `dependencies`에 적은 뒤 다시 `npm run venv`를 돌리고 바뀐 `uv.lock`을 함께 커밋한다. 수집기의 명령(`kvc`, `from kvc import api`)만 아래처럼 수집기 폴더에서 그 프로젝트의 환경으로 실행한다.
 
