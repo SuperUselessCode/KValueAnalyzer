@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // 보고서 빌드. YAML을 템플릿에 넣은 단독 HTML을 dist/에 만든다.
-//   node tools/build.js reports/<종목명>_<기준분기>_<작성일>_<작성자>.yaml [-o dist/이름.html]
+//   node tools/build.js reports/<종목명>_<기준분기>_<작성일>_<작성자>.yaml [-o dist/이름.html] [--no-index]
 // YAML 검사를 통과하지 못하면 만들지 않는다. 간이 보고서(stage: brief)도 같은 템플릿에 넣는다 (계산기 없는 화면).
 // 만든 파일은 열자마자 보고서를 그린다. Chart.js, js-yaml, 아이콘 글꼴은 CDN에서 받으므로 인터넷이 필요하다.
+// dist/에 만들었으면 보고서 목록(dist/index.html)도 다시 만든다 (tools/make_index.py). 건너뛰려면 --no-index.
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const { ROOT, readTemplate, loadEngine, loadSpec, evaluate, round100, isBrief, validateBrief } = require('./lib');
 
-const args = process.argv.slice(2);
+const noIndex = process.argv.includes('--no-index');
+const args = process.argv.slice(2).filter(a => a !== '--no-index');
 const oi = args.indexOf('-o');
 const outArg = oi >= 0 ? args[oi + 1] : null;
 const file = args.find((a, i) => !a.startsWith('-') && (oi < 0 || i !== oi + 1));
 if (!file || (oi >= 0 && !outArg)) {
-  console.error('사용법: node tools/build.js <report.yaml> [-o dist/이름.html]');
+  console.error('사용법: node tools/build.js <report.yaml> [-o dist/이름.html] [--no-index]');
   process.exit(2);
 }
 
@@ -45,3 +48,16 @@ fs.writeFileSync(out, html);
 console.log('만들었습니다: ' + path.relative(process.cwd(), out) + ' (' + (Buffer.byteLength(html) / 1024).toFixed(1) + 'KB)');
 if (brief) console.log('간이 보고서입니다 (stage: brief). 계산기와 주당가치가 없습니다.');
 else console.log('입력 기본값 ' + VE.W(round100(res.base)) + ', ' + res.scenarios.map(x => x.name + ' ' + VE.W(x.value)).join(', '));
+
+// 보고서 목록. 목록을 만들지 못해도 보고서 빌드는 성공으로 둔다.
+if (!noIndex && path.dirname(out) === path.join(ROOT, 'dist')) {
+  const py = path.join(ROOT, '.venv', 'bin', 'python');
+  if (!fs.existsSync(py)) {
+    console.log('알림: .venv가 없어 보고서 목록(dist/index.html)을 고치지 않았습니다. `npm run venv` 뒤에 `npm run index`를 실행하세요.');
+  } else {
+    const r = spawnSync(py, ['-I', path.join('tools', 'make_index.py'), 'dist'], { cwd: ROOT, encoding: 'utf8' });
+    const text = ((r.stdout || '') + (r.stderr || '')).trim();
+    if (r.error || r.status !== 0) console.log('알림: 보고서 목록을 만들지 못했습니다. `npm run index`로 다시 실행해 보세요.' + (r.error ? ' ' + r.error.message : '') + (text ? '\n' + text : ''));
+    else if (text) console.log('목록: ' + text.split('\n').join('\n      '));
+  }
+}

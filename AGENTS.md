@@ -51,6 +51,7 @@
 - 간이 보고서를 전체 보고서로 이어 가면 `_brief`를 떼고 작성일을 고친다.
 - 다른 작성자의 보고서를 고칠 때는 이름의 작성자를 바꾸지 않고 `changelog`에 고친 사람과 내용을 적는다.
 - `npm run build`는 YAML과 같은 이름으로 HTML을 만들므로 YAML의 이름만 맞추면 된다.
+- `dist/`의 HTML을 지우거나 이름을 바꿨으면 `npm run index`로 보고서 목록을 다시 만든다. 빌드만 했으면 목록은 함께 고쳐진다.
 - 2026-11-30 전에 쓴 보고서 가운데 작성자를 기록으로 확인하지 못한 것은 옛 이름(`<회사>_<기준분기>.yaml`)으로 남아 있다. 목록은 `docs/STATUS.md`에 있다. 작성자가 확인되면 이 형식으로 바꾼다. `tests/fixtures/`의 검증용 YAML은 이 형식의 대상이 아니다.
 
 ## 명령
@@ -63,7 +64,7 @@
 | `npm run anchors -- industry "<업종>"` | 저장소에 둔 다모다란 기준값(업종 이익률, 매출 ÷ 투하자본, 베타, 자본비용)을 이름표와 함께 출력한다. `erp <나라>…`, `rating <이자보상배율>`, `list [낱말]`, `tariff <수입국> <품목번호>`(관세 기록)도 있다 |
 | `npm run venv` | 파이썬 가상환경 `.venv/`를 만들고 `pyproject.toml`의 패키지를 `uv.lock`의 버전대로 설치한다 (`uv sync`). 이미 있으면 패키지만 맞춘다 |
 | `npm run extract -- <회사> <접수번호 \| pdf>…` | 공시 원문과 PDF를 `sources/<회사>/extract/`에 텍스트로 바꿔 둔다 (`.venv/bin/python -I tools/extract.py`) |
-| `npm run build -- reports/<파일>.yaml` | YAML을 넣은 단독 HTML을 `dist/`에 만든다. 검사를 통과하지 못하면 만들지 않는다. 간이 보고서도 같은 템플릿에 넣으며 계산기 없는 화면으로 열린다 |
+| `npm run build -- reports/<파일>.yaml` | YAML을 넣은 단독 HTML을 `dist/`에 만든다. 검사를 통과하지 못하면 만들지 않는다. 간이 보고서도 같은 템플릿에 넣으며 계산기 없는 화면으로 열린다. `dist/`에 만들면 보고서 목록(`dist/index.html`)도 다시 만든다. 목록을 건너뛰려면 `--no-index`를 붙인다 |
 | `npm run index` | `dist/`의 HTML을 훑어 보고서 목록 `dist/index.html`을 만든다 (`.venv/bin/python -I tools/make_index.py`). 작성일과 기본 시나리오 주당가치를 보여 주며, 주당가치는 각 HTML에 든 엔진을 돌려 구한다. 맨 위에 둘 보고서는 `dist/pinned.txt`에 파일 이름을 적는다 |
 
 이 저장소의 파이썬 코드(`tools/*.py`와 작업 중에 쓰는 계산 스크립트)는 저장소의 가상환경 `.venv/`에 있는 파이썬(`.venv/bin/python -I`)으로만 실행한다. 시스템 파이썬, `uv run`, 수집기의 환경으로 실행하지 않는다. 가상환경이 없으면 `npm run venv`로 만들고, 패키지가 더 필요하면 `pyproject.toml`의 `dependencies`에 적은 뒤 다시 `npm run venv`를 돌리고 바뀐 `uv.lock`을 함께 커밋한다. 수집기의 명령(`kvc`, `from kvc import api`)만 아래처럼 수집기 폴더에서 그 프로젝트의 환경으로 실행한다.
