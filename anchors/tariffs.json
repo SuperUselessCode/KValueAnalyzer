@@ -5,6 +5,44 @@
   "entries": [
     {
       "importer": "미국",
+      "hs": "1902.30.00",
+      "item": "기타 파스타에 해당하는 즉석면의 대표 세번 (삼양식품 전체 제품의 실제 신고 분류 미확인)",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "9903.05.71 대상 한국산의 기본세율을 포함한 합계세율. HTSUS 1902.30.00의 일반 기본세율 6.4%, 한미 FTA 특혜 기본세율 0%. 예외 적용 여부에 따름",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "확정 변경 없음. 미국 무역대표부 2026년 11월 제안은 기존 세율을 고려한 최대 15%이며 2027년 1월 25일 공청회 예정",
+      "law": "HTSUS 1902.30.00 및 9903.05.71, 제99류 미국 주 52, 1974년 무역법 301조, 91 FR 47318",
+      "source": "미국 국제무역위원회 (https://hts.usitc.gov/search?query=1902.30.00), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm), 미국 세관 통관 지침 (https://content.govdelivery.com/bulletins/gd/USDHSCBP-421d887), 미국 무역대표부 제안 (https://ustr.gov/sites/default/files/files/Press/Releases/2026/Korea%20FRN.pdf)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-04",
+      "note": "회사 IR에 관세 환급이 있으나 해외 유통 계약의 최종 관세 부담, 품목별 과세가격·신고세번·특혜 자격은 미확인입니다.",
+      "used_by": ["삼양식품 2026Q3"],
+      "history": [
+        ["2026-02-24~2026-07-23", "예외 없는 제품의 122조 관세 10%", "91 FR 9339 (https://www.govinfo.gov/content/pkg/FR-2026-02-25/pdf/2026-03824.pdf)"]
+      ]
+    },
+    {
+      "importer": "미국",
+      "hs": "7607",
+      "item": "두께 0.2mm 이하의 알루미늄박 (삼아알미늄의 개별 신고 세번 미확인)",
+      "origin": "한국",
+      "rate": 50,
+      "basis": "제232조에 따른 통상 추가 관세. 포고 11021 부속서 I-A 및 HTSUS 제99류 주 16에 해당하는 알루미늄박은 수입 과세가격 전체에 적용",
+      "from": "2026-04-06",
+      "to": "",
+      "then": "2026년 6월·7월 후속 포고에서 제7607호 기본 세율의 한국산 인하 일정은 확인되지 않음",
+      "law": "미국 대통령 포고 11021, 11032, 11045와 HTSUS 제76·99류",
+      "source": "미국 관보 (https://www.federalregister.gov/d/2026-06960), 6월 후속 포고 (https://www.federalregister.gov/d/2026-11314), 7월 후속 포고 (https://www.federalregister.gov/d/2026-14990), 미국 국제무역위원회 (https://hts.usitc.gov/search?query=7607.11)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-04",
+      "note": "회사 제품의 실제 세번, 원산지와 용해·주조국, 직접 수입 과세가격 및 계약상 회사 부담률은 미확인입니다.",
+      "used_by": ["삼아알미늄 2026Q3"],
+      "history": []
+    },
+    {
+      "importer": "미국",
       "hs": "9021.90.81",
       "item": "기타 체내 이식 의료기기의 후보 세번 (엠아이텍 비혈관 스텐트의 신고 세번 미확인)",
       "origin": "한국",
