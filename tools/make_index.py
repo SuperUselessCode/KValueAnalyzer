@@ -267,6 +267,10 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>__TITLE__</title>
+<base id="base">
+<script>
+  document.getElementById('base').href = location.pathname.replace(/\\/$/, '') + '/';
+</script>
 <style>
 :root {
   color-scheme: light dark;
