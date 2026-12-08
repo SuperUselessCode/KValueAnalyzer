@@ -193,7 +193,7 @@ def run_engines(jobs):
 def value_html(v):
     if not v:
         return '<span class="val"></span>'
-    change = f'현재가 대비 {v["up"]}' if v.get("up") else "가치 0 이하"
+    change = f'분석일 종가 대비 {v["up"]}' if v.get("up") else "가치 0 이하"
     cls = "up" if v.get("above") else "down"
     return ('<span class="val"><span class="val-top">'
             f'<span class="val-label">{VALUE_LABEL}</span>'
