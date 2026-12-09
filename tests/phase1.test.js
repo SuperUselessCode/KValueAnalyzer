@@ -360,6 +360,15 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.match(doc.querySelector('#mcG').textContent, /표본 비율100.0%/);
   assert.match(doc.querySelector('#mcG').textContent, /실제 무손실/);
   assert.match(doc.querySelector('#mosS').textContent, /분포 중앙값 대비 현재 안전마진/);
+  const value = doc.getElementById('vC');
+  const revenue = doc.getElementById('in_rev0');
+  assert.equal(value.closest('.cd').nextElementSibling, revenue.closest('.g2'));
+  assert.equal(value.textContent, '9,000원');
+  revenue.value = '200';
+  revenue.dispatchEvent(new win.Event('input'));
+  assert.equal(value.textContent, '17,000원');
+  doc.querySelector('#btns button[data-s=""]').click();
+  assert.equal(value.textContent, '9,000원');
   const set = (id, value) => {
     const input = doc.getElementById(id);
     input.value = value;

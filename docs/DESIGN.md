@@ -122,6 +122,7 @@ button:hover{background:var(--bg-neutral)}
 | 입력 행 | `.ir` | 이름, 입력칸(96px), 단위의 3열. 근거는 묶음 아래 `.sm`으로 |
 | 강조 상자 | `.cd`에 `border-left:2px solid var(--border-accent); border-radius:0` | 한쪽 테두리에는 둥근 모서리를 쓰지 않는다 |
 | 강조 카드 | `.cd`에 `border:2px solid var(--border-accent)` | 3단 구성의 가운데 칸 |
+| 계산기 | 시나리오 버튼, 주당 내재가치 카드, `.g2` 입력 격자 | 시나리오 버튼 다음에 주당 내재가치를 놓는다. 매출·세금·자본비용 등 입력 묶음과 자본 브릿지는 그 아래에 둔다. 입력 중 위쪽 결과를 즉시 갱신한다. |
 | 큰 숫자 | `font-family:var(--font-voice); font-size:48px; font-weight:500` | 주당 내재가치 한 곳에만 |
 | 범례 | `.lg` 안에 `.sw` | 차트 위에 놓는다. 차트 자체 범례는 끈다 |
 | 오류, 경고 | `.er`, `color:var(--text-warning)` | 해당 입력 묶음 바로 아래 |
