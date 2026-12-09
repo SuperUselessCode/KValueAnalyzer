@@ -42,6 +42,14 @@ WEEKDAYS = "월화수목금토일"
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 YAML_RE = re.compile(r'<textarea\b[^>]*\bid="ya"[^>]*>(.*?)</textarea>', re.S)
 ENGINE_RE = re.compile(r'<script\b[^>]*\bid="engine"[^>]*>(.*?)</script>', re.S)
+PUBLICATION_RE = re.compile(r'<meta name="kvalue-publication" content="([^"]*)">')
+VALIDATION_LABEL = {
+    "PASS": "필수 검사 통과",
+    "CONDITIONAL": "조건부 가치",
+    "BRIEF": "기업분석 검사 통과",
+    "LEGACY": "구버전·신규 검증 미적용",
+    "UNVERIFIED": "발행 검사 미확인",
+}
 WRITTEN_RE = re.compile(r'^[ \t]+written:[ \t]*["\']?(\d{4}-\d{1,2}-\d{1,2})', re.M)
 DATE_RE = re.compile(r"\s*(\d{4})-(\d{1,2})-(\d{1,2})")
 
@@ -53,17 +61,26 @@ const CALL = [
   ';(function () {',
   'if (typeof VE === "undefined" || !VE.engine || !VE.flat) return null;',
   'var s = JSON.parse(__SPEC__);',
-  'if (VE.isBrief && VE.isBrief(s)) return null;',
-  'if (VE.validate) { var c = VE.validate(s); if (c && c.e && c.e.length) return null; }',
+  'var brief = VE.isBrief && VE.isBrief(s);',
+  'var c = VE.validate ? VE.validate(s) : null;',
+  'var state = "LEGACY";',
+  'if (c && c.e && c.e.length) return JSON.stringify({state: "UNVERIFIED"});',
+  'if (VE.modern && VE.modern(s)) {',
+  '  if (!c || !["PASS","CONDITIONAL"].includes(c.status) || __PUBLICATION__ !== VE.VER + ":" + c.status)',
+  '    return JSON.stringify({state: "UNVERIFIED"});',
+  '  state = brief ? "BRIEF" : c.status;',
+  '}',
+  'if (brief) return JSON.stringify({state});',
   'var p = VE.flat(s), r = VE.engine(s, p);',
   'if (!r || !isFinite(r.vc) || !(p.px > 0)) return null;',
-  'return JSON.stringify({value: VE.W(r.vc), up: r.vc > 0 ? VE.PC(r.vc / p.px - 1) : null,',
+  'return JSON.stringify({state, value: VE.W(r.vc), up: r.vc > 0 ? VE.PC(r.vc / p.px - 1) : null,',
   '  above: r.vc >= p.px, ratio: r.vc / p.px - 1});',
   '})()'
 ].join('\n');
 const out = jobs.map(function (job) {
   try {
-    const res = vm.runInNewContext(job.engine + '\n' + CALL, {__SPEC__: job.spec}, {timeout: 10000});
+    const res = vm.runInNewContext(job.engine + '\n' + CALL,
+      {__SPEC__: job.spec, __PUBLICATION__: job.publication}, {timeout: 10000});
     return res ? JSON.parse(res) : null;
   } catch (e) {
     return null;
@@ -160,7 +177,9 @@ def parse_report(text):
     e = ENGINE_RE.search(text)
     if spec is not None and e:
         try:
-            job = {"engine": e.group(1), "spec": json.dumps(spec, default=str, allow_nan=False)}
+            marker = PUBLICATION_RE.search(text)
+            job = {"engine": e.group(1), "spec": json.dumps(spec, default=str, allow_nan=False),
+                   "publication": marker.group(1) if marker else None}
         except (ValueError, TypeError):
             job = None
     return written, job
@@ -204,7 +223,7 @@ def value_html(v):
 ROW = """<li class="row" data-day="{day_key}" data-search="{search}">
 <a href="{href}">
 <span class="date"><span class="day">{day}</span><span class="weekday">{sub}</span></span>
-<span class="body"><span class="title">{title}<span class="badge">신규</span></span><span class="file">{rel}</span></span>
+<span class="body"><span class="title">{title}<span class="badge">신규</span></span><span class="file">{rel}{validation}</span></span>
 {value}
 <span class="size">{size}</span>
 </a>
@@ -239,6 +258,7 @@ def row_html(r, flat=False):
         sub=sub,
         title=html.escape(r["title"]),
         rel=html.escape(r["rel"]),
+        validation=html.escape(" · " + r["validation"]) if r["validation"] else "",
         value=value_html(r["value"]),
         size=r["size"],
     )
@@ -591,6 +611,7 @@ def main():
             "pin": pin_rank(rel, pins),
             "value": None,
             "ratio": None,
+            "validation": None,
         }
         reports.append(report)
         if yaml is None and YAML_RE.search(text):
@@ -602,7 +623,10 @@ def main():
     if yaml_needed:
         notice("PyYAML이 없어 주당가치를 표시하지 않습니다 (pip install pyyaml).")
     for report, result in zip(owners, run_engines(jobs)):
-        if isinstance(result, dict) and result.get("value"):
+        if not isinstance(result, dict):
+            continue
+        report["validation"] = VALIDATION_LABEL.get(result.get("state"))
+        if result.get("value"):
             ratio = result.get("ratio")
             report["value"] = result
             report["ratio"] = float(ratio) if isinstance(ratio, (int, float)) else float("-inf")

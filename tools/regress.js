@@ -107,7 +107,8 @@ for (const f of fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x) && !seen[x]).
 // 4. 빌드가 HTML에 넣는 YAML의 표기 (lib.js의 inlineNumberLists, build.js).
 // 줄마다 하이픈과 숫자만 이어지는 배열은 여는 경로의 개인정보 가림이 전화번호로 읽어 지운 일이 있어, 빌드가 한 줄 배열로 바꿔 넣는다.
 // fixture를 모두 여러 줄 표기로 바꿔 쓴 글(js-yaml의 dump)에서 숫자만 든 여러 줄 배열이 남지 않고 값이 같은지 보고,
-// 그 가운데 하나를 실제로 빌드해 HTML 안의 YAML과 계산값을 원본과 대조한다.
+// 그 가운데 구버전 원본 하나를 빌드해 HTML 안의 YAML과 계산값을 대조한다.
+// 여러 줄 배열이 든 현행 YAML의 실제 빌드는 tests/phase1.test.js에서 확인한다.
 {
   const same = (a, b) => { try { assert.deepStrictEqual(a, b); return true; } catch (e) { return false; } };
   const files = fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x)).sort();
@@ -125,14 +126,13 @@ for (const f of fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x) && !seen[x]).
     else if (!r.changed) bad.push(f + ': 여러 줄 표기로 바꿔 쓴 글에서 바꾼 배열이 없습니다');
     else if (!same(yaml.load(r.text), loaded.spec)) bad.push(f + ': 값이 달라졌습니다');
     else if (inlineNumberLists(r.text).changed) bad.push(f + ': 숫자만 든 여러 줄 배열이 남았습니다');
-    if (!buildFrom && !isBrief(loaded.spec) && Array.isArray(loaded.spec.analysis.prob_alt) && loaded.spec.analysis.prob_alt.length) buildFrom = { f, spec: loaded.spec, block };
+    if (!buildFrom && !isBrief(loaded.spec) && Array.isArray(loaded.spec.analysis.prob_alt) && loaded.spec.analysis.prob_alt.length) buildFrom = { f, spec: loaded.spec };
   }
   if (!buildFrom) bad.push('prob_alt가 있는 fixture가 없어 빌드 점검을 하지 못했습니다');
   else {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kvalue-regress-'));
     try {
-      const src = path.join(dir, 'multiline.yaml'), out = path.join(dir, 'multiline.html');
-      fs.writeFileSync(src, buildFrom.block);
+      const src = path.join(FIX, buildFrom.f), out = path.join(dir, 'multiline.html');
       const b = spawnSync(process.execPath, [path.join(__dirname, 'build.js'), src, '-o', out, '--no-index'], { encoding: 'utf8' });
       if (b.status !== 0) bad.push(buildFrom.f + ' 빌드 실패: ' + ((b.stderr || '') + (b.stdout || '')).trim().split('\n')[0]);
       else {
@@ -153,7 +153,7 @@ for (const f of fs.readdirSync(FIX).filter(x => /\.ya?ml$/.test(x) && !seen[x]).
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }
   if (bad.length) { fail++; say('어긋남', '빌드 표기: ' + bad.join(' / ')); }
-  else { pass++; say('일치', '빌드 표기: fixture ' + files.length + '개를 여러 줄 표기로 바꿔 쓴 글에서 숫자 배열 ' + lists + '개를 한 줄로 바꿨고 값이 같음. ' + buildFrom.f + '를 여러 줄 표기로 빌드한 HTML의 prob_alt와 주당가치가 원본과 같음'); }
+  else { pass++; say('일치', '빌드 표기: fixture ' + files.length + '개에서 숫자 배열 ' + lists + '개를 한 줄로 바꿨고 값이 같음. ' + buildFrom.f + '의 빌드 HTML과 구버전 원본의 prob_alt 및 주당가치가 같음'); }
 }
 
 console.log('');

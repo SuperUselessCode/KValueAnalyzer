@@ -1,0 +1,142 @@
+# 가상 A. 일정한 매출과 할인율로 독립 계산한 엔진·발행 계약 예제.
+template_version: 1.8
+meta: {company: 가상부품, code: "TEST", written: "2026-12-09", unit: 억원, base_year: 2025}
+model: {explicit_years: 1, cyclical: false}
+summary: ["가상부품은 부품을 납품합니다.", "기본 경로의 값은 {{base_value}}입니다."]
+sections:
+  - title: "1. 기업 개요"
+    blocks: [{p: "산업 장비에 넣는 부품을 제조해 완성품 업체에 판매합니다."}]
+  - title: "2. 사업 부문과 비즈니스 모델"
+    blocks: [{p: "납품 가격과 원가의 차이가 이익을 결정합니다."}]
+    link: [["가격 협상과 생산비", "m1,mn", "고객 협상력에 따라 변화"]]
+  - title: "3. 밸류체인"
+    blocks: [{p: "강재를 조달해 절삭하고 국내 공장으로 출하합니다."}]
+  - title: "4. 산업의 특징"
+    blocks: [{p: "고객이 대체 공급사를 비교할 수 있고 수요가 안정적입니다."}]
+    link: [["안정적인 수요", "g1,gr,s2c", "유지"]]
+  - title: "5. 경쟁 구도와 경제적 해자"
+    blocks: [{p: "확인된 해자가 없습니다. 고객이 대체 공급사를 고를 수 있습니다."}]
+    link: [["거래처가 공급사를 바꿀 수 있습니다", "roc", "유지"]]
+  - title: "6. 재무 분석"
+    blocks: [{p: "예제의 연간 손익과 투자 자본은 가상의 결산 자료를 따릅니다."}]
+  - title: "7. 자본배분, 주주환원, 지배구조"
+    blocks: [{p: "예제에서는 잉여현금흐름의 절반을 환원한다고 가정합니다."}]
+inputs:
+  계산:
+    - [rev0, 매출, 100, 억원, 1, A01]
+    - [g1, 첫해 성장률, 0, "%", 0.1, A02]
+    - [gr, 중기 성장률, 0, "%", 0.1, A02]
+    - [m1, 첫해 이익률, 10, "%", 0.1, A02]
+    - [mn, 정상 이익률, 10, "%", 0.1, A02]
+    - [s2c, 매출 대비 투하자본, 2, 배, 0.1, A02]
+    - [tax, 초기 세율, 20, "%", 0.1, A01]
+    - [taxT, 안정기 세율, 20, "%", 0.1, A02]
+    - [ic0, 투하자본, 70, 억원, 1, A01]
+    - [rf, 무위험이자율, 4, "%", 0.1, A01]
+    - [beta, 베타, 1, 배, 0.1, A02]
+    - [erp, 주식위험프리미엄, 6, "%", 0.1, A01]
+    - [betaT, 안정기 베타, 1, 배, 0.1, A02]
+    - [gT, 안정기 성장률, 0, "%", 0.1, A02]
+    - [roc, 안정기 투하자본이익률, 10, "%", 0.1, A02]
+    - [sc, 보통주, 1, 백만주, 0.1, A01]
+    - [px, 기준일 종가, 4000, 원, 1, A01]
+    - [days, 평가 시차, 0, 일, 1, A01]
+    - [T, 수렴 기간, 3, 년, 1, A02]
+    - [pay, 환원율, 50, "%", 1, A02]
+bridge:
+  rows:
+    - [cash, 현금, 10, 1, A01]
+    - [fin, 비영업자산, 0, 1, A01]
+    - [q4, 시점 조정, 0, 1, A01]
+    - [debt, 이자부부채, 0, -1, A01]
+    - [cb, 전환 상환금, 0, -1, A01]
+    - [pension, 퇴직급여 미적립분, 0, -1, A01]
+    - [mi, 비지배지분, 0, -1, A01]
+    - [div, 미지급 배당, 0, -1, A01]
+    - [opt, 스톡옵션, 0, -1, A01]
+scenarios:
+  - id: bear
+    name: 비관
+    when: "대체 공급사의 진입으로 판매 조건이 나빠지는 상태"
+    story: "판매 가격이 낮아져 장기 이익률이 떨어집니다."
+    long_run: "고객의 공급선 다변화가 정상 이익률을 낮춥니다."
+    set: {m1: 6, mn: 6}
+    basis: {m1: {ref: A02}, mn: {ref: A02}}
+  - {id: base, name: 기본, when: "현재 납품 조건이 유지되는 상태", story: "계약 조건이 유지됩니다.", set: {m1: 10, mn: 10}}
+  - id: bull
+    name: 낙관
+    when: "공정 개선으로 납품 마진이 개선되는 상태"
+    story: "수율 상승 효과가 유지됩니다."
+    set: {m1: 14, mn: 14}
+    basis: {m1: {ref: A02}, mn: {ref: A02}}
+analysis:
+  reverse_dcf: {var: mn, lo: -10, hi: 40, name: 정상 이익률, judge: false, note: "가상 계약에 대한 시장 인지도를 추정할 근거가 없습니다."}
+  sensitivity: {row: [mn, [-2, 0, 2]], col: [beta, [-0.1, 0, 0.1]]}
+  probability: {mode: omitted, reason: "구조 경로별 확률의 기저율을 확인할 수 없습니다."}
+  mc_note: "경로 내 분포를 정할 근거가 없습니다."
+  history:
+    years: [2020, 2021, 2022, 2023, 2024]
+    rev: [70, 80, 90, 100, 100]
+    op: [3.5, 6.4, -1.8, 9, 10]
+    base_group: consolidated
+    groups:
+      consolidated: {scope: "연결, 부품 사업", definition: "내부 거래 제거 후 매출·영업이익", roic: average_operating, ref: S1}
+    basis:
+      - {group: consolidated, months: 12, status: actual, ref: S1, nopat: 4.5, ic_open: 40, ic_close: 50}
+      - {group: consolidated, months: 12, status: actual, ref: S1, nopat: 4, ic_open: 45, ic_close: 55}
+      - {group: consolidated, months: 12, status: actual, ref: S1, nopat: -1.44, ic_open: 50, ic_close: 60}
+      - {group: consolidated, months: 12, status: actual, ref: S1, nopat: 7.2, ic_open: 55, ic_close: 65}
+      - {group: consolidated, months: 12, status: actual, ref: S1, nopat: 8, ic_open: 60, ic_close: 70}
+    benchmarks:
+      margin: {group: consolidated, kind: margin, years: [2020, 2021, 2022, 2023, 2024], ref: S1}
+      growth: {group: consolidated, kind: growth, years: [2021, 2022, 2023, 2024], ref: S1}
+  moat:
+    judgment: none
+    narrative: none
+    industry: 8
+    years: 5
+    margin_avg: 6
+    roic_years: 2
+    loss_years: 1
+    evidence: {group: consolidated, end: 2024, rf: 4, beta_u: 1, erp: 6, ref: S1}
+quality:
+  full_request: "회귀 시험용 평가 전체 분석 요청."
+  facts:
+    rev0: &verified {status: verified, ref: A01, at: "가상 결산 및 시세 표"}
+    ic0: *verified
+    tax: *verified
+    rf: *verified
+    erp: *verified
+    sc: *verified
+    px: *verified
+    cash: *verified
+    days: &verified_zero {status: verified, ref: A01, at: "가상 기준일과 브릿지", reason: "두 기준일이 일치하고 조정이 없습니다."}
+    q4: *verified_zero
+    fin: *verified_zero
+    debt: &not_applicable {status: not_applicable, ref: A01, at: "가상 결산의 청구권 명세", reason: "해당 잔액이 없습니다."}
+    cb: *not_applicable
+    pension: *not_applicable
+    mi: *not_applicable
+    div: *not_applicable
+    opt: *not_applicable
+    g1: &estimated {status: estimated, ref: A02, at: "가상 조건과 모형 산식", importance: immaterial, impact_reason: "가상 예제의 점 가정으로 범위는 경로에서 따로 다룹니다.", range_reason: "별도 확률이나 구간의 자료가 없습니다."}
+    m1: *estimated
+    gr: {<<: *estimated, history: growth}
+    mn: {<<: *estimated, history: margin}
+    s2c: *estimated
+    taxT: *estimated
+    beta: *estimated
+    betaT: *estimated
+    gT: *estimated
+    roc: *estimated
+    T: *estimated
+    pay: *estimated
+mos:
+  downside: {scenario_ref: A02}
+conclusion:
+  text: ["{{mos_basis}}와 {{mos_comparison}}를 함께 봅니다."]
+  limits: "가상 모형의 결과는 입력과 경로에 조건부입니다."
+sources: ["가상 연간 연결 결산·투하자본 및 이자율 표."]
+assumptions:
+  - [A01, 기준 수치, "가상 결산과 시세", "가상 주가·결산 표 및 청구권 명세", 가상]
+  - [A02, 경로, "안정적 수요", "공급 조건별 매출총이익률과 판매관리비의 가상 경로", 가상]

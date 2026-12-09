@@ -1,0 +1,441 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { test } = require('node:test');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const yaml = require('js-yaml');
+const { ROOT, loadEngine, loadSpec, evaluate, publication } = require('../tools/lib');
+
+const sample = path.join(__dirname, 'fixtures', 'phase1_sample.yaml');
+const { VE } = loadEngine();
+const original = loadSpec(sample).spec;
+const SEEDED = { mode: 'mixed', n: 5000, seed: 20261209, vars: [['mn', -3, 3]], ref: 'A02',
+  note: '가상 공정 변동으로 범위를 정했습니다. 변수 사이의 상관은 반영하지 않습니다.' };
+const fresh = edit => {
+  const spec = yaml.load(yaml.dump(original, { noRefs: true }));
+  edit?.(spec);
+  return spec;
+};
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, actual + ' ≠ ' + expected);
+const blocked = (s, rule) => {
+  const c = evaluate(VE, s);
+  assert.equal(c.status, 'BLOCK');
+  assert.ok(c.issues.some(i => i.rule === rule && i.severity === 'BLOCK' && i.path && i.message), JSON.stringify(c.issues));
+  assert.equal(c.base, undefined);
+};
+const claimRow = (s, key) => s.bridge.rows.find(r => r[0] === key);
+const uncertainty = {
+  status: 'unknown', ref: 'S1', at: '가상 채무 계약의 상환 조항',
+  reason: '결산 주석과 후속 계약 공시에서 상환액을 확인하지 못했습니다.',
+  importance: 'material', impact_reason: '상환액은 지분가치를 낮춥니다.',
+  anchor: 7, anchor_reason: '비교 가능한 계약의 잔액입니다.', range: [0, 20]
+};
+function debtUnknown(s, proof = uncertainty) {
+  claimRow(s, 'cb')[2] = null;
+  s.quality.facts.cb = { ...proof };
+}
+function brief(s, judgment = 'deferred', reason = 'moat_gate') {
+  s.stage = 'brief';
+  s.quality = { brief_reason: reason, brief_note: '기업분석 범위만 발행합니다.' };
+  for (const k of ['model', 'inputs', 'bridge', 'scenarios', 'mos']) delete s[k];
+  s.analysis = { history: s.analysis.history, moat: s.analysis.moat };
+  if (judgment === 'deferred') s.analysis.moat = { judgment, narrative: 'candidate', reason: '비교 범위가 이어지지 않습니다.' };
+  else s.analysis.moat.judgment = judgment;
+  s.sections = s.sections.slice(0, 5);
+  for (const x of s.sections) delete x.link;
+  s.sections[4].blocks = [{ p: '이 장은 가상 사업의 경쟁 구조를 설명합니다.' }];
+  s.summary = ['가상부품은 산업용 부품을 판매합니다.'];
+  s.conclusion.text = ['새로운 비교 자료가 확보되면 경쟁 우위 판단을 다시 확인합니다.'];
+  s.price_check = { pbr: null, net_cash_pct: 12, reasons: { pbr: '같은 기준일의 순자산을 확인할 수 없습니다.' } };
+  return s;
+}
+function direct(s) {
+  [20, 60, 20].forEach((p, i) => { s.scenarios[i].prob = p; });
+  s.analysis.probability = { mode: 'direct', horizon: '3년', ref: 'A02', reason: '가상 단일 조건의 기저율을 비교했습니다.',
+    partition: '한 계약에서 관찰하는 조건은 악화·유지·개선 가운데 한 구간에 속합니다.',
+    alternatives_reason: '별도 대안 벡터를 구할 자료가 없습니다.' };
+}
+const current = edit => fresh(s => {
+  s.template_version = VE.VER;
+  direct(s);
+  edit?.(s);
+});
+function events(s) {
+  s.catalysts = [['A', '역촉매', '고객 이탈', '이익률', '계약 갱신', '낮음', 'S1'],
+    ['B', '가치 변화형', '별도 공정 채택', '이익률', '설비 승인', '낮음', 'S1']];
+  s.scenarios[0].basis.mn.catalyst = 'A';
+  s.scenarios[2].basis.mn.catalyst = 'B';
+  s.scenarios.splice(2, 0, { id: 'both', name: '두 사건', when: '고객 이탈과 공정 채택이 함께 발생', story: '두 조건을 함께 반영합니다.',
+    set: { m1: 8, mn: 8 }, basis: { m1: { ref: 'A02' }, mn: { ref: 'A02' } } });
+  [12.75, 72.25, 2.25, 12.75].forEach((p, i) => { s.scenarios[i].prob = p; });
+  s.analysis.probability = { mode: 'events', horizon: '3년', ref: 'A02', reason: '각각 가상 기저율이 30% 미만입니다.',
+    dependence: 'independent', dependence_reason: '구매 담당 고객과 공정 투자 결정 주체가 서로 독립이라는 가상 전제입니다.',
+    events: ['A', 'B'].map(id => ({ id, band: 'low', ref: 'S1', reason: '가상 관측 횟수와 계약 기간을 대조했습니다.' })),
+    states: { bear: ['A'], base: [], both: ['A', 'B'], bull: ['B'] },
+    alternatives_reason: '대안 구간에 대한 추가 근거가 없습니다.' };
+}
+function directory(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kvalue-phase1-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+function write(dir, spec, name = 'trial') {
+  const file = path.join(dir, name + '.yaml');
+  fs.writeFileSync(file, yaml.dump(spec, { noRefs: true }));
+  return file;
+}
+const run = (tool, ...args) => spawnSync(process.execPath, [path.join(ROOT, 'tools', tool + '.js'), ...args], { encoding: 'utf8' });
+function build(file, output) {
+  const b = run('build', file, '-o', output, '--no-index');
+  assert.equal(b.status, 0, b.stderr);
+  return fs.readFileSync(output, 'utf8');
+}
+function rendered(t, html) {
+  const yamlJs = fs.readFileSync(path.join(ROOT, 'node_modules/js-yaml/dist/js-yaml.min.js'), 'utf8');
+  const vc = new VirtualConsole(), errors = [];
+  vc.on('jsdomError', e => errors.push(e));
+  html = html.replace(/<script src="[^"]*chart[^"]*"><\/script>/i, '')
+    .replace(/<script src="[^"]*js-yaml[^"]*"><\/script>/i, () => '<script>' + yamlJs + '</script>');
+  const dom = new JSDOM(html, { runScripts: 'dangerously', virtualConsole: vc,
+    beforeParse(win) { win.matchMedia = () => ({ matches: false }); win.TextEncoder = TextEncoder; } });
+  t.after(() => { dom.window.close(); assert.deepEqual(errors, []); });
+  return dom.window;
+}
+
+test('T01–T03: 미확인 금액, 검증한 0, 추정의 가치 영향', t => {
+  const base = evaluate(VE, original);
+  assert.equal(base.status, 'PASS');
+  const noClaim = fresh(s => {
+    s.inputs.계산.push(['nci', '비지배지분율', 10, '%', 1, 'A02']);
+    s.quality.facts.nci = { ...s.quality.facts.roc };
+    s.quality.facts.mi.handled_by = 'nci';
+  });
+  near(evaluate(VE, noClaim).base, 8200);
+  claimRow(noClaim, 'mi')[2] = 4;
+  blocked(noClaim, 'FACT_NA');
+  const unknown = fresh(s => debtUnknown(s));
+  const c = evaluate(VE, unknown);
+  assert.equal(c.status, 'CONDITIONAL');
+  near(c.base, 8300);
+  assert.deepEqual(c.impacts[0].results[0].equity.map(Math.round), [83, 90, 70]);
+  assert.deepEqual(c.impacts[0].results[0].per_share.map(Math.round), [8300, 9000, 7000]);
+  const zero = fresh(s => debtUnknown(s, { ...uncertainty, anchor: 0 }));
+  assert.equal(evaluate(VE, zero).status, 'CONDITIONAL');
+  const estimate = fresh(s => {
+    claimRow(s, 'cb')[2] = 7;
+    s.quality.facts.cb = { ...uncertainty, status: 'estimated' };
+  });
+  near(evaluate(VE, estimate).base, 8300);
+  delete estimate.quality.facts.cb.range;
+  blocked(estimate, 'FACT_RANGE');
+  for (const invalid of [null, '', NaN, Infinity]) blocked(fresh(s => { s.inputs.계산[0][2] = invalid; }), 'SCHEMA');
+  const unresolved = current(s => debtUnknown(s, { ...uncertainty, range: undefined }));
+  blocked(unresolved, 'FACT_RANGE');
+  const dir = directory(t), file = write(dir, unresolved);
+  const out = path.join(dir, 'failed.html');
+  assert.equal(run('build', file, '-o', out).status, 1);
+  assert.ok(!fs.existsSync(out));
+});
+
+test('T04–T06: 동일 분모, 연도와 범위의 검증, 재작성 및 외부 충격', () => {
+  const c = evaluate(VE, original);
+  const { recent, wacc } = c.history;
+  near(wacc, 10);
+  assert.deepEqual([recent.years, recent.roic_years, recent.loss_years], [5, 2, 1]);
+  near(recent.margin_avg, 6);
+  near(recent.rows[0].capital, 45);
+  near(recent.rows[0].roic, wacc);
+  blocked(fresh(s => { s.analysis.moat.roic_years = 3; }), 'MOAT_AGGREGATE');
+  for (const mix of [
+    h => { h.groups.separate = { ...h.groups.consolidated, scope: '별도' }; h.basis[0].group = 'separate'; },
+    h => { Object.assign(h.basis[0], { months: 8, status: 'annualized', reason: '8개월의 수치를 환산했습니다.' }); },
+    h => { h.groups.consolidated.roic = 'total_assets'; }
+  ]) {
+    const s = fresh(s => {
+      const h = structuredClone(s.analysis.history);
+      s.analysis.moat.evidence.history = h;
+      mix(h);
+    });
+    blocked(s, 'MOAT_UNVERIFIED');
+    s.analysis.moat = { judgment: 'deferred', narrative: 'candidate', reason: '서로 비교할 수 없습니다.', evidence: s.analysis.moat.evidence };
+    assert.equal(evaluate(VE, s).status, 'PASS');
+    assert.equal(evaluate(VE, s).history.recent, null);
+  }
+  blocked(fresh(s => { s.analysis.history.basis[1].months = 8; }), 'HISTORY_BENCHMARK');
+  const adjusted = fresh(s => {
+    const h = s.analysis.history;
+    h.years.unshift(2019);h.rev.unshift(60);h.op.unshift(2.4);
+    h.basis.unshift({ ...h.basis[0], nopat: 2, status: 'restated', reason: '인수 전 취득사업의 연간 수치와 내부 거래를 조정했습니다.' });
+    s.analysis.moat.excluded = [2022];
+    s.analysis.moat.evidence.exclusions = { 2022: { ref: 'S1', reason: '가상 산업 전체의 공급 차단 때문에 제외했습니다.' } };
+    Object.assign(s.analysis.moat, { margin_avg: 7.2, loss_years: 0 });
+  });
+  const a = evaluate(VE, adjusted);
+  assert.equal(a.status, 'PASS');
+  near(a.history.recent.margin_avg, 7.2);
+  near(a.history.unadjusted.margin_avg, 6);
+  assert.equal(a.history.unadjusted.loss_years, 1);
+  blocked(fresh(s => {
+    Object.assign(s.analysis.reverse_dcf, { judge: true, benchmark: 9, benchmark_id: 'margin' });
+  }), 'HISTORY_REVERSE');
+  const ten = fresh(s => {
+    const h = s.analysis.history;
+    h.years = Array.from({ length: 10 }, (_, i) => 2015 + i);
+    h.rev = h.years.map(() => 100);
+    h.op = h.years.map(() => 10);
+    h.basis = h.years.map(() => ({ ...h.basis[0], nopat: 8 }));
+    const mo = s.analysis.moat;
+    const peer = { scope: '같은 부품 사업', reason: '같은 제품을 파는 가상 경쟁사', ref: 'S1',
+      months: 12, status: 'actual', definition: 'operating_margin', years: h.years, margin: h.years.map(() => 8) };
+    Object.assign(mo, { judgment: 'wide', narrative: 'confirmed', margin_avg: 10, roic_years: 5, loss_years: 0, peer: 8,
+      confirm: { years: 10, roic_years: 10, loss_years: 0, peer_years: 10, peer_span: 10 } });
+    mo.evidence.peers = [{ ...peer, id: 'one' }, { ...peer, id: 'two' }];
+  });
+  const complete = evaluate(VE, ten);
+  assert.equal(complete.status, 'PASS');
+  assert.equal(complete.history.long.roic_years, 10);
+  assert.equal(complete.history.peer_years, 10);
+  ten.analysis.moat.confirm.peer_years = 9;
+  blocked(ten, 'MOAT_WIDE');
+});
+
+test('T07–T11, T20: 구조형 경로, 상태 분할, 확률 검증 및 생략', () => {
+  const c = evaluate(VE, original);
+  assert.equal(c.status, 'PASS');
+  assert.equal(c.noProb, true);
+  assert.ok(Number.isNaN(c.weighted));
+  near(c.base, 9000);
+  near(c.scenarios[0].value, 5800);
+  const complete = current(events), a = evaluate(VE, complete);
+  assert.equal(a.status, 'PASS');
+  near(a.weighted, 8964);
+  near(a.scenarios[2].value, 7400);
+  blocked(fresh(s => {
+    events(s);
+    s.scenarios.splice(2, 1);delete s.analysis.probability.states.both;
+    [15, 70, 15].forEach((x, i) => { s.scenarios[i].prob = x; });
+  }), 'EVENT_COVERAGE');
+  blocked(fresh(s => { events(s);s.analysis.probability.states.both = ['A']; }), 'EVENT_DUPLICATE');
+  const exclusive = fresh(s => {
+    events(s);s.analysis.probability.dependence = 'joint';
+    s.analysis.probability.dependence_reason = '한 번의 설비 경매에서 두 배타적 응찰 결과 중 하나만 발생합니다.';
+    [15, 70, 0, 15].forEach((x, i) => { s.scenarios[i].prob = x; });
+  });
+  assert.equal(evaluate(VE, exclusive).status, 'PASS');
+  for (const p of [-1, 101, 21, '20', null, undefined]) {
+    const s = current();
+    s.scenarios[0].prob = p;
+    blocked(s, 'PROBABILITY_VECTOR');
+  }
+  blocked(fresh(s => { direct(s);s.analysis.prob_alt = [[-1, 99, 2]]; }), 'PROBABILITY_ALT');
+  blocked(fresh(s => { events(s);s.catalysts[0][5] = '판단 불가'; }), 'EVENT_PROBABILITY');
+  blocked(fresh(s => { events(s);s.analysis.probability.events[0].prob = 15; }), 'EVENT_PROBABILITY');
+  blocked(fresh(s => { events(s);s.mos.downside.omitted_risk = '중요한 고객 도산 위험을 반영하지 못했습니다.'; }), 'PROBABILITY_UNCOVERED_RISK');
+  const omit = fresh(s => { events(s);for (const x of s.scenarios) delete x.prob;s.analysis.probability = original.analysis.probability; });
+  const n = evaluate(VE, omit);
+  assert.equal(n.status, 'PASS');
+  assert.equal(n.mc, null);
+  assert.ok(Number.isNaN(n.weighted));
+});
+
+test('1.9 전체 발행은 해자 통과와 사용자 요청 양쪽에서 확률을 요구한다', t => {
+  const dir = directory(t);
+  const out = path.join(dir, 'report.html');
+  for (const route of ['moat', 'full-request']) {
+    const report = current(s => {
+      if (route === 'moat') {
+        delete s.quality.full_request;
+        Object.assign(s.analysis.moat, { judgment: 'narrow', narrative: 'confirmed' });
+        s.analysis.moat.evidence.peer_reason = '가상 업종에 같은 제품을 파는 국내 상장 기업이 없습니다.';
+      }
+    });
+    const fullFile = write(dir, report, route);
+    const valid = run('check', fullFile, '--json');
+    assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+    const check = JSON.parse(valid.stdout);
+    assert.equal(check.status, 'PASS');
+    near(check.weighted, 9000);
+    const html = build(fullFile, out);
+
+    for (const s of report.scenarios) delete s.prob;
+    report.analysis.probability = original.analysis.probability;
+    const omitted = write(dir, report, route + '-omitted');
+    const invalid = run('check', omitted, '--json');
+    assert.equal(invalid.status, 1);
+    assert.ok(JSON.parse(invalid.stdout).issues.some(i => i.rule === 'PROBABILITY_REQUIRED' && i.severity === 'BLOCK'));
+    const blockedBuild = run('build', omitted, '-o', out);
+    assert.equal(blockedBuild.status, 1);
+    assert.match(blockedBuild.stderr, /PROBABILITY_REQUIRED/);
+    assert.equal(fs.readFileSync(out, 'utf8'), html);
+  }
+  blocked(current(s => { delete s.scenarios[0].prob; }), 'PROBABILITY_VECTOR');
+  blocked(current(s => { s.analysis.probability.mode = 'omitted'; }), 'PROBABILITY_REQUIRED');
+  blocked(current(s => { delete s.analysis.probability; }), 'PROBABILITY_BASIS');
+  blocked(current(s => {
+    for (const scenario of s.scenarios) delete scenario.prob;
+    delete s.analysis.probability;
+  }), 'PROBABILITY_REQUIRED');
+  blocked(current(s => { s.inputs.계산.find(r => r[0] === 'sc')[2] = 1e-303; }), 'PROBABILITY_VALUE');
+  const legacy = write(dir, original, 'copied-1.8');
+  assert.ok(JSON.parse(run('check', legacy, '--json').stdout).issues.some(i => i.rule === 'LEGACY_CHANGED'));
+  assert.equal(run('build', legacy, '-o', out).status, 1);
+  assert.equal(publication(VE, sample, loadSpec(sample)).noProb, true);
+  assert.equal(publication(VE, sample, { spec: fresh(direct) }).issues[0].rule, 'LEGACY_CHANGED');
+});
+
+test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하방 비교', () => {
+  const s = fresh(spec => {
+    direct(spec);spec.analysis.monte_carlo = SEEDED;
+    spec.inputs.계산.find(r => r[0] === 'px')[2] = 3000;
+  });
+  const c = evaluate(VE, s);
+  assert.equal(c.status, 'PASS');
+  assert.equal(c.downside.type, 'model');
+  near(c.mc.above, 1);
+  near(c.downside.mos, 1 - c.p.px / c.mc.p50);
+  assert.deepEqual(VE.mcRun(s, c.p, SEEDED.seed), VE.mcRun(s, c.p, SEEDED.seed));
+  const bad = fresh(spec => { direct(spec);spec.analysis.monte_carlo = { ...SEEDED, vars: [['s2c', -100, 1]] }; });
+  const v = evaluate(VE, bad);
+  assert.equal(v.mc, null);
+  assert.ok(v.issues.some(i => i.rule === 'MC_SAMPLES'));
+  const negative = fresh(spec => {
+    direct(spec);spec.analysis.monte_carlo = SEEDED;
+    claimRow(spec, 'cb')[2] = 200;
+    spec.quality.facts.cb = { ...spec.quality.facts.cash };
+  });
+  const n = evaluate(VE, negative);
+  assert.ok(n.mc.p50 < 0);
+  assert.equal(n.downside.type, undefined);
+  const conditional = fresh(spec => { spec.analysis.monte_carlo = { ...SEEDED, mode: 'base', n: 200 }; });
+  const b = evaluate(VE, conditional);
+  assert.equal(b.mc.mode, 'base');
+  assert.equal(b.downside.type, 'scenario');
+  near(b.downside.criterion, 1 - 5800 / 9000);
+  near(b.downside.mos, 1 - 4000 / 9000);
+  conditional.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.';
+  const omitted = evaluate(VE, conditional);
+  assert.equal(omitted.mc, null);
+  assert.match(omitted.downside.reason, /고객 도산/);
+});
+
+test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패값 제거', t => {
+  const dir = directory(t);
+  const out = path.join(dir, 'report.html');
+  const full = current(s => {
+    s.analysis.monte_carlo = SEEDED;
+    s.analysis.prob_alt = [[30, 50, 20], [10, 60, 30]];
+    s.analysis.probability.alt_refs = ['A02', 'A02'];
+  });
+  const fullFile = write(dir, full, 'full');
+  const html = build(fullFile, out);
+  assert.match(html, /kvalue-publication" content="1.9:PASS"/);
+  assert.match(html, /\[30, 50, 20\]/);
+  const win = rendered(t, html), doc = win.document;
+  assert.match(doc.querySelector('#mcG').textContent, /표본 비율100.0%/);
+  assert.match(doc.querySelector('#mcG').textContent, /실제 무손실/);
+  assert.match(doc.querySelector('#mosS').textContent, /분포 중앙값 대비 현재 안전마진/);
+  const set = (id, value) => {
+    const input = doc.getElementById(id);
+    input.value = value;
+    for (const event of ['input', 'change']) input.dispatchEvent(new win.Event(event));
+  };
+  set('pr_bear', '-1');
+  assert.equal(doc.querySelector('#wV').textContent, 'N/A');
+  assert.equal(doc.querySelector('#palt').textContent, '');
+  assert.match(doc.querySelector('#mcG').textContent, /^N\/A/);
+  set('pr_bear', '25');set('pr_base', '55');
+  assert.match(doc.querySelector('#probState').textContent, /사용자 확률 가정/);
+  set('in_sc', '');
+  assert.equal(doc.querySelector('#vC').textContent, 'N/A');
+  assert.equal(doc.querySelector('[data-k="base_value"]').textContent, 'N/A');
+  assert.equal(doc.querySelector('#forecastChart').hidden, true);
+
+  const invalidFull = current(s => debtUnknown(s, { ...uncertainty, range: undefined }));
+  const file = write(dir, invalidFull);
+  const check = run('check', file, '--json');
+  const report = JSON.parse(check.stdout);
+  const index = path.join(dir, 'index.html');
+  fs.writeFileSync(index, '기존 목록');
+  assert.equal(check.status, 1);
+  assert.equal(report.status, 'BLOCK');
+  assert.equal(report.base, undefined);
+  assert.ok(report.issues.some(i => i.rule === 'FACT_RANGE'));
+  const fail = run('build', file, '-o', out);
+  assert.equal(fail.status, 1);
+  assert.match(fail.stderr, /기존 HTML은 이전 결과/);
+  assert.equal(fs.readFileSync(out, 'utf8'), html);
+  assert.equal(fs.readFileSync(index, 'utf8'), '기존 목록');
+
+  const briefFile = write(dir, brief(invalidFull), 'business');
+  const briefHtml = build(briefFile, path.join(dir, 'brief.html'));
+  const short = rendered(t, briefHtml).document;
+  assert.match(short.querySelector('#rep').textContent, /판단 유보/);
+  assert.match(short.querySelector('#rep').textContent, /N\/A/);
+  assert.equal(short.querySelector('#vC'), null);
+  const baseMc = rendered(t, build(sample, path.join(dir, 'legacy-1.8.html'))).document;
+  assert.match(baseMc.querySelector('a[href="#probabilityReason"]').closest('.mc').textContent, /확률가중 주당가치미산출/);
+  assert.ok(baseMc.querySelector('#probabilityReason').nextElementSibling.textContent.includes(original.analysis.probability.reason));
+  const oldConditional = fresh(s => { s.analysis.monte_carlo = { ...SEEDED, mode: 'base', n: 200 }; });
+  baseMc.querySelector('#ya').value = yaml.dump(oldConditional);
+  baseMc.querySelector('#reb').click();
+  assert.match(baseMc.querySelector('#rep').textContent, /기본 경로 조건부 분포/);
+  assert.match(baseMc.querySelector('#mosS').textContent, /시나리오 기반 안전마진 기준/);
+  assert.doesNotMatch(baseMc.querySelector('#mosS').textContent, /모형 기반 안전마진 기준/);
+
+  const noMetrics = current(s => {
+    debtUnknown(s);
+    s.quality.facts.q4 = { status: 'estimated', ref: 'A01', at: '가상 현금흐름표', range: [0, 2],
+      importance: 'material', impact_reason: '연말 현금이 주주 몫을 바꿉니다.' };
+    s.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.';
+  });
+  const noMetricsFile = write(dir, noMetrics, 'no-metrics');
+  const noMetricsCheck = JSON.parse(run('check', noMetricsFile, '--json').stdout);
+  assert.equal(noMetricsCheck.issues.filter(i => i.rule === 'FACT_RANGE' && i.severity === 'WARN').length, 2);
+  assert.equal(noMetricsCheck.status, 'CONDITIONAL');
+  near(noMetricsCheck.weighted, 8300);
+  const noMetricsDoc = rendered(t, build(noMetricsFile, path.join(dir, 'no-metrics.html'))).document;
+  assert.doesNotMatch(noMetricsDoc.querySelector('#verr').textContent, /quality\.facts\.(cb|q4)\b|범위 양 끝/);
+  assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, /2개 입력/);
+  assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, 3);
+  assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
+  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /안전마진 기준 비교미산출/);
+  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /확률가중 가치 대비/);
+  assert.doesNotMatch(noMetricsDoc.querySelector('#mosG').textContent, /모형 기반 안전마진 기준|N\/A/);
+  assert.match(noMetricsDoc.querySelector('#mosS').textContent, /가상 고객 도산/);
+
+  blocked(fresh(s => { brief(s);s.analysis.moat.margin_avg = 7; }), 'MOAT_UNVERIFIED');
+  blocked(fresh(s => { brief(s);s.sections.splice(0, 1); }), 'SECTIONS');
+  assert.equal(evaluate(VE, fresh(s => brief(s, 'none'))).status, 'PASS');
+  const unsupported = fresh(s => {
+    brief(s, 'narrow', 'model_unsupported');
+    s.analysis.moat.narrative = 'confirmed';
+    s.analysis.moat.evidence.peer_reason = '가상 업종에 연결 범위가 같은 상장 기업이 없습니다.';
+  });
+  assert.equal(evaluate(VE, unsupported).status, 'PASS');
+  blocked(fresh(s => { delete s.quality.full_request; }), 'MOAT_GATE');
+  blocked(fresh(s => { s.quality.pass = true; }), 'SELF_CERTIFICATION');
+  blocked(fresh(s => { delete s.quality; }), 'QUALITY');
+  const bypass = write(dir, fresh(s => { s.template_version = 1.7; }), 'bypass');
+  assert.equal(run('build', bypass, '-o', out).status, 1);
+  assert.ok(JSON.parse(run('check', bypass, '--json').stdout).issues.some(i => i.rule === 'LEGACY_CHANGED'));
+  const legacy = path.join(__dirname, 'fixtures', 'brief_sample.yaml');
+  assert.equal(publication(VE, legacy, loadSpec(legacy)).status, 'LEGACY');
+  const prior = build(legacy, path.join(dir, 'legacy.html'));
+  assert.match(rendered(t, prior).document.querySelector('#publicationStatus').textContent, /구버전·신규 검증 미적용/);
+});
+
+test('T18: 현행 문서와 자리표시자의 산출 조건 일치', () => {
+  const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
+  const guide = read('docs/가이드라인.md');
+  const schema = read('docs/SCHEMA.md');
+  const instructions = read('AGENTS.md');
+  assert.match(schema, /\{\{mos_basis\}\}.*\{\{mos_comparison\}\}/);
+  for (const doc of [guide, read('docs/DESIGN.md'), read('docs/가이드라인_참고.md')]) {
+    assert.match(doc, /모형 기반 안전마진 기준/);
+  }
+  assert.match(guide, /모든 전체 보고서에서 각 상태의 확률과 확률가중 주당가치를 산출한다/);
+  assert.doesNotMatch(guide, /확률을 전부 생략|간격의 절반|0과 "\(미확인\)"/);
+  assert.doesNotMatch(instructions, /개발명세서_Phase1|개선_Backlog/);
+});

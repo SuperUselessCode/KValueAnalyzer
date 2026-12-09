@@ -8,7 +8,7 @@
   },
   "scripts": {
     "check": "node tools/check.js",
-    "test": "node tools/regress.js && node tools/render.js",
+    "test": "node tools/regress.js && node --test tests/phase1.test.js && node tools/render.js",
     "render": "node tools/render.js",
     "anchors": "node tools/anchors.js",
     "build": "node tools/build.js",

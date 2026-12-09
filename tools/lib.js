@@ -3,8 +3,10 @@
 // 계산 코드를 이 폴더에 복사해 두지 않는다.
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('crypto');
 const yaml = require('js-yaml');
 const assert = require('assert');
+const legacyReports = require('./legacy-reports.json');
 
 const ROOT = path.join(__dirname, '..');
 const TEMPLATE = path.join(ROOT, 'template', 'template.html');
@@ -21,7 +23,12 @@ function loadEngine(file = TEMPLATE) {
 
 // YAML 파일을 읽어 { text, spec } 또는 { text, error }를 돌려준다.
 function loadSpec(file) {
-  const text = fs.readFileSync(file, 'utf8');
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (e) {
+    return { error: 'YAML을 열 수 없습니다. 파일 경로를 확인하세요. ' + e.message };
+  }
   try {
     return { text, spec: yaml.load(text) };
   } catch (e) {
@@ -32,12 +39,15 @@ function loadSpec(file) {
 // 검사와 계산을 한 번에 한다. 화면의 계산기가 처음 열렸을 때와 같은 값이다.
 function evaluate(VE, spec) {
   const check = VE.validate(spec);
-  const out = { errors: check.e, warnings: check.w };
-  if (check.e.length) return out;
+  const { e: errors, w: warnings, distribution, ...result } = check;
+  const out = { errors, warnings, ...result };
+  if (errors.length || isBrief(spec)) return out;
   const p = VE.flat(spec);
   const r = VE.engine(spec, p);
   if (!r) {
     out.errors = ['입력 기본값으로 계산할 수 없습니다. 안정기 자본비용이 영구성장률보다 큰지, s2c·roc·sc·px가 0보다 큰지, days가 0 이상인지 확인하세요.'];
+    out.issues.push({ rule: 'DCF_INVALID', severity: 'BLOCK', path: 'inputs', message: out.errors[0] });
+    out.status = 'BLOCK';
     return out;
   }
   const sv = VE.scen(spec, p);
@@ -53,7 +63,43 @@ function evaluate(VE, spec) {
   out.impliedAlt = VE.arr(spec.analysis.reverse_dcf.alt).map(a => Object.assign({ label: a.label }, VE.impliedX(spec, p, a)));
   out.implied = VE.implied(spec, p);
   out.calcWarnings = VE.warnings(spec, p, r);
+  out.mc = distribution ? { p10: distribution.p10, p50: distribution.p50, p90: distribution.p90, above: distribution.above,
+    mode: VE.mcMix(spec) ? 'mixed' : 'base' } : null;
   return out;
+}
+
+// 발행용 검사. 파일 경로·원본 지문을 확인할 수 없는 브라우저에서는 공통 엔진 검사만 실행한다.
+function publication(VE, file, loaded) {
+  const failed = (rule, path, message) => ({ status: 'BLOCK', scope: isBrief(loaded.spec) ? 'brief' : 'full',
+    issues: [{ rule, severity: 'BLOCK', path, message }], errors: [message], warnings: [] });
+  if (loaded.error) return failed('YAML', 'yaml', loaded.error);
+  const { spec } = loaded;
+  if (spec && spec.template_version !== VE.VER) {
+    const rel = path.relative(ROOT, fs.realpathSync(file)).split(path.sep).join('/');
+    const digest = createHash('sha256').update(JSON.stringify(spec)).digest('hex');
+    if (!Object.hasOwn(legacyReports, rel) || legacyReports[rel] !== digest) {
+      return failed('LEGACY_CHANGED', 'template_version', '새 파일이나 내용이 바뀐 보고서는 최신 스키마 '+VE.VER+'과 필수 근거를 사용하세요.');
+    }
+  }
+  const res = evaluate(VE, spec);
+  if (res.errors.length || isBrief(spec)) return res;
+  const seg = segmentsCheck(VE, spec, res.p);
+  res.segments = seg;
+  if (VE.modern(spec) && seg) {
+    const add = (rule, message, severity) => {
+      res.issues.push({ rule, severity, path: 'analysis.segments', message });
+      (severity === 'BLOCK' ? res.errors : res.warnings).push(message);
+    };
+    const scope = spec.analysis.segments_scope;
+    const sourceIds = spec.sources.map((_, i) => 'S' + (i + 1));
+    if (!scope || scope.group !== spec.analysis.history?.base_group || !scope.group || typeof scope.reconciliation !== 'string' ||
+      !scope.reconciliation.trim() || !(sourceIds.includes(scope.ref) || VE.arr(spec.assumptions).some(a => a?.[0] === scope.ref && a[3]))) {
+      add('SEGMENT_SCOPE', '같은 사업 범위의 부문표를 사용하고 연결 범위·내부거래 조정과 그 출처를 기록하세요.', 'BLOCK');
+    }
+    for (const [i, message] of seg.issues.entries()) add('SEGMENT_RECONCILIATION', message, seg.blocking?.includes(i) ? 'BLOCK' : 'WARN');
+  }
+  if (res.errors.length) return { status: 'BLOCK', scope: res.scope, issues: res.issues, errors: res.errors, warnings: res.warnings };
+  return res;
 }
 
 const round100 = v => Math.round(v / 100) * 100;
@@ -65,7 +111,7 @@ const isNum = v => typeof v === 'number' && isFinite(v);
 let engineOnce = null;
 function validateBrief(spec) {
   engineOnce = engineOnce || loadEngine().VE;
-  const c = engineOnce.validateBrief(spec);
+  const c = engineOnce.validate(spec);
   return { errors: c.e, warnings: c.w };
 }
 
@@ -101,11 +147,12 @@ function moatDefault(mo) {
 function segmentsCheck(VE, spec, p) {
   const S = spec.analysis && spec.analysis.segments;
   if (S === undefined) return null;
-  const k = spec.model.explicit_years, cyc = spec.model.cyclical, H = Math.max(5, k), issues = [];
+  const k = spec.model.explicit_years, cyc = spec.model.cyclical, H = Math.max(5, k), issues = [], blocking = [];
+  const block = msg => { blocking.push(issues.length); issues.push(msg); };
   const numA = a => Array.isArray(a) && a.length === k && a.every(isNum);
   if (!Array.isArray(S) || S.length < 2 || S.some(x => !x || typeof x.name !== 'string' || !(x.rev0 > 0) || !numA(x.g) || !numA(x.m) || !isNum(x.gr) || !isNum(x.mn) || !(x.s2c > 0) || !(x.beta_u > 0)))
-    return { issues: ['analysis.segments의 모양이 다릅니다. 사업을 둘 이상 적고, 사업마다 {name, rev0, g: [명시 연도 수만큼], m: [명시 연도 수만큼], gr, mn, s2c, beta_u}를 적습니다 (SCHEMA.md 6.6절). 명시 연도는 ' + k + '년입니다.'] };
-  if (k !== 5) issues.push('부문표를 쓰는 보고서는 model.explicit_years를 5로 둡니다 (지금 ' + k + '). 1~5년차는 사업별 경로를 합친 값을, 그 뒤는 5년차 매출 비중으로 가중한 값을 씁니다 (가이드라인 7.11절).');
+    return { issues: ['analysis.segments의 모양이 다릅니다. 사업을 둘 이상 적고, 사업마다 {name, rev0, g: [명시 연도 수만큼], m: [명시 연도 수만큼], gr, mn, s2c, beta_u}를 적습니다 (SCHEMA.md 6.6절). 명시 연도는 ' + k + '년입니다.'], blocking: [0] };
+  if (k !== 5) block('부문표를 쓰는 보고서는 model.explicit_years를 5로 둡니다 (지금 ' + k + '). 1~5년차는 사업별 경로를 합친 값을, 그 뒤는 5년차 매출 비중으로 가중한 값을 씁니다 (가이드라인 7.11절).');
   // 사업별 경로. 엔진과 같은 규칙이다: 명시 연도 뒤 5년차까지는 gr로 자라고 이익률은 mn으로 선형 수렴한다.
   const paths = S.map(x => {
     let rev = x.rev0; const rows = [];
@@ -137,7 +184,7 @@ function segmentsCheck(VE, spec, p) {
   cmp('rev0', blend.rev0, 0.011, 2);
   for (let y = 1; y <= k; y++) { cmp('g' + y, blend['g' + y], 0.011, 2); cmp('m' + y, blend['m' + y], 0.011, 2); }
   cmp('gr', blend.gr, 0.011, 2); cmp('mn', blend.mn, 0.011, 2); cmp('s2c', blend.s2c, 0.011, 2); cmp('beta', blend.beta, 0.026, 2);
-  if (off.length) issues.push('부문표에서 구한 연결 입력값과 inputs가 다릅니다: ' + off.join(', ') + '. 부문표를 고치거나 입력값을 다시 구합니다. 일부러 달리 뒀으면 사유를 가정표에 적습니다 (가이드라인 7.11절).');
+  if (off.length) block('부문표에서 구한 연결 입력값과 inputs가 다릅니다: ' + off.join(', ') + '. 부문표와 연결 입력값을 같은 기준으로 조정하고 가정표에 근거를 적으세요 (가이드라인 7.11절).');
   // 사업별 영업가치. 사업의 베타만 바꾸고 나머지(세율, 무위험이자율, 안정기 베타, 영구성장률, 안정기 투하자본이익률)는 연결 입력값을 쓴다.
   // 연도별 추가 투자(xre)는 사업에 나눌 수 없으므로 양쪽에서 뺀다.
   const base = Object.assign({}, p); for (let y = 1; y <= 10; y++) delete base['xre' + y];
@@ -147,10 +194,10 @@ function segmentsCheck(VE, spec, p) {
     for (let y = 1; y <= k; y++) { q['g' + y] = x.g[y - 1]; q['m' + y] = x.m[y - 1]; }
     const r = VE.engine(spec, q); return r ? r.opb : null;
   });
-  if (!rc || vals.some(v => v === null)) { issues.push('부문표의 값으로 사업별 영업가치를 계산할 수 없습니다. 사업별 매출 대비 투하자본과 베타를 확인하세요.'); return { issues, blend }; }
+  if (!rc || vals.some(v => v === null)) { block('부문표의 값으로 사업별 영업가치를 계산할 수 없습니다. 사업별 매출 대비 투하자본과 베타를 확인하세요.'); return { issues, blend, blocking }; }
   const total = vals.reduce((a, b) => a + b, 0), diff = rc.opb / total - 1;
   if (Math.abs(diff) > 0.05) issues.push('연결 입력값으로 구한 영업가치가 사업별 영업가치의 합과 ' + VE.F(diff * 100, 1) + '% 다릅니다 (기준 5%). 한 엔진에 섞어 넣은 왜곡이 크므로 사용자에게 알리고 한계에 적습니다 (가이드라인 7.11절).');
-  return { issues, blend, rows: S.map((x, i) => ({ name: x.name, value: vals[i], share: vals[i] / total })), sum: total, consolidated: rc.opb, diff };
+  return { issues, blocking, blend, rows: S.map((x, i) => ({ name: x.name, value: vals[i], share: vals[i] / total })), sum: total, consolidated: rc.opb, diff };
 }
 
 // 증분 이익률 (가이드라인 7.3절, SCHEMA.md 6.6절): 영업이익 증가분 ÷ 매출 증가분.
@@ -165,16 +212,23 @@ function incStep(label, rev0, op0, rev1, op1) {
   const growth = (rev1 / rev0 - 1) * 100;
   return { label, growth, margin_from: op0 / rev0 * 100, margin_to: op1 / rev1 * 100, inc: Math.abs(growth) >= INC_MIN_GROWTH ? (op1 - op0) / (rev1 - rev0) * 100 : null };
 }
-function incrementalMargin(spec, p, r) {
+function incrementalMargin(spec, p, r, VE) {
   const out = { min_growth: INC_MIN_GROWTH, issues: [], projected: null, history: null };
   const by = spec.meta.base_year, H = spec.analysis && spec.analysis.history;
   let hist = null;
   if (H !== undefined) {
     const n = H && Array.isArray(H.years) ? H.years.length : 0;
+    const modern = VE && VE.modern(spec);
     const okShape = n >= 2 && H.years.every((y, i) => Number.isInteger(y) && (i === 0 || y > H.years[i - 1]))
       && Array.isArray(H.rev) && H.rev.length === n && H.rev.every(v => isNum(v) && v > 0)
       && Array.isArray(H.op) && H.op.length === n && H.op.every(isNum);
-    if (!okShape) out.issues.push('analysis.history의 모양이 다릅니다. {years: [연도…], rev: [매출…], op: [영업이익…]}로 적습니다. 세 배열의 길이가 같고 연도는 오름차순, 매출은 0보다 커야 합니다 (SCHEMA.md 6.6절).');
+    if (modern) {
+      const rows = H.years.map((year, i) => ({ ...H.basis[i], year, rev: H.rev[i], op: H.op[i] }));
+      const eligible = rows.filter(x => VE.comparable(x, H.base_group) && !spec.analysis.moat.excluded?.includes(x.year));
+      const start = eligible.findLastIndex((x, i) => i > 0 && x.year !== eligible[i - 1].year + 1);
+      const selected = eligible.slice(Math.max(0, start));
+      if (selected.length) hist = { years: selected.map(x => x.year), rev: selected.map(x => x.rev), op: selected.map(x => x.op) };
+    } else if (!okShape) out.issues.push('analysis.history의 모양이 다릅니다. {years: [연도…], rev: [매출…], op: [영업이익…]}로 적습니다. 세 배열의 길이가 같고 연도는 오름차순, 매출은 0보다 커야 합니다 (SCHEMA.md 6.6절).');
     else hist = H;
   }
   // 기준 연도의 영업이익. history의 마지막 해가 기준 연도이고 그 매출이 rev0와 1% 안에서 같을 때만 1년차를 잇는다.
@@ -191,7 +245,7 @@ function incrementalMargin(spec, p, r) {
   const first = op0 === null ? 1 : 0, steps = [];
   for (let y = first + 1; y <= 10; y++) steps.push(step(y - 1, y, by + y));
   out.projected = { linked: op0 !== null, why, steps, y1_5: step(first, 5, (by + first) + '→' + (by + 5)), y6_10: step(5, 10, (by + 5) + '→' + (by + 10)) };
-  if (hist) {
+  if (hist && hist.years.length>=2) {
     const hs = [], n = hist.years.length;
     for (let i = 1; i < n; i++) if (hist.years[i] === hist.years[i - 1] + 1) hs.push(incStep(hist.years[i], hist.rev[i - 1], hist.op[i - 1], hist.rev[i], hist.op[i]));
     out.history = { steps: hs, total: incStep(hist.years[0] + '→' + hist.years[n - 1], hist.rev[0], hist.op[0], hist.rev[n - 1], hist.op[n - 1]) };
@@ -248,4 +302,4 @@ function inlineNumberLists(text) {
   return { text: out, changed: edits.length };
 }
 
-module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, inlineNumberLists, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck, incrementalMargin };
+module.exports = { ROOT, TEMPLATE, readTemplate, loadEngine, loadSpec, inlineNumberLists, publication, evaluate, round100, isBrief, validateBrief, moatBasis, moatDefault, segmentsCheck, incrementalMargin };
