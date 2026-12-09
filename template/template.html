@@ -405,7 +405,9 @@ function wfloor(s,sv,pr){if(modern(s)&&!validProb(s.scenarios.map(x=>pr?.[x.id])
 // 그 밖에는 계산기 값 주변에서만 흔든다 (1.5까지의 방식. 난수 호출 순서도 그대로다).
 function mcRun(s,p,seed,pr){
 const M=s.analysis.monte_carlo,u=rng(seed),vs=[],mix=mcMix(s),S=s.scenarios;
-if(!M||modern(s)&&(mix&&!validProb(S.map(x=>pr?pr[x.id]:x.prob))||s.mos?.downside?.omitted_risk))return null;
+if(!M)return null;
+const hasOmittedRisk=s.mos?.downside?.omitted_risk&&M.conditional!==true;
+if(modern(s)&&(hasOmittedRisk||mix&&!validProb(S.map(x=>pr?pr[x.id]:x.prob))))return null;
 let invalid=0;
 for(let i=0;i<M.n;i++){const q=Object.assign({},p);
 if(mix){let t=u()*100,x=S[S.length-1];for(const y of S){const w=pr?pr[y.id]:y.prob;if(t<w){x=y;break;}t-=w;}Object.assign(q,x.set||{});}
@@ -958,9 +960,12 @@ function validateAnalysisSettings(s,p,ref,issue){
   const path='analysis.monte_carlo';
   if(!obj(M)||!['mixed','base'].includes(M.mode)||M.mode==='mixed'&&noProb(s)||M.mode==='base'&&!noProb(s)||
      !Number.isSafeInteger(M.n)||M.n<(M.mode==='mixed'?5000:1)||!Number.isInteger(M.seed)||
-     !Array.isArray(M.vars)||!M.vars.length||M.vars.some(v=>!Array.isArray(v)||v.length!==3||!own(p,v[0])||!num(v[1])||!num(v[2])||v[1]>0||v[2]<0||v[1]===v[2])||
+     !Array.isArray(M.vars)||M.mode==='base'&&!M.vars.length||M.vars.some(v=>!Array.isArray(v)||v.length!==3||!own(p,v[0])||!num(v[1])||!num(v[2])||v[1]>0||v[2]<0||v[1]===v[2])||
      new Set(M.vars.map(v=>v[0])).size!==M.vars.length||!note(M.note)||!ref(M.ref)){
-   issue('MC_SETTINGS',path,'확률 혼합 또는 무확률 기본 경로 모드, 시행 수(혼합 최소 5,000), 시드, 변수별 삼각분포 편차 및 근거와 한계를 적으세요.');
+   issue('MC_SETTINGS',path,'확률 혼합 또는 무확률 기본 경로 모드, 시행 수(혼합 최소 5,000), 시드, 변수 배열 및 근거와 한계를 적으세요. 시나리오만 추출할 때는 혼합 모드에서 빈 변수 배열을 씁니다.');
+  }
+  if(M?.conditional!==undefined&&(M.conditional!==true||M.mode!=='mixed'||!note(s.mos?.downside?.omitted_risk))){
+   issue('MC_SETTINGS',path+'.conditional','조건부 혼합 분포는 conditional: true와 빠진 중요 하방 위험을 함께 적으세요.');
   }
  }
  const d=s.mos?.downside;
@@ -1172,8 +1177,11 @@ else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class=
 h+='<h3>몬테카를로 시뮬레이션</h3>';
 if(M){
 const ranges=M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', ');
-h+='<p class="sm">'+(mcMix(s)?'시나리오를 확률대로 고른 뒤 각 경로 안에서 변수를 바꿉니다.':modern(s)?'기본 경로 조건부 분포입니다. 기본 경로 안에서 변수를 바꿉니다.':'계산기 값을 중심으로 변수를 바꿉니다.')+
- ' 삼각분포 '+F(M.n)+'회 · '+esc(ranges)+'. '+inline(M.note||'',D)+' 같은 입력과 시드의 결과는 같습니다.</p>'+
+const method=M.vars.length||!mcMix(s)
+ ?(mcMix(s)?'시나리오를 확률대로 고른 뒤 각 경로 안에서 변수를 바꿉니다.':modern(s)?'기본 경로 조건부 분포입니다. 기본 경로 안에서 변수를 바꿉니다.':'계산기 값을 중심으로 변수를 바꿉니다.')+' 삼각분포 '+F(M.n)+'회 · '+esc(ranges)+'.'
+ :'시나리오를 확률대로 '+F(M.n)+'회 뽑아 해당 경로의 주당가치를 사용합니다.';
+h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조건부 분포입니다. ':'')+method+
+ ' '+inline(M.note||'',D)+' 같은 입력과 시드의 결과는 같습니다.</p>'+
  '<button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button>'+
  '<div class="gr" id="mcG"></div><div id="mcChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+
  '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+

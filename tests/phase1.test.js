@@ -320,6 +320,30 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   assert.match(omitted.downside.reason, /고객 도산/);
 });
 
+test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 구분한다', () => {
+  const s = current(spec => {
+    direct(spec);
+    spec.analysis.monte_carlo = { ...SEEDED, vars: [], conditional: true };
+    spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.';
+  });
+  const c = evaluate(VE, s);
+  assert.notEqual(c.status, 'BLOCK');
+  const draw = VE.mcRun(s, c.p, SEEDED.seed);
+  assert.equal(draw.n, 5000);
+  const [bear, base, bull] = c.scenarios.map(scenario => scenario.value);
+  near(c.mc.p10, bear);
+  near(c.mc.p50, base);
+  near(c.mc.p90, bull);
+  assert.deepEqual([...new Set(draw.vs)], [bear, base, bull]);
+  assert.equal(c.downside.type, undefined);
+  assert.match(c.downside.reason, /고객 도산/);
+
+  delete s.mos.downside.omitted_risk;
+  blocked(s, 'MC_SETTINGS');
+  delete s.analysis.monte_carlo.conditional;
+  assert.equal(evaluate(VE, s).downside.type, 'model');
+});
+
 test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패값 제거', t => {
   const dir = directory(t);
   const out = path.join(dir, 'report.html');
