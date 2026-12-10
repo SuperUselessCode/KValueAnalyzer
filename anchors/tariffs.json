@@ -5,6 +5,101 @@
   "entries": [
     {
       "importer": "미국",
+      "hs": "9021.39.00",
+      "item": "삽입형 의료기구 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "일반세율 0%. 한국산이 9903.05.71에 속하고 미국 주 52의 예외가 적용되지 않으면 합계 12.5%.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "2026-12-10 현재 확정 추가 변경 확인되지 않음",
+      "law": "HTSUS 2026 Rev.24 제90류와 9903.05.71·미국 주 52, 91 FR 47318",
+      "source": "미국 국제무역위원회 2026 Rev.24 (https://www.usitc.gov/sites/default/files/tata/hts/hts_2026_revision_24_csv.csv), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm), 적용 제안 (https://public-inspection.federalregister.gov/2026-24555.pdf)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-10",
+      "note": "회사 스텐트의 실제 신고 세번, 한국산 판정 및 계약상 부담분은 미확인. 관세표의 조건별 값이며 적용 사실을 확인한 것이 아님.",
+      "used_by": [
+        "엠아이텍 2026Q3 2026-12-10"
+      ]
+    },
+    {
+      "importer": "일본",
+      "hs": "9021.39.000",
+      "item": "삽입형 의료기구 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 0,
+      "basis": "일본 세관 일반 기본세율 무세. 2026-12-03 관세표 기준.",
+      "from": "2026-12-03",
+      "to": "",
+      "then": "2026-12-10 현재 확정 추가 변경 확인되지 않음",
+      "law": "일본 실행관세율표 제90류",
+      "source": "일본 세관 (https://www.customs.go.jp/english/tariff/2026_12_03/data/e_90.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-10",
+      "note": "회사 스텐트의 실제 신고 세번, 한국산 판정 및 계약상 부담분은 미확인. 관세표의 조건별 값이며 적용 사실을 확인한 것이 아님.",
+      "used_by": [
+        "엠아이텍 2026Q3 2026-12-10"
+      ]
+    },
+    {
+      "importer": "일본",
+      "hs": "9021.90.000",
+      "item": "삽입형 의료기구 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 0,
+      "basis": "일본 세관 일반 기본세율 무세. 2026-12-03 관세표 기준.",
+      "from": "2026-12-03",
+      "to": "",
+      "then": "2026-12-10 현재 확정 추가 변경 확인되지 않음",
+      "law": "일본 실행관세율표 제90류",
+      "source": "일본 세관 (https://www.customs.go.jp/english/tariff/2026_12_03/data/e_90.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-10",
+      "note": "회사 스텐트의 실제 신고 세번, 한국산 판정 및 계약상 부담분은 미확인. 관세표의 조건별 값이며 적용 사실을 확인한 것이 아님.",
+      "used_by": [
+        "엠아이텍 2026Q3 2026-12-10"
+      ]
+    },
+    {
+      "importer": "유럽연합",
+      "hs": "9021.39.90",
+      "item": "삽입형 의료기구 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 0,
+      "basis": "EU 2026년 공통 관세 통상 기본세율 무세.",
+      "from": "2026-01-01",
+      "to": "",
+      "then": "2026-12-10 현재 확정 추가 변경 확인되지 않음",
+      "law": "EU 집행규정 2025/1926 제90류",
+      "source": "EU 집행규정 (https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng), 네덜란드 통계청 원문 사본 (https://www.cbs.nl/-/media/cbsvooruwbedrijf/international-trade-in-goods/regulation-2026.pdf#page=682)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-10",
+      "note": "회사 스텐트의 실제 신고 세번, 한국산 판정 및 계약상 부담분은 미확인. 관세표의 조건별 값이며 적용 사실을 확인한 것이 아님.",
+      "used_by": [
+        "엠아이텍 2026Q3 2026-12-10"
+      ]
+    },
+    {
+      "importer": "유럽연합",
+      "hs": "9021.90.90",
+      "item": "삽입형 의료기구 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 0,
+      "basis": "EU 2026년 공통 관세 통상 기본세율 무세.",
+      "from": "2026-01-01",
+      "to": "",
+      "then": "2026-12-10 현재 확정 추가 변경 확인되지 않음",
+      "law": "EU 집행규정 2025/1926 제90류",
+      "source": "EU 집행규정 (https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng), 네덜란드 통계청 원문 사본 (https://www.cbs.nl/-/media/cbsvooruwbedrijf/international-trade-in-goods/regulation-2026.pdf#page=682)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-10",
+      "note": "회사 스텐트의 실제 신고 세번, 한국산 판정 및 계약상 부담분은 미확인. 관세표의 조건별 값이며 적용 사실을 확인한 것이 아님.",
+      "used_by": [
+        "엠아이텍 2026Q3 2026-12-10"
+      ]
+    },
+    {
+      "importer": "미국",
       "hs": "1902.30.00",
       "item": "기타 파스타에 해당하는 즉석면의 대표 세번 (삼양식품 전체 제품의 실제 신고 분류 미확인)",
       "origin": "한국",
