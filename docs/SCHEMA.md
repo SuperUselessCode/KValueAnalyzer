@@ -324,10 +324,15 @@ bridge:
 |---|---|---|
 | `verified` | 확인한 수치 | 0이면 `reason`. 미래 전망은 `estimated` |
 | `not_applicable` | 브릿지 0 | `reason`. 다른 입력에서 처리하면 `handled_by: <key>` (예: `mi`는 `nci`) |
-| `estimated` | 추정 채택값 | 유한한 `range: [하한, 상한]`. 중요하지 않은 점 추정은 범위 대신 `range_reason` |
+| `estimated` | 추정 채택값 | 유한한 `range: [하한, 상한]`. 중요하지 않은 점 추정은 범위 대신 `range_reason`. 1.9에서 핵심 입력(연도별 성장률·이익률 `g1`…·`m1`…, `gr`, `mn`, `s2c`, `roc`, `gT`, `beta`, `betaT`)은 범위를 생략할 수 없다 |
 | `unknown` | `null` | 탐색 결과 `reason`, 근거 있는 `range`, 범위에 든 조건부 기준점 `anchor`와 `anchor_reason` |
 
-추정과 미확인에는 `importance: material | immaterial | undetermined`와 `impact_reason`을 쓴다. 지분·주당가치, 가격 대비 결론, 자본 부족을 살핀다. 숫자 칸의 빈 문자열·누락·비유한수는 오류다. 근거 있는 기준점이 0일 수 있다. 계산기는 미확인 행의 `null`을 0으로 읽지 않는다. 범위가 있으면 각 경로에서 다른 입력을 고정해 양 끝의 지분·주당가치를 계산한다. 여러 입력의 결합 범위는 별도 가정으로 설명한다. 중요한 범위 또는 중요도를 아직 배제하지 못한 범위는 조건부다. 범위 안에서 자본 부족·가격 대비 결론이 바뀌면 검사기가 조건부로 표시한다. 근거·범위가 필요한데 제시할 수 없으면 8장의 발행 차단을 적용한다.
+추정과 미확인에는 `importance: material | immaterial | undetermined`와 `impact_reason`을 쓴다. 지분·주당가치, 가격 대비 결론, 자본 부족을 살핀다. 숫자 칸의 빈 문자열·누락·비유한수는 오류다. 근거 있는 기준점이 0일 수 있다. 계산기는 미확인 행의 `null`을 0으로 읽지 않는다. 범위가 있으면 각 경로에서 다른 입력을 고정해 양 끝의 지분·주당가치를 계산한다. 여러 입력의 결합 범위는 별도 가정으로 설명한다. 근거·범위가 필요한데 제시할 수 없으면 8장의 발행 차단을 적용한다.
+
+조건부 판정은 버전에 따라 다르다.
+
+- **1.9.** 검사기가 계산한 결과로 정한다. 중요도가 `immaterial`이 아닌 미확인(`unknown`)이 있거나, 어느 입력이든 범위 양 끝에서 가격 대비 결론(주당가치와 주가의 대소)이나 자본 부족 여부가 달라지면 조건부다. 기본값과 각 시나리오, `price_state` 경로에서 모두 본다. 추정에 적은 `importance`는 판정을 바꾸지 않는다. 검사기는 기본값 경로에서 범위 양 끝의 주당가치 폭(`impacts[].width`, `width_ratio`)을 계산해 작성자가 적은 중요도와 견준다. 중요하지 않다고 적은 입력의 폭이 중요하다고 적은 입력들의 중앙값보다 크면 `FACT_IMPORTANCE_ORDER`로 알린다. 범위를 적은 입력을 모두 중요하지 않다고 적었을 때도 알린다.
+- **1.8.** 범위를 적은 입력 가운데 `importance`가 `immaterial`이 아닌 것이 있으면 조건부다. 범위 안에서 결론이 바뀌는 입력은 검사기가 중요로 올린다.
 
 ### 6.4 신규 사업 블록 (model.project: true)
 
@@ -445,6 +450,8 @@ history:
 - `analysis.moat.judgment`는 `none | narrow | wide | deferred`, `narrative`는 `none | candidate | confirmed`다. `evidence: {group, end, rf, beta_u, erp, ref}`에서 종료 연도와 무위험이자율·비레버드 베타·위험프리미엄을 지정한다. 여러 사업 범위가 있으면 `evidence.history`에 해자 대상 사업의 같은 형식 자료를 넣는다. `roic` 정의는 `average_operating`(연초·연말 영업 투하자본 평균) 또는 `ending_operating`(연말 영업 투하자본)이며 `nopat`, `ic_close`, 평균이면 `ic_open`이 필요하다. 공통 비교 자본비용은 `rf + beta_u × erp`다.
 - 최근 5년의 `years`, `margin_avg`, `roic_years`, `loss_years`를 증거와 대조한다. `industry` 또는 재계산한 `peer`를 비교 기준으로 쓴다. 동종 기업 자료 `evidence.peers: [{id, scope, reason, ref, years, margin, months: 12, status: actual, definition: operating_margin}, …]`에 동종 선정 이유와 같은 기간·정의의 실제 연 이익률을 적는다. 재작성한 동종 자료는 `status: restated`와 `adjustment`에 근거를 적는다. 동일 기간 비교가 가능한 국내 기업이 두 곳 미만이면 `evidence.peer_reason`을 적는다. 10년 확인의 적용 요건과 `confirm.{years,roic_years,loss_years,peer_years,peer_span}`은 가이드라인 4.7절을 따른다. `moat.excluded` 연도마다 `evidence.exclusions.<연도>: {ref, reason}`을 적으면 포함·제외 결과를 대조한다.
 - 비교 가능한 증거가 부족하면 `deferred`와 `reason`을 적고 미검증 집계는 생략한다. 5년 집계가 검증됐어도 10년이나 판단의 근거가 부족하면 확인된 집계만 남기고 유보할 수 있다. 1.8에서는 기간과 그룹이 일치하지 않는 숫자를 검증값으로 쓰면 차단된다.
+- 1.9에서 5년 증거 없이 유보하면 `scope_review: {scope, result, reason, ref}`에 해자가 있다고 볼 사업(법인·부문)만의 연속 자료를 찾아본 결과를 적는다. `result`는 `unavailable`(자료 미공시), `not_comparable`(그 범위도 이어지지 않음), `none`(따로 볼 범위 없음)이고, `none`이 아니면 확인한 자료의 `ref`가 필요하다. 비교 가능한 자료를 찾았으면 유보하지 않고 `evidence.history`로 검증한다. 적지 않으면 `MOAT_DEFERRED_SCOPE` 경고가 나오고, 모양이 틀리면 차단된다.
+- 1.9 전체 보고서에서 판단이 `none` 또는 `deferred`이면 `industry`나 `peer` 가운데 하나가 있어야 한다(`MOAT_REFERENCE`). 정상 이익률 `mn`이 둘 중 높은 값의 1.5배를 넘거나(`MOAT_MARGIN`), 안정기 투하자본이익률 `roc`이 안정기 자본비용보다 0.05%p 넘게 높으면(`MOAT_ROIC`) 차단된다 (가이드라인 4.7절). 1.8 이하에서는 `none`일 때의 참고 진단이다.
 - 과거 이익률 평균(`kind: margin`)과 연평균 성장률(`kind: growth`)의 `benchmarks`에는 같은 그룹의 연속 연도 배열과 출처를 적는다. 외부 충격 제외 전후를 각각 계산한다. 성장률은 양 끝의 비교 가능 연도와 그 실제 시차를 사용한다. 자료가 제한된 대용값은 `proxy: true`, `value`, `range`, `reason`, `group`, `ref`, `kind`로 표시한다(`kind: other`도 가능). 과거 이익률·성장률을 기준으로 쓰는 가정은 `quality.facts.mn.history`·`gr.history`에 기준값 ID를 연결하거나 `history_reason`을 적는다. 전체의 과거 실적 자료 자체가 부족하면 `analysis.history_note`를 적는다.
 - 역산의 `benchmark`는 `benchmark_id`가 가리키는 같은 범위의 산출값과 대조한다. 대용값이거나 근거가 충분하지 않으면 `judge: false`와 `note`로 자동 재판정을 끈다. 증분 이익률의 과거 구간은 `base_group`의 최근 연속 실적에서 계산한다. 모델의 기준 연도 및 매출과 이어질 때 1년차 가정과도 대조한다. 매출 변화가 직전 매출의 3% 미만이면 비율을 생략한다.
 
@@ -551,7 +558,7 @@ changelog:
 | 결과 | 의미 |
 |---|---|
 | PASS | 해당 범위의 필수 검사 통과. 간이는 기업분석 범위 |
-| CONDITIONAL | 중요한 추정·미확인의 영향 범위와 조건을 표시한 가치 |
+| CONDITIONAL | 1.9: 중요한 미확인이 있거나 입력 범위 안에서 가격 대비 결론·자본 부족 여부가 달라지는 가치. 사유는 `FACT_CONDITIONAL`에 나온다. 1.8: 중요하다고 적은 추정·미확인의 범위를 표시한 가치 (6.3절) |
 | BLOCK | 형식·자료 상태·비교 가능성·확률·모형 등 필수 검증 실패. 종료 코드 1, 최종 HTML과 목록 갱신 없음 |
 | LEGACY | 구버전·신규 검증 미적용. 기존 입력의 계산 방식 사용 |
 
@@ -637,4 +644,4 @@ JSON의 `status`와 `scope`는 코드가 생성한다. `issues`에는 `rule`, `s
 - `quality.brief_reason: moat_gate | model_unsupported | valuation_blocked`와 `quality.brief_note`로 사유를 적는다. `moat_gate`는 해자 없음이나 판단 유보다. 계산 부적합·가치 발행 차단은 실제 해자 판단과 구분한다.
 - `price_check: {pbr: null, net_cash_pct: 12, reasons: {pbr: "동일 기준일의 자본 미확인"}}`처럼 숫자를 확인할 수 없으면 해당 지표를 `null`과 지표별 사유로 적는다. 화면에 N/A가 나온다. 수치가 1배 미만(PBR) 또는 50% 이상(순현금·금융자산)이면 사용자에게 전체 분석 검토를 권한다.
 - 계산 항목, 자리표시자, 가치 입력 연결표는 쓰지 않는다. 검사에 통과하면 계산기 없는 별도 HTML로 발행한다. 전체 평가로 이어 갈 때에는 `stage`, `price_check`와 간이 사유를 지우고 시나리오 확률과 가중가치, 시뮬레이션을 포함한 전체 항목을 채운다. 해자 없음·유보 상태의 전체 평가에는 사용자가 명시적으로 요청한 사실을 `quality.full_request`에 남긴다.
-- 1.8 호환용 전체 예제는 `tests/fixtures/phase1_sample.yaml`이다. 1.9 전체 보고서를 작성할 때에는 이 구조에 6.5절의 확률 요건을 적용한다. 구버전 간이 예제는 `tests/fixtures/brief_sample.yaml`이다.
+- 1.8 호환용 전체 예제는 `tests/fixtures/phase1_sample.yaml`이다. 1.9 전체 보고서를 작성할 때에는 이 구조에 6.5절의 확률 요건과 6.3절의 핵심 입력 범위를 적용한다. 구버전 간이 예제는 `tests/fixtures/brief_sample.yaml`이다.

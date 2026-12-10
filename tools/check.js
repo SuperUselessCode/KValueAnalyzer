@@ -238,7 +238,7 @@ function lint(s, p, r) {
       const MO = s.analysis.moat;
       if (!MO) out.push('analysis.moat가 없습니다. 해자 판단(none, narrow, wide)과 업종값, 동종 기업의 영업이익률을 적으면 검사 도구가 정상 이익률과 대조합니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
       else if (!VE.modern(s) && (!['none', 'narrow', 'wide'].includes(MO.judgment) || !(num(MO.industry) || num(MO.peer)))) out.push('analysis.moat의 모양이 다릅니다. {judgment: none | narrow | wide, industry: 업종값, peer: 동종 기업 값}으로 적습니다 (SCHEMA.md 6.6절).');
-      else if (MO.judgment === 'none') {
+      else if (MO.judgment === 'none' && s.template_version !== VE.VER) {   // 1.9는 엔진의 발행 검사가 없음·유보를 함께 막는다 (MOAT_MARGIN, MOAT_ROIC)
         const ref = Math.max(num(MO.industry) ? MO.industry : -Infinity, num(MO.peer) ? MO.peer : -Infinity);
         if (ref > 0 && p.mn > ref * 1.5 + 1e-9) out.push('해자 판단이 "없음"인데 정상 이익률 ' + p.mn + '%가 업종·동종 값 ' + ref + '%의 ' + VE.F(p.mn / ref, 2) + '배입니다(기준 1.5배). 정상 이익률을 업종·동종 값 쪽으로 내리거나, 해자 판단을 "있음"으로 바꾸고 근거와 버티는 기간을 적습니다 (가이드라인 4.7절).');
         if (p.roc - r.wT * 100 > 0.05) out.push('해자 판단이 "없음"인데 안정기 투하자본이익률 ' + p.roc + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%보다 높습니다 (가이드라인 4.7·7.6절).');
@@ -352,6 +352,13 @@ if (res.downside) {
   const d = res.downside, pct = x => F(x * 100, 1) + '%';
   const label = d.type === 'scenario' ? '시나리오 기반 안전마진 기준 (분포 미산출)' : '모형 기반 안전마진 기준';
   console.log(d.type ? label + ' ' + pct(d.criterion) + ' · ' + (d.type === 'model' ? '분포 중앙값' : '기본 가치') + ' 대비 현재 안전마진 ' + pct(d.mos) : '안전마진 기준 및 비교 N/A · ' + d.reason);
+}
+const sized = (res.impacts || []).filter(a => typeof a.width === 'number').sort((a, b) => b.width - a.width);
+if (sized.length) {
+  const mark = { material: '중요', immaterial: '중요하지 않음', undetermined: '미정' };
+  const one = a => a.key + ' ' + (a.width_ratio === null ? W(a.width) : F(a.width_ratio * 100, 1) + '%') + ' ' + mark[a.declared] + (a.conclusion_change ? '·결론 변화' : '');
+  console.log('입력별 주당가치 폭 (기본값에서 범위 양 끝, 큰 순서 · 작성자가 적은 중요도): ' + sized.slice(0, 10).map(one).join(', ') +
+    (sized.length > 10 ? ' 외 ' + (sized.length - 10) + '개' : ''));
 }
 for (const a of res.impacts || []) {
   const b = a.results.find(x => x.path === 'inputs');

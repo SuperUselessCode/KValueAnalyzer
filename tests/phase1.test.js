@@ -57,9 +57,19 @@ function direct(s) {
     partition: '한 계약에서 관찰하는 조건은 악화·유지·개선 가운데 한 구간에 속합니다.',
     alternatives_reason: '별도 대안 벡터를 구할 자료가 없습니다.' };
 }
+// 1.9는 핵심 입력의 범위를 요구한다. 시나리오가 바꾸는 값(m1·mn 6~14)이 범위 안에 들도록 잡는다.
+const CORE = { g1: [-1, 1], m1: [6, 14], gr: [-1, 1], mn: [6, 14], s2c: [1.8, 2.2], beta: [0.9, 1.1], betaT: [0.9, 1.1], gT: [-0.5, 0.5], roc: [9, 11] };
+function ranged(s) {
+  for (const [k, range] of Object.entries(CORE)) {
+    s.quality.facts[k] = { ...s.quality.facts[k], range };
+    delete s.quality.facts[k].range_reason;
+  }
+  s.quality.facts.mn.importance = 'material';
+}
 const current = edit => fresh(s => {
   s.template_version = VE.VER;
   direct(s);
+  ranged(s);
   edit?.(s);
 });
 function events(s) {
@@ -425,13 +435,15 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   });
   const noMetricsFile = write(dir, noMetrics, 'no-metrics');
   const noMetricsCheck = JSON.parse(run('check', noMetricsFile, '--json').stdout);
-  assert.equal(noMetricsCheck.issues.filter(i => i.rule === 'FACT_RANGE' && i.severity === 'WARN').length, 2);
+  const ranges = Object.keys(CORE).length + 2;
+  assert.equal(noMetricsCheck.issues.filter(i => i.rule === 'FACT_RANGE' && i.severity === 'WARN').length, ranges);
   assert.equal(noMetricsCheck.status, 'CONDITIONAL');
   near(noMetricsCheck.weighted, 8300);
   const noMetricsDoc = rendered(t, build(noMetricsFile, path.join(dir, 'no-metrics.html'))).document;
   assert.doesNotMatch(noMetricsDoc.querySelector('#verr').textContent, /quality\.facts\.(cb|q4)\b|범위 양 끝/);
-  assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, /2개 입력/);
-  assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, 3);
+  assert.match(noMetricsDoc.querySelector('#verr').textContent, /중요한 미확인 항목이 있어 조건부 가치로 표시합니다: 전환 상환금/);
+  assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, new RegExp(ranges + '개 입력'));
+  assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, ranges + 1);
   assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /안전마진 기준 비교미산출/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /확률가중 가치 대비/);
@@ -457,6 +469,75 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.equal(publication(VE, legacy, loadSpec(legacy)).status, 'LEGACY');
   const prior = build(legacy, path.join(dir, 'legacy.html'));
   assert.match(rendered(t, prior).document.querySelector('#publicationStatus').textContent, /구버전·신규 검증 미적용/);
+});
+
+test('1.9 등급: 핵심 입력의 범위, 조건부 사유, 중요도 대조', () => {
+  blocked(fresh(s => { s.template_version = VE.VER;direct(s); }), 'FACT_CORE_RANGE');
+  blocked(current(s => { delete s.quality.facts.mn.range;Object.assign(s.quality.facts.mn, { importance: 'immaterial', range_reason: '구간 자료가 없습니다.' }); }), 'FACT_CORE_RANGE');
+  const quiet = i => !['FACT_CONDITIONAL', 'FACT_IMPORTANCE_ORDER', 'FACT_MATERIAL'].includes(i.rule);
+  const base = evaluate(VE, current());
+  assert.equal(base.status, 'PASS');
+  near(base.base, 9000);
+  assert.ok(base.issues.every(quiet), JSON.stringify(base.issues));
+  const mn = base.impacts.find(x => x.key === 'mn');
+  assert.equal(mn.declared, 'material');
+  assert.equal(mn.conclusion_change, false);
+  near(mn.width, Math.max(...mn.results[0].per_share) - Math.min(...mn.results[0].per_share));
+  near(mn.width_ratio, mn.width / 9000);
+  // 같은 YAML을 1.8로 읽으면 작성자가 적은 중요도를 따른다
+  assert.equal(evaluate(VE, current(s => { s.template_version = 1.8; })).status, 'CONDITIONAL');
+
+  const open = evaluate(VE, current(s => debtUnknown(s)));
+  assert.equal(open.status, 'CONDITIONAL');
+  assert.ok(open.issues.some(i => i.rule === 'FACT_CONDITIONAL' && /중요한 미확인.*전환 상환금/.test(i.message)));
+  const minor = { ...uncertainty, importance: 'immaterial', range: [0, 10] };
+  assert.equal(evaluate(VE, current(s => debtUnknown(s, minor))).status, 'PASS');
+  // 비관 경로 5,100원이 범위 상한에서 3,800원이 되어 가격 4,000원 아래로 내려간다
+  const flip = evaluate(VE, current(s => debtUnknown(s, { ...minor, range: [0, 20] })));
+  assert.equal(flip.status, 'CONDITIONAL');
+  assert.equal(flip.impacts.find(x => x.key === 'cb').conclusion_change, true);
+  assert.ok(flip.issues.some(i => i.rule === 'FACT_CONDITIONAL' && i.severity === 'WARN' && /전환 상환금\(비관\)/.test(i.message)));
+  near(flip.base, 8300);
+
+  const all = evaluate(VE, current(s => { s.quality.facts.mn.importance = 'immaterial'; }));
+  assert.equal(all.status, 'PASS');
+  assert.ok(all.issues.some(i => i.rule === 'FACT_IMPORTANCE_ORDER' && /모두 중요하지 않다고.*정상 이익률/.test(i.message)));
+  const inverted = evaluate(VE, current(s => { s.quality.facts.mn.importance = 'immaterial';s.quality.facts.g1.importance = 'material'; }));
+  assert.equal(inverted.status, 'PASS');
+  assert.ok(inverted.issues.some(i => i.rule === 'FACT_IMPORTANCE_ORDER' && i.severity === 'WARN' && /중앙값보다 큽니다: 정상 이익률/.test(i.message)));
+});
+
+test('1.9 해자 없음·판단 유보: 이익률 상한, 안정기 투하자본이익률, 비교값, 대상 사업 검토', t => {
+  const defer = extra => s => {
+    s.analysis.moat = { judgment: 'deferred', narrative: 'candidate', industry: 8, reason: '인수로 연결 범위가 달라졌습니다.', ...extra };
+  };
+  const review = { scope: '국내 법인 별도 재무제표', result: 'unavailable', reason: '인수 전 5개년의 별도 투하자본이 공시되지 않았습니다.', ref: 'S1' };
+  for (const edit of [null, defer()]) {
+    const make = more => current(s => { edit?.(s);more?.(s); });
+    assert.equal(evaluate(VE, make()).status, 'PASS');
+    blocked(make(s => { s.analysis.moat.industry = 6; }), 'MOAT_MARGIN');
+    blocked(make(s => { s.inputs.계산.find(r => r[0] === 'roc')[2] = 11; }), 'MOAT_ROIC');
+    blocked(make(s => { delete s.analysis.moat.industry; }), 'MOAT_REFERENCE');
+  }
+  // 1.8과 해자 있음은 이 상한의 대상이 아니다
+  assert.equal(evaluate(VE, fresh(s => { s.analysis.moat.industry = 6; })).status, 'PASS');
+  const scope = i => i.rule === 'MOAT_DEFERRED_SCOPE';
+  const bare = evaluate(VE, current(defer()));
+  assert.equal(bare.issues.find(scope).severity, 'WARN');
+  assert.ok(!evaluate(VE, current(defer({ scope_review: review }))).issues.some(scope));
+  assert.ok(!evaluate(VE, current(defer({ scope_review: { scope: '단일 법인·단일 사업', result: 'none', reason: '따로 볼 법인이나 부문이 없습니다.' } }))).issues.some(scope));
+  blocked(current(defer({ scope_review: { ...review, result: 'tried' } })), 'MOAT_DEFERRED_SCOPE');
+  blocked(current(defer({ scope_review: { ...review, ref: 'S9' } })), 'MOAT_DEFERRED_SCOPE');
+  assert.ok(!evaluate(VE, fresh(defer())).issues.some(scope));
+  const short = evaluate(VE, brief(current()));
+  assert.equal(short.status, 'PASS');
+  assert.equal(short.issues.find(scope).severity, 'WARN');
+
+  const dir = directory(t);
+  const file = write(dir, current(s => { defer({ scope_review: review })(s);s.quality.facts.mn.importance = 'immaterial'; }), 'deferred');
+  const doc = rendered(t, build(file, path.join(dir, 'deferred.html'))).document;
+  assert.match(doc.querySelector('#rep').textContent, /해자 대상 사업 검토 · 국내 법인 별도 재무제표 · 자료 미공시/);
+  assert.doesNotMatch(doc.querySelector('#verr').textContent, /중요하지 않다고/);
 });
 
 test('T18: 현행 문서와 자리표시자의 산출 조건 일치', () => {
