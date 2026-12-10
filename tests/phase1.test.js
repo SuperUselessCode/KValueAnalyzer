@@ -66,12 +66,26 @@ function ranged(s) {
   }
   s.quality.facts.mn.importance = 'material';
 }
-// 1.9 전체 보고서는 시뮬레이션이 필수다. 기본 사례는 세 상태의 값만 뽑는다.
+// 1.9 전체 보고서는 시뮬레이션과 변동 범위의 근거가 필수다. 기본 사례는 투하자본 효율을 관측값 사이에서 움직인다.
+const VARIED = { vars: [['s2c', -0.1, 0.1]], basis: { s2c: { type: 'observed', values: [1.9, 2.1], note: '가상 업종값과 회사 실제값', ref: 'A02' } } };
+// 견본의 12개월 실적을 4년으로 줄여 과거 평균의 오차를 구할 수 없게 한다. 시나리오 값만 뽑는 예외를 시험할 때 쓴다.
+const ONLY = { reason: '가상 회사여서 변동의 근거가 없습니다.', searched: '가상 사업보고서' };
+function scenarioOnly(s) {
+  const h = s.analysis.history;
+  h.basis[0].months = 9;
+  h.benchmarks.margin.years = [2021, 2022, 2023, 2024];
+  h.benchmarks.growth.years = [2022, 2023, 2024];
+  s.analysis.moat = { judgment: 'deferred', narrative: 'candidate', industry: 8, reason: '비교 가능한 12개월 실적이 4년뿐입니다.',
+    scope_review: { scope: '단일 법인·단일 사업', result: 'none', reason: '따로 볼 법인이나 부문이 없습니다.' } };
+  s.analysis.monte_carlo = { ...SEEDED, vars: [], scenario_only: { ...ONLY }, ...(s.analysis.monte_carlo?.conditional ? { conditional: true } : {}) };
+}
 const current = edit => fresh(s => {
   s.template_version = VE.VER;
   direct(s);
   ranged(s);
-  s.analysis.monte_carlo = { ...SEEDED, vars: [] };
+  s.analysis.monte_carlo = { ...SEEDED, ...structuredClone(VARIED) };
+  // 1.9의 직접 추정은 과거 빈도 대조가 필수다. 기본 사례는 빈도가 없는 경우다.
+  if (s.analysis.probability?.mode === 'direct') s.analysis.probability.reference = { unavailable: '가상 회사여서 과거 표본이 없습니다.', searched: '가상 사업보고서' };
   edit?.(s);
 });
 function events(s) {
@@ -316,7 +330,7 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   // 1.9는 변동이 적어 둔 범위 안에 있어야 하고 범위 양 끝도 계산되어야 하므로, 무효 표본을 낼 설정은 그 전에 막힌다.
   const bad19 = evaluate(VE, current(spec => { spec.quality.facts.s2c.range = [-98, 3]; spec.analysis.monte_carlo = { ...SEEDED, vars: [['s2c', -100, 1]] }; }));
   assert.equal(bad19.status, 'BLOCK');
-  assert.ok(bad19.issues.some(i => i.rule === 'FACT_IMPACT' && i.severity === 'BLOCK'));
+  assert.ok(bad19.issues.some(i => ['FACT_IMPACT', 'MC_BASIS'].includes(i.rule) && i.severity === 'BLOCK'));
   const negative = fresh(spec => {
     direct(spec);spec.analysis.monte_carlo = SEEDED;
     claimRow(spec, 'cb')[2] = 200;
@@ -335,6 +349,55 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   const omitted = evaluate(VE, conditional);
   assert.equal(omitted.mc, null);
   assert.match(omitted.downside.reason, /고객 도산/);
+});
+
+test('1.9 직접 추정 확률의 과거 빈도 대조', t => {
+  const probs = s => s.scenarios.map(x => x.prob);
+  // 없으면 차단한다. 근거 글만으로는 통과하지 못한다.
+  blocked(current(s => { delete s.analysis.probability.reference; }), 'PROBABILITY_REFERENCE');
+  blocked(current(s => { s.analysis.probability.reference = 'x'; }), 'PROBABILITY_REFERENCE');
+  // 빈도가 없다고 적을 때는 사유와 찾아본 자료가 모두 있어야 한다.
+  blocked(current(s => { delete s.analysis.probability.reference.searched; }), 'PROBABILITY_REFERENCE');
+  blocked(current(s => { s.analysis.probability.reference.n = 5; }), 'PROBABILITY_REFERENCE');
+  // 빈도가 있을 때: 횟수의 합은 표본 수와 같고 모든 상태를 적는다.
+  const base = current();
+  const [bear, mid, bull] = probs(base);
+  const n = 20, near15 = p => Math.round(p / 100 * n);
+  const counts = { bear: near15(bear), base: n - near15(bear) - near15(bull), bull: near15(bull) };
+  const withCounts = edit => current(s => {
+    s.analysis.probability.reference = { scope: '가상 회사 20개 연도', n, counts: { ...counts }, ref: 'A02' };
+    edit?.(s.analysis.probability.reference, s);
+  });
+  const ok = evaluate(VE, withCounts());
+  assert.equal(ok.issues.some(i => i.rule === 'PROBABILITY_REFERENCE'), false, JSON.stringify([bear, mid, bull, counts]));
+  blocked(withCounts(r => { r.counts.bear += 1; }), 'PROBABILITY_REFERENCE');
+  blocked(withCounts(r => { delete r.counts.bull; r.n -= counts.bull; }), 'PROBABILITY_REFERENCE');
+  blocked(withCounts(r => { r.counts.bear = -1; r.counts.base += counts.bear + 1; }), 'PROBABILITY_REFERENCE');
+  blocked(withCounts(r => { r.ref = 'S99'; }), 'PROBABILITY_REFERENCE');
+  blocked(withCounts(r => { delete r.scope; }), 'PROBABILITY_REFERENCE');
+  blocked(withCounts(r => { r.adjust = { other: '없는 상태' }; }), 'PROBABILITY_REFERENCE');
+  // 빈도와 15%p 넘게 다른 상태에는 이유를 요구한다. 15%p 이내는 요구하지 않는다.
+  const far = r => { r.counts = { bear: 0, base: 0, bull: n }; };
+  const gap = evaluate(VE, withCounts(far));
+  const asked = gap.issues.filter(i => i.rule === 'PROBABILITY_REFERENCE').map(i => i.path.split('.').pop());
+  const expected = [['bear', bear - 0], ['base', mid - 0], ['bull', bull - 100]].filter(([, g]) => Math.abs(g) > VE.REFERENCE_GAP).map(([id]) => id);
+  assert.deepEqual(asked, expected);
+  assert.ok(expected.includes('bull'));
+  const explained = withCounts(r => { far(r); r.adjust = Object.fromEntries(expected.map(id => [id, '가상 사유입니다.'])); });
+  assert.equal(evaluate(VE, explained).issues.some(i => i.rule === 'PROBABILITY_REFERENCE'), false);
+  assert.deepEqual(VE.probFrequency(explained).map(r => r.freq), [0, 0, 100]);
+  // 1.8은 요구하지 않는다.
+  assert.equal(evaluate(VE, fresh(s => { direct(s); })).issues.some(i => i.rule === 'PROBABILITY_REFERENCE'), false);
+
+  // 화면: 빈도가 있으면 대조표, 없으면 그 사실과 사유를 보인다.
+  const dir = directory(t);
+  const tableDoc = rendered(t, build(write(dir, explained, 'ref-counts'), path.join(dir, 'ref-counts.html'))).document;
+  const text = tableDoc.querySelector('#probRef').textContent;
+  assert.match(text, /과거 빈도.*채택 확률.*빈도와 다르게 본 이유/);
+  assert.match(text, new RegExp('100% \\(' + n + '/' + n + '\\)'));
+  assert.match(text, /가상 사유입니다/);
+  const noneDoc = rendered(t, build(write(dir, base, 'ref-none'), path.join(dir, 'ref-none.html'))).document;
+  assert.match(noneDoc.querySelector('#probRef').textContent, /과거 빈도와 대조하지 않은 작성자 판단 · 가상 회사여서.*찾아본 자료 · 가상 사업보고서/);
 });
 
 test('1.9 전체 보고서의 시뮬레이션 필수와 경로 안 변동의 범위 대조', () => {
@@ -363,10 +426,68 @@ test('1.9 전체 보고서의 시뮬레이션 필수와 경로 안 변동의 범
   assert.equal(evaluate(VE, loose).issues.some(i => i.rule === 'MC_RANGE'), false);
 });
 
+test('1.9 경로 안 변동의 근거와 시나리오 값만 뽑는 예외', t => {
+  const mc = (s, edit) => { edit(s.analysis.monte_carlo, s); return s; };
+  const has = (s, rule = 'MC_BASIS') => evaluate(VE, s).issues.some(i => i.rule === rule && i.severity === 'BLOCK');
+  assert.equal(has(current()), false);
+  // 근거가 없거나 변동하지 않는 입력의 근거가 있으면 차단한다.
+  blocked(current(s => mc(s, M => { delete M.basis; })), 'MC_BASIS');
+  blocked(current(s => mc(s, M => { M.basis.mn = { ...M.basis.s2c }; })), 'MC_BASIS');
+  // 관측값 사이의 차이: 값 둘 이상, 설명, 출처가 있어야 하고 변동 폭이 관측값의 차이를 넘지 못한다.
+  blocked(current(s => mc(s, M => { M.basis.s2c.values = [2.0]; })), 'MC_BASIS');
+  blocked(current(s => mc(s, M => { delete M.basis.s2c.note; })), 'MC_BASIS');
+  blocked(current(s => mc(s, M => { M.basis.s2c.ref = 'S99'; })), 'MC_BASIS');
+  blocked(current(s => mc(s, M => { M.basis.s2c.values = [1.95, 2.1]; })), 'MC_BASIS');
+  blocked(current(s => mc(s, M => { M.basis.s2c.type = 'judgment'; })), 'MC_BASIS');
+  // 과거 평균의 오차: 검사기가 analysis.history에서 다시 계산한다. 견본은 2020~2024년 이익률 5·8·−2·9·10%다.
+  const margins = [5, 8, -2, 9, 10], mean = 6;
+  const se = Math.sqrt(margins.reduce((a, x) => a + (x - mean) ** 2, 0) / 4) / Math.sqrt(5);
+  near(VE.marginError(current(), 'consolidated', 2020, 2024).se, se);
+  assert.equal(VE.marginError(current(), 'consolidated', 2021, 2024), null);
+  const byError = (dev, edit) => current(s => {
+    const c = s.scenarios.map(x => x.set?.mn ?? VE.flat(s).mn);
+    s.quality.facts.mn.range = [Math.min(...c) - 3, Math.max(...c) + 3];
+    s.analysis.monte_carlo = { ...SEEDED, vars: [['mn', -dev, dev]],
+      basis: { mn: { type: 'mean_error', group: 'consolidated', years: [2020, 2024], ref: 'S1' } } };
+    edit?.(s.analysis.monte_carlo, s);
+  });
+  assert.equal(has(byError(2.16)), false);
+  assert.equal(has(byError(2.3)), true);
+  assert.equal(has(byError(1, M => { M.basis.mn.years = [2021, 2024]; })), true);
+  assert.equal(has(byError(1, M => { M.basis.mn.group = 'other'; })), true);
+  blocked(current(s => mc(s, M => { M.basis.s2c = { type: 'mean_error', group: 'consolidated', years: [2020, 2024], ref: 'S1' }; })), 'MC_BASIS');
+  // 시나리오 값만 뽑는 예외: 사유와 찾아본 자료가 필요하고, 과거 평균의 오차를 구할 수 있으면 쓰지 못한다.
+  const only = current(scenarioOnly);
+  assert.equal(has(only), false);
+  assert.notEqual(evaluate(VE, only).status, 'BLOCK');
+  blocked(current(s => { scenarioOnly(s); delete s.analysis.monte_carlo.scenario_only.searched; }), 'MC_BASIS');
+  blocked(current(s => { scenarioOnly(s); delete s.analysis.monte_carlo.scenario_only; }), 'MC_BASIS');
+  const usable = current(s => { s.analysis.monte_carlo = { ...SEEDED, vars: [], scenario_only: { ...ONLY } }; });
+  assert.match(evaluate(VE, usable).issues.find(i => i.rule === 'MC_BASIS').message, /과거 평균의 오차 ±2\.17%p/);
+  blocked(current(s => mc(s, M => { M.scenario_only = { ...ONLY }; })), 'MC_BASIS');
+  // 1.8은 근거를 요구하지 않는다.
+  assert.equal(has(fresh(s => { direct(s); s.analysis.monte_carlo = SEEDED; })), false);
+
+  // 화면: 근거 표를 보이고, 시나리오 값만 뽑았으면 차트를 그리지 않는다.
+  const dir = directory(t);
+  const doc = rendered(t, build(write(dir, byError(2.16), 'basis'), path.join(dir, 'basis.html'))).document;
+  assert.match(doc.querySelector('#mcBasis').textContent, /움직인 입력.*범위의 근거/);
+  assert.match(doc.querySelector('#mcBasis').textContent, /과거 평균의 오차\. 2020~2024년 영업이익률 5개의 표준편차 4\.85%p ÷ √5 = ±2\.17%p/);
+  assert.equal(doc.querySelector('#mcChart').hidden, false);
+  const observedDoc = rendered(t, build(write(dir, current(), 'observed'), path.join(dir, 'observed.html'))).document;
+  assert.match(observedDoc.querySelector('#mcBasis').textContent, /관측값 사이의 차이\. 가상 업종값과 회사 실제값 \(관측값 1\.90, 2\.10\)/);
+  const onlyDoc = rendered(t, build(write(dir, only, 'only'), path.join(dir, 'only.html'))).document;
+  assert.equal(onlyDoc.querySelector('#mcChart').hidden, true);
+  assert.equal(onlyDoc.querySelector('#mcBtn').hidden, true);
+  assert.match(onlyDoc.querySelector('#mcBasis').textContent, /분포 차트를 그리지 않습니다\. 사유 · 가상 회사여서.*찾아본 자료 · 가상 사업보고서/);
+  assert.match(onlyDoc.querySelector('#mosS').textContent, /경로 안 변동을 넣지 않아 기준의 하방 폭이 실제보다 좁게 잡혔습니다/);
+  assert.doesNotMatch(doc.querySelector('#mosS').textContent, /좁게 잡혔습니다/);
+});
+
 test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 구분한다', () => {
   const s = current(spec => {
-    direct(spec);
-    spec.analysis.monte_carlo = { ...SEEDED, vars: [], conditional: true };
+    scenarioOnly(spec);
+    spec.analysis.monte_carlo.conditional = true;
     spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.';
   });
   const c = evaluate(VE, s);
@@ -402,7 +523,7 @@ test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 �
   assert.equal(n.conditional, true);
   near(n.criterion, 1 - Math.max(0, bear) / base);
   // 빠진 위험 없이 출처만 적으면 차단한다.
-  blocked(current(spec => { direct(spec); spec.mos.downside.omitted_ref = 'A01'; }), 'MOS_OMITTED_BASIS');
+  blocked(current(spec => { spec.mos.downside.omitted_ref = 'A01'; }), 'MOS_OMITTED_BASIS');
   // 1.8은 예전처럼 기준을 내지 않는다.
   const old = fresh(spec => { spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.'; });
   const o = evaluate(VE, old);
@@ -421,7 +542,7 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   const out = path.join(dir, 'report.html');
   const full = current(s => {
     // 경로 안 변동은 적어 둔 범위(CORE) 안에 둔다.
-    s.analysis.monte_carlo = { ...SEEDED, vars: [["s2c", -0.1, 0.1]] };
+    s.analysis.monte_carlo = { ...SEEDED, ...structuredClone(VARIED) };
     s.analysis.prob_alt = [[30, 50, 20], [10, 60, 30]];
     s.analysis.probability.alt_refs = ['A02', 'A02'];
   });

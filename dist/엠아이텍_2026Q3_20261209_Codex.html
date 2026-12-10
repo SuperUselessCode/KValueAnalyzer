@@ -558,14 +558,19 @@ analysis:
     reason: "유럽 유통망 재편 후 회복과 미국 실적 증가는 기본·상방을 뒷받침합니다. 아시아 감소, 단일 고객 비중 28.1%, 이미 확인한 금융자산 처분손실은 하방을 남깁니다. 이 회사에서 엄격한 기저율이나 공동확률을 확인하지 못해 비관 25%, 기본 55%, 낙관 20%를 작성자가 추정했습니다. 계속 영업과 일반적인 조달을 전제로 하며 제품군 전체의 영업 중단과 유동성 위기는 범위 밖입니다."
     partition: "2027~2029년 연결 매출의 연평균 성장률이 0% 미만이거나 평균 영업이익률이 18% 미만이면 비관입니다. 이 범위를 벗어나면서 성장률 9% 이상이고 평균 영업이익률도 25% 이상이면 낙관입니다. 남는 상태는 기본입니다. 금융자산 회수액은 각 경로에서 달리 시험하며, 영업별 확률과 회수 확률의 독립은 가정하지 않았습니다."
     alt_refs: ["A13", "A13"]
+    reference:
+      unavailable: "이 회사에서 엄격한 기저율이나 사건의 공동확률을 확인하지 못해 세 상태의 확률을 작성자가 추정했습니다."
+      searched: "유럽 유통망 재편 이후의 지역별 매출, 아시아 매출 감소, 주요 고객 비중과 금융자산 처분손실 사례."
   prob_alt: [[35, 55, 10], [15, 55, 30]]
   monte_carlo:
     mode: "mixed"
     n: 5000
     seed: 20261210
-    vars: []
+    vars: [[mn, -1.7, 1.7]]
+    basis:
+      mn: {type: "mean_error", group: "medical", years: [2021, 2025], ref: "S2"}
     ref: "A13"
-    note: "비관·기본·낙관을 적어 둔 확률대로 5,000회 뽑아 세 상태의 주당가치만 추출했습니다. 경로 안에서 유통량·마진·일임자산의 동행과 분포를 구할 자료가 없어 같은 상태 안의 변동은 넣지 않았습니다. 그래서 분포는 세 값으로만 이루어지고 하위 10%·중앙값·상위 10%는 비관·기본·낙관 가치와 같습니다."
+    note: "비관·기본·낙관을 적어 둔 확률대로 뽑고, 그 경로의 정상 영업이익률을 ±1.70%p 안에서 삼각분포로 바꿉니다. 폭은 2021~2025년 의료기기 영업이익률 다섯 해의 평균이 흔들리는 정도(표준편차 3.79%p ÷ √5)입니다. 해마다의 이익률이 서로 무관하다고 보고 구한 값이어서 실제 오차는 이보다 클 수 있습니다. 유통량·마진·일임자산이 함께 움직이는 정도를 구할 자료가 없어 다른 입력은 각 경로의 값에 고정했습니다."
 quality:
   full_request: "사용자가 2026년 3분기 간이 보고서를 전체 보고서로 확장해 달라고 요청했습니다."
   facts:
@@ -573,7 +578,7 @@ quality:
     g1: {status: "estimated", ref: "A02", at: "직전 3년 연평균과 최근 12개월 동기간 증가율", range: [-12, 12], importance: "material", impact_reason: "유통사의 주문량에 따라 지분가치가 바뀝니다."}
     gr: {status: "estimated", ref: "A02", at: "국제 스텐트 시장 성장 사전 추정치 및 과거 성장률", range: [1.5, 10], importance: "material", impact_reason: "중기 매출 수준과 재투자를 함께 바꿉니다.", history: "growth"}
     m1: {status: "estimated", ref: "A03", at: "3분기·최근 12개월 이익률과 운영비", range: [20, 29], importance: "material", impact_reason: "공장 정착·마케팅 비용이 단기 현금 창출을 바꿉니다."}
-    mn: {status: "estimated", ref: "A03", at: "매출총이익률과 판매관리비의 분해", range: [12.5, 27.66], importance: "material", impact_reason: "정상 이익률은 영업가치와 현재 가격에 내포된 조건을 크게 바꿉니다.", history: "margin_mixed"}
+    mn: {status: "estimated", ref: "A03", at: "매출총이익률과 판매관리비의 분해", range: [10.8, 27.7], importance: "material", impact_reason: "정상 이익률은 영업가치와 현재 가격에 내포된 조건을 크게 바꿉니다.", history: "margin_mixed"}
     s2c: {status: "estimated", ref: "A04", at: "세계 의료용품 업종 Sales/Invested Capital", range: [1, 2.32], importance: "material", impact_reason: "성장분을 감당할 자본이 변합니다."}
     tax: {status: "estimated", ref: "A05", at: "2021~2025년 계속사업 세전이익과 법인세액의 합", range: [15.4, 20], importance: "immaterial", impact_reason: "급격한 세액공제 만료액은 확인되지 않았으며 과거의 세율 편차를 표시합니다."}
     taxT: {status: "estimated", ref: "A05", at: "2026년 이후 법정 최고세율에 지방소득세 합산", range: [22, 27.5], importance: "immaterial", impact_reason: "모형 수렴 시 본사 한계세율 구간의 영향을 봅니다."}
@@ -655,6 +660,14 @@ changelog:
     - ["1차 간이", "2026-12-09", "공시로 1~5장 및 가격 지표 작성", "해자 판단 유보"]
     - ["2차 전체", "2026-12-09", "재무·자본배분, 시나리오 및 확률가중 주당가치 추가", "사용자의 전체 평가 요청"]
     - ["시뮬레이션 추가", "2026-12-10", "세 상태를 확률대로 뽑아 주당가치만 추출하는 시뮬레이션을 넣었습니다. 경로 안 변동은 넣지 않았습니다. 안전마진 기준이 비관·기본 시나리오 기준에서 분포 기준(아래 절반의 평균 ÷ 중앙값)으로 바뀌었습니다. 입력값, 확률, 주당가치는 바꾸지 않았습니다.", "전체 보고서에 시뮬레이션이 필수가 됐습니다 (사용자 결정). 고친 사람은 Claude입니다."]
+    - - "과거 빈도 대조"
+      - "2026-12-10"
+      - "상태 확률을 과거 빈도와 견줄 수 없는 사유와 찾아본 자료를 적었습니다. 기존 확률 근거에 있던 내용입니다."
+      - "전체 보고서의 직접 추정 확률에 과거 빈도 대조가 필수가 됐습니다 (사용자 결정). 확률과 주당가치는 바꾸지 않았습니다. 고친 사람은 Claude입니다."
+    - - "경로 안 변동 추가"
+      - "2026-12-10"
+      - "시뮬레이션에서 각 경로의 정상 영업이익률을 ±1.70%p(2021~2025년 이익률 평균의 오차) 안에서 움직이게 했습니다. 이 변동이 들어가도록 정상 이익률의 추정 범위를 12.5~27.66%에서 10.8~27.7%로 넓혔습니다. 입력 기본값, 확률, 시나리오 주당가치는 바꾸지 않았습니다."
+      - "경로 안 변동의 범위에 근거를 적는 것이 필수가 됐습니다 (사용자 결정). 고친 사람은 Claude입니다."
 sources:
   - "[1등급 · S1] 엠아이텍 2026년 3분기보고서. 사업 표, 연결 재무제표 및 주석 1·4·13·16~22, 주주 현황. [DART 20261113001123](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001123)"
   - "[1등급 · S2] 엠아이텍 2025년 사업보고서. 연혁, 제품·지역·주주·직원과 연간 재무 및 특수관계자 거래. [DART 20260318001578](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001578)"
@@ -989,6 +1002,100 @@ function engineKey(k,model){
 const CORE_RANGE=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|beta|betaT)$/;
 const BRIDGE_SIGNS={cash:1,nc:1,fin:1,q4:1,debt:-1,cb:-1,pension:-1,mi:-1,div:-1,opt:-1};
 const REPRESENTATIVE={low:15,medium:45,high:80};
+// 경로 안 변동의 근거 (가이드라인 11.3절). 같은 그룹의 12개월 실적이 5년 이상 빠짐없이 이어진 구간에서
+// 영업이익률 평균이 흔들리는 폭(표준편차 ÷ √n)을 구한다. 정상 이익률 변동의 상한으로 쓴다.
+function marginRows(s,group){
+ const h=s.analysis?.history;
+ if(!obj(h)||!Array.isArray(h.years))return [];
+ return h.years.map((year,i)=>({year,b:h.basis?.[i],rev:h.rev?.[i],op:h.op?.[i]}))
+  .filter(r=>obj(r.b)&&r.b.group===group&&r.b.months===12&&['actual','restated'].includes(r.b.status)&&num(r.rev)&&r.rev>0&&num(r.op))
+  .map(r=>({year:r.year,margin:r.op/r.rev*100}));
+}
+function marginError(s,group,from,to){
+ if(!Number.isInteger(from)||!Number.isInteger(to))return null;
+ const rows=marginRows(s,group).filter(r=>r.year>=from&&r.year<=to),n=rows.length;
+ if(n<5||n!==to-from+1)return null;
+ const mean=rows.reduce((a,r)=>a+r.margin,0)/n,sd=Math.sqrt(rows.reduce((a,r)=>a+(r.margin-mean)**2,0)/(n-1));
+ return {group,from,to,n,mean,sd,se:sd/Math.sqrt(n)};
+}
+function marginRuns(s){
+ const h=s.analysis?.history,out=[];
+ for(const g of Object.keys(obj(h?.groups)?h.groups:{})){
+  const ys=marginRows(s,g).map(r=>r.year);let best=null,a=0;
+  for(let i=1;i<=ys.length;i++)if(i===ys.length||ys[i]!==ys[i-1]+1){
+   if(i-a>=5&&(!best||i-a>best[1]-best[0]+1))best=[ys[a],ys[i-1]];
+   a=i;
+  }
+  if(best)out.push(marginError(s,g,best[0],best[1]));
+ }
+ return out;
+}
+function validateVariation(s,p,M,ref,issue){
+ const at='analysis.monte_carlo',vars=arr(M.vars).filter(v=>Array.isArray(v)&&own(p,v[0])&&num(v[1])&&num(v[2])),B=M.basis;
+ if(!vars.length){
+  const o=M.scenario_only;
+  if(B!==undefined)issue('MC_BASIS',at+'.basis','변동 입력이 없으면 basis를 지우세요.');
+  if(!obj(o)||!note(o.reason)||!note(o.searched)){
+   issue('MC_BASIS',at+'.scenario_only','경로 안 변동 없이 시나리오 값만 뽑을 때는 scenario_only에 사유(reason)와 찾아본 자료(searched)를 적으세요. 근거가 닿은 입력이 하나도 없을 때만 쓰는 예외입니다 (가이드라인 11.3절).');
+  }
+  const run=marginRuns(s)[0];
+  if(run)issue('MC_BASIS',at+'.vars','비교 가능한 12개월 실적이 '+run.from+'~'+run.to+'년 '+run.n+'개 있어 과거 평균의 오차 ±'+F(run.se,2)+'%p를 정상 이익률의 변동으로 쓸 수 있습니다. 시나리오 값만 뽑는 예외를 쓰지 못합니다.');
+  return;
+ }
+ if(M.scenario_only!==undefined)issue('MC_BASIS',at+'.scenario_only','경로 안 변동을 넣었으면 scenario_only를 지우세요.');
+ if(!obj(B)||Object.keys(B).some(k=>!vars.some(v=>v[0]===k))){
+  issue('MC_BASIS',at+'.basis','변동 입력마다 범위의 근거를 basis.<입력>에 적으세요. 변동하지 않는 입력의 근거는 지웁니다.');
+  return;
+ }
+ for(const [k,lo,hi] of vars){
+  const b=B[k],path=at+'.basis.'+k;
+  if(!obj(b)||!ref(b.ref)){issue('MC_BASIS',path,'변동 범위의 근거 유형(type: mean_error 또는 observed)과 출처 ID를 적으세요.');continue;}
+  if(b.type==='mean_error'){
+   const e=k==='mn'&&Array.isArray(b.years)&&b.years.length===2?marginError(s,b.group,b.years[0],b.years[1]):null;
+   if(!e)issue('MC_BASIS',path,'과거 평균의 오차는 정상 이익률(mn)에만 씁니다. analysis.history에서 같은 그룹(group)의 12개월 실적이 5년 이상 빠짐없이 이어진 구간을 years: [시작, 끝]으로 적으세요.');
+   else if(-lo>e.se+0.005||hi>e.se+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(e.se,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+')를 넘습니다.');
+  }else if(b.type==='observed'){
+   if(!Array.isArray(b.values)||b.values.length<2||!b.values.every(num)||!note(b.note)){
+    issue('MC_BASIS',path,'관측값을 둘 이상 숫자로 적고(values), 무엇의 값인지 note에 적으세요.');
+   }else if(hi-lo>Math.max(...b.values)-Math.min(...b.values)+1e-9){
+    issue('MC_BASIS',path,'변동 폭 '+F(hi-lo,2)+'이 관측값의 차이 '+F(Math.max(...b.values)-Math.min(...b.values),2)+'를 넘습니다. 관측값 없이 넓힌 폭은 근거로 인정하지 않습니다.');
+   }
+  }else issue('MC_BASIS',path,'근거 유형은 mean_error(과거 평균의 오차) 또는 observed(관측값 사이의 차이)입니다.');
+ }
+}
+// 직접 추정한 상태 확률을 과거 빈도와 견준다 (가이드라인 11.2절). 빈도와 이 폭(%p)을 넘게 다르면 이유를 요구한다.
+const REFERENCE_GAP=15;
+function probFrequency(s){
+ const R=s.analysis?.probability?.reference;
+ if(!obj(R)||!obj(R.counts)||!Number.isInteger(R.n)||R.n<1)return null;
+ return arr(s.scenarios).map(x=>{const count=R.counts[x.id],freq=count/R.n*100;
+  return {id:x.id,name:x.name,count,freq,prob:x.prob,gap:x.prob-freq,reason:R.adjust?.[x.id]};});
+}
+function validateReference(s,issue){
+ const at='analysis.probability.reference',R=s.analysis.probability.reference,S=s.scenarios;
+ if(!obj(R)){
+  issue('PROBABILITY_REFERENCE',at,'직접 추정한 확률을 과거 빈도와 견주세요. 표본 범위(scope), 표본 수(n), 상태별 해당 횟수(counts)와 출처(ref)를 적거나, 빈도를 구할 수 없으면 unavailable에 사유를, searched에 찾아본 자료를 적습니다 (가이드라인 11.2절).');
+  return;
+ }
+ if(R.unavailable!==undefined){
+  if(!note(R.unavailable)||!note(R.searched)||R.counts!==undefined||R.n!==undefined){
+   issue('PROBABILITY_REFERENCE',at,'빈도를 구할 수 없는 사유(unavailable)와 찾아본 자료(searched)를 적으세요. 빈도가 있으면 unavailable을 지우고 n과 counts를 적습니다.');
+  }
+  return;
+ }
+ const ids=S.map(x=>x.id),C=R.counts;
+ if(!note(R.scope)||!Number.isInteger(R.n)||R.n<1||!obj(C)||Object.keys(C).length!==ids.length||
+    ids.some(id=>!Number.isInteger(C[id])||C[id]<0)||ids.reduce((a,id)=>a+C[id],0)!==R.n||!note(R.ref)||
+    R.adjust!==undefined&&(!obj(R.adjust)||Object.entries(R.adjust).some(([k,v])=>!ids.includes(k)||!note(v)))){
+  issue('PROBABILITY_REFERENCE',at,'표본 범위, 표본 수 n, 모든 상태의 해당 횟수(0 이상의 정수, 합이 n)와 출처를 적으세요. adjust에는 상태 ID별 사유를 적습니다.');
+  return;
+ }
+ for(const r of probFrequency(s)){
+  if(Math.abs(r.gap)>REFERENCE_GAP+1e-9&&!note(r.reason)){
+   issue('PROBABILITY_REFERENCE',at+'.adjust.'+r.id,r.name+'의 확률 '+F(r.prob,1)+'%가 과거 빈도 '+F(r.freq,1)+'%('+r.count+'/'+R.n+')와 '+REFERENCE_GAP+'%p 넘게 다릅니다. 빈도에서 벗어난 이유를 적으세요.');
+  }
+ }
+}
 
 function validateFacts(s,p,ref,issue){
  const facts=s.quality?.facts;
@@ -1111,6 +1218,10 @@ function validateScenarios(s,p,ref,issue){
  if(!note(M.horizon)||!note(M.reason)||!ref(M.ref))issue('PROBABILITY_BASIS',path,'시간 범위, 확률 판단과 대표값 검토 근거 및 출처를 적으세요.');
  if(M.mode==='direct'){
   if(!note(M.partition))issue('PROBABILITY_PARTITION',path+'.partition','상태가 서로 배타적이고 주요 경로를 포괄하는 이유를 적으세요.');
+  if(latest(s)){
+   validateReference(s,issue);
+   if(obj(M.reference)&&M.reference.unavailable===undefined&&!ref(M.reference.ref))issue('PROBABILITY_REFERENCE',path+'.reference.ref','출처 목록이나 가정표에 있는 ID를 적으세요.');
+  }
  }else if(M.mode==='events'){
   validateEvents(S,M,v,catalysts,ref,issue);
   if(arr(M.events).some(e=>e?.band!==undefined)&&
@@ -1591,6 +1702,7 @@ function validateAnalysisSettings(s,p,ref,issue){
     const out=arr(s.scenarios).find(x=>{const c=num(x?.set?.[v[0]])?x.set[v[0]]:p[v[0]];return c+v[1]<range[0]-1e-9||c+v[2]>range[1]+1e-9;});
     if(out)issue('MC_RANGE',path+'.vars',(out.name||out.id)+' 경로에서 '+v[0]+'의 변동이 quality.facts에 적은 범위 '+range[0]+'~'+range[1]+'를 벗어납니다. 편차를 줄이거나 범위의 근거를 다시 확인하세요.');
    }
+   if(Array.isArray(M.vars))validateVariation(s,p,M,ref,issue);
   }
  }else if(latest(s)){
   issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안 편차의 근거가 없으면 vars: []로 시나리오 값만 뽑고 그 이유를 note에 적습니다 (가이드라인 11.3절).');
@@ -1653,13 +1765,13 @@ const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
 for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
 return {tot,n,bad,ref:a,tpl:b};
 }
-return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,defProb,isBrief,validateBrief,validate,validProb,comparable,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,summary,warnings,selfCheck};
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,defProb,isBrief,validateBrief,validate,validProb,comparable,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,REFERENCE_GAP,marginError,marginRuns,summary,warnings,selfCheck};
 })();
 </script>
 <!-- 화면. 위 블록의 VE를 쓴다. -->
 <script id="ui">
 function TPL(){
-const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,isBrief,validate,validProb,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,warnings}=VE;
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,isBrief,validate,validProb,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,marginError,warnings}=VE;
 const NA='해당 없음',NV='가치 0 이하';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1680,6 +1792,38 @@ let SPEC=null,NP=false,SEED=0,MCR=null,CUR=null,CH=[],PEND=[],VALS={},cP=null,cM
 const mc=(l,v,sh)=>'<div class="mc"><div class="ml">'+esc(l)+'</div><div class="mv">'+v+'</div>'+(sh?'<div class="sm">'+sh+'</div>':'')+'</div>';
 const row=(id,l,v,u,st)=>'<label class="ir"><span>'+esc(l)+'</span><input id="'+id+'" type="number" step="'+st+'" value="'+v+'"><em>'+esc(u)+'</em></label>';
 const ul=(l,D)=>'<ul class="b" style="font-size:var(--fs-sm)">'+arr(l).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul>';
+// 1.9에서 경로 안 변동 없이 세 상태의 값만 뽑은 경우. 차트를 그리지 않는다.
+const scenarioOnly=s=>s.template_version===VER&&mcMix(s)&&Array.isArray(s.analysis?.monte_carlo?.vars)&&!s.analysis.monte_carlo.vars.length;
+// 경로 안 변동의 범위를 어디서 얻었는지 보인다.
+function variationBasis(s,D){
+ const M=s.analysis.monte_carlo;
+ if(s.template_version!==VER)return '';
+ if(scenarioOnly(s)){
+  const o=M.scenario_only||{};
+  return '<p class="sm" id="mcBasis">경로 안 변동을 넣지 않아 분포는 시나리오 '+s.scenarios.length+'개의 값뿐입니다. 그래서 분포 차트를 그리지 않습니다. 사유 · '+inline(o.reason||'',D)+' 찾아본 자료 · '+inline(o.searched||'',D)+'</p>';
+ }
+ if(!M.basis)return '';
+ const L=lab(s),sign=x=>(x>0?'+':'')+F(x,2);
+ const rows=M.vars.map(([k,lo,hi])=>{
+  const b=M.basis[k]||{},e=b.type==='mean_error'&&Array.isArray(b.years)?marginError(s,b.group,b.years[0],b.years[1]):null;
+  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p':
+   b.type==='observed'?'관측값 사이의 차이. '+(b.note||'')+' (관측값 '+arr(b.values).map(x=>F(x,2)).join(', ')+')':'';
+  return [L[k]?.[1]||k,sign(lo)+' ~ '+sign(hi),text];
+ });
+ return '<div id="mcBasis">'+tbl({text:true,head:['움직인 입력','경로 중심에서의 폭','범위의 근거'],rows},D)+
+  '<p class="sm" style="margin:.4rem 0 .6rem">범위에만 근거를 댔습니다. 삼각분포라는 모양과 입력끼리 따로 움직인다는 가정은 관례이며 자료로 확인한 것이 아닙니다.</p></div>';
+}
+// 직접 추정한 확률을 과거 빈도와 나란히 보인다. 빈도가 없으면 그 사실과 사유를 적는다.
+function probReference(s,D){
+ const R=s.analysis?.probability?.reference;
+ if(s.template_version!==VER||!R)return '';
+ if(R.unavailable!==undefined)return '<p class="sm" id="probRef" style="margin:.5rem 0 0">과거 빈도와 대조하지 않은 작성자 판단 · '+inline(R.unavailable,D)+' 찾아본 자료 · '+inline(R.searched||'',D)+'</p>';
+ const rows=probFrequency(s);
+ if(!rows)return '';
+ return '<div id="probRef">'+tbl({text:true,mt:true,head:['상태','과거 빈도','채택 확률','빈도와 다르게 본 이유'],
+  rows:rows.map(r=>[r.name,F(r.freq,0)+'% ('+r.count+'/'+R.n+')',F(r.prob,0)+'%',r.reason||'–'])},D)+
+  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개 가운데 각 상태의 조건에 든 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
+}
 function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr class="hd">'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map((x,i)=>'<td'+(v.text?(i&&v.head&&v.head.length>2&&v.head[i]!==undefined&&v.head[i]!==''?' data-l="'+inline(v.head[i],D).replace(/<[^>]+>/g,'')+'"':''):String(x).length>16?' class="w"':'')+'>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
 function chartBox(v){
 const id='ch'+PEND.length,L=v.legend||[];PEND.push([id,v]);
@@ -1814,7 +1958,7 @@ h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2>'+lead(A.lead)+'<h3
 if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
 h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
 if(NP)h+='<h3 id="probabilityReason">확률가중 가치</h3><div class="cd"><p class="sm" style="margin:0">'+(omitted?'시나리오 확률을 생략해 가중 가치와 확률 민감도를 산출하지 않았습니다. ':'확률가중 가치와 확률 민감도는 N/A입니다. ')+inline(A.probability?.reason||A.prob_note||'',D)+'</p></div>';
-else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률'+(modern(s)?' (기록한 모형에 조건부)':' (촉매 등록부에서 도출)')+'</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p><p id="probState" class="sm"></p>'+((A.prob_note||A.probability?.reason)?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note||A.probability.reason,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>';
+else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률'+(modern(s)?' (기록한 모형에 조건부)':' (촉매 등록부에서 도출)')+'</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p><p id="probState" class="sm"></p>'+((A.prob_note||A.probability?.reason)?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note||A.probability.reason,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>'+probReference(s,D);
 h+='<h3>몬테카를로 시뮬레이션</h3>';
 if(M){
 const ranges=M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', ');
@@ -1822,8 +1966,8 @@ const method=M.vars.length||!mcMix(s)
  ?(mcMix(s)?'시나리오를 확률대로 고른 뒤 각 경로 안에서 변수를 바꿉니다.':modern(s)?'기본 경로 조건부 분포입니다. 기본 경로 안에서 변수를 바꿉니다.':'계산기 값을 중심으로 변수를 바꿉니다.')+' 삼각분포 '+F(M.n)+'회 · '+esc(ranges)+'.'
  :'시나리오를 확률대로 '+F(M.n)+'회 뽑아 해당 경로의 주당가치를 사용합니다.';
 h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조건부 분포입니다. ':'')+method+
- ' '+inline(M.note||'',D)+' 같은 입력과 시드의 결과는 같습니다.</p>'+
- '<button id="mcBtn" style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button>'+
+ ' '+inline(M.note||'',D)+' 같은 입력과 시드의 결과는 같습니다.</p>'+variationBasis(s,D)+
+ '<button id="mcBtn"'+(scenarioOnly(s)?' hidden':'')+' style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button>'+
  '<div class="gr" id="mcG"></div><div id="mcChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+
  '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+
  '"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="시뮬레이션 가치 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div></div>';
@@ -1968,6 +2112,7 @@ if(modern(SPEC)){
   if(d.conditional)h+=mc('전체 위험 기준','미산출','빠진 위험의 크기를 알 수 없음');
   v=ref+' 대비 현재 안전마진 '+percent(d.mos)+'는 '+label+' '+percent(d.criterion)+'보다 '+
    (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+
+   (d.type==='model'&&scenarioOnly(SPEC)?' 경로 안 변동을 넣지 않아 기준의 하방 폭이 실제보다 좁게 잡혔습니다.':'')+
    (d.conditional?' 이 비교는 아래 위험이 일어나지 않는 경우에 한정됩니다. 그 위험까지 넣은 전체 기준은 산출하지 않았습니다. 빠진 위험: '+d.omitted+' ':' 비교는 모형과 가정에 한정됩니다. ')+bt;
   if(d.type==='scenario'&&d.capital_shortfall>0)v+=' 시나리오 기준은 주주 몫의 하한 0을 사용합니다.';
  }else{
@@ -2001,7 +2146,7 @@ if(!MCR||MCR.invalid){
  const reason=MCR?.invalid?'무효 표본 '+MCR.invalid+'개 · 분포 미산출':SPEC.mos?.downside?.omitted_risk||'분포 미산출';
  clearMc('N/A · '+reason);mos();return;
 }
-$('mcChart').hidden=false;
+$('mcChart').hidden=scenarioOnly(SPEC);
 $('mcG').innerHTML=mc('하위 10%',W(MCR.p10))+mc('중앙값',W(MCR.p50))+mc('상위 10%',W(MCR.p90))+
  mc('설정한 모형에서 가치가 가격을 초과한 표본 비율',F(MCR.above*100,1)+'%','100%여도 실제 무손실이나 저평가 확률을 뜻하지 않습니다.');
 if(cM){const lo=MCR.p01,hi=MCR.p99,B=24,stp=(hi-lo)/B||1,cnt=new Array(B).fill(0);

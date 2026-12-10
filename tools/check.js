@@ -354,6 +354,18 @@ if (res.downside) {
   console.log(d.type ? label + ' ' + pct(d.criterion) + ' · ' + (d.type === 'model' ? '분포 중앙값' : '기본 가치') + ' 대비 현재 안전마진 ' + pct(d.mos) + (d.conditional ? ' · 빠진 위험: ' + d.omitted : '') : '안전마진 기준 및 비교 N/A · ' + d.reason);
 }
 const sized = (res.impacts || []).filter(a => typeof a.width === 'number').sort((a, b) => b.width - a.width);
+if (s.template_version === VE.VER && !VE.isBrief(s)) {
+  const runs = VE.marginRuns(s);
+  if (runs.length) console.log('과거 평균 이익률의 오차 (정상 이익률 변동의 상한 · 표준편차 ÷ √n): ' +
+    runs.map(e => e.group + ' ' + e.from + '~' + e.to + '년 ±' + F(e.se, 2) + '%p (평균 ' + F(e.mean, 2) + '%, 표준편차 ' + F(e.sd, 2) + '%p, ' + e.n + '개)').join(' · '));
+}
+const freq = s.template_version === VE.VER && VE.probFrequency(s);
+if (freq) {
+  console.log('과거 빈도 대조 (표본 ' + s.analysis.probability.reference.n + '개 · 빈도 → 채택 확률): ' +
+    freq.map(r => r.name + ' ' + F(r.freq, 0) + '% → ' + F(r.prob, 0) + '%' + (Math.abs(r.gap) > VE.REFERENCE_GAP ? ' (사유 있음)' : '')).join(', '));
+} else if (s.template_version === VE.VER && s.analysis?.probability?.reference?.unavailable) {
+  console.log('과거 빈도 대조: 없음 · ' + s.analysis.probability.reference.unavailable);
+}
 if (sized.length) {
   const mark = { material: '중요', immaterial: '중요하지 않음', undetermined: '미정' };
   const one = a => a.key + ' ' + (a.width_ratio === null ? W(a.width) : F(a.width_ratio * 100, 1) + '%') + ' ' + mark[a.declared] + (a.conclusion_change ? '·결론 변화' : '');
