@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>덕산네오룩스 가치평가 보고서: 다모다란 방식</title>
 <meta name="kvalue-publication" content="1.9:CONDITIONAL">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
 <style>
 /* 색상과 글꼴 변수, 기본 스타일: docs/DESIGN.md 2장 */
@@ -1667,6 +1668,7 @@ return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기�
 const VE=(function(){
 const VER=1.9;
 const modern=s=>s?.template_version===1.8||s?.template_version===VER;
+const latest=s=>s?.template_version===VER;
 const num=Number.isFinite;
 const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const note=x=>typeof x==='string'&&!!x.trim();
@@ -1901,6 +1903,8 @@ function engineKey(k,model){
   !!explicit&&Number(explicit[1])<=model.explicit_years||
   model.project&&(PROJECT_KEYS.has(k)||/^pj_cap([1-9]|10)$/.test(k));
 }
+// 범위를 생략할 수 없는 핵심 입력 (SCHEMA 6.3절)
+const CORE_RANGE=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|beta|betaT)$/;
 const BRIDGE_SIGNS={cash:1,nc:1,fin:1,q4:1,debt:-1,cb:-1,pension:-1,mi:-1,div:-1,opt:-1};
 const REPRESENTATIVE={low:15,medium:45,high:80};
 
@@ -1961,13 +1965,15 @@ function validateFacts(s,p,ref,issue){
   if(!rangePair(f.range)){
    if(unknown||f.range!==undefined||f.importance!=='immaterial'||!note(f.range_reason)){
     issue('FACT_RANGE',at,'근거 있는 유한한 영향 범위를 제시하세요. 중요하지 않은 점 추정은 범위를 특정하기 어려운 이유를 적으세요.');
+   }else if(latest(s)&&CORE_RANGE.test(k)){
+    issue('FACT_CORE_RANGE',at,'성장률·이익률·투하자본·베타 등 핵심 입력은 범위를 생략할 수 없습니다. 근거 있는 유한한 영향 범위를 제시하세요.');
    }else issue('FACT_ESTIMATE',at,f.range_reason+' 근거 '+f.ref+' · '+f.at,'WARN');
    continue;
   }
   if(p[k]<f.range[0]||p[k]>f.range[1]){
    issue('FACT_RANGE',at,'채택값이나 조건부 기준점이 영향 범위 안에 있어야 합니다.');continue;
   }
-  impacts.push({key:k,status:f.status,range:f.range,anchor:p[k],reason:f.reason,anchor_reason:f.anchor_reason,ref:f.ref,at:f.at,importance:f.importance,impact_reason:f.impact_reason});
+  impacts.push({key:k,status:f.status,range:f.range,anchor:p[k],reason:f.reason,anchor_reason:f.anchor_reason,ref:f.ref,at:f.at,importance:f.importance,declared:f.importance,impact_reason:f.impact_reason});
  }
  if(p.nci>0&&(p.mi!==0||facts.mi?.handled_by!=='nci')){
   issue('BRIDGE_NCI','quality.facts.mi','mi는 0으로 두고 비지배지분을 nci에서 처리했다고 적으세요.');
@@ -2126,7 +2132,15 @@ function validateHistory(s,ref,issue){
  if(!out.recent){
   if(!deferred||['years','margin_avg','roic_years','loss_years','confirm','peer'].some(k=>own(mo,k))){
    issue('MOAT_UNVERIFIED',at,'비교 가능한 최근 5개년 증거를 보완하거나 판단을 유보하고 미검증 집계를 지우세요.');
-  }else issue('MOAT_DEFERRED',at,mo.reason||'해자 지표는 검증 유보입니다.','INFO');
+  }else{
+   issue('MOAT_DEFERRED',at,mo.reason||'해자 지표는 검증 유보입니다.','INFO');
+   const v=mo.scope_review;
+   if(latest(s)&&v===undefined){
+    issue('MOAT_DEFERRED_SCOPE',at+'.scope_review','유보하기 전에 해자가 있다고 볼 사업(법인·부문)만의 연속 자료를 찾았는지 기록하세요. 비교 가능한 자료가 있으면 evidence.history로 검증합니다.','WARN');
+   }else if(latest(s)&&(!obj(v)||!note(v.scope)||!['unavailable','not_comparable','none'].includes(v.result)||!note(v.reason)||v.result!=='none'&&!ref(v.ref))){
+    issue('MOAT_DEFERRED_SCOPE',at+'.scope_review','검토한 사업 범위(scope), 결과(unavailable, not_comparable, none), 이유(reason)와 확인한 자료의 출처(ref)를 적으세요.');
+   }
+  }
  }else{
   reconcileMetrics(out.recent,mo,at,issue);
   if(mo.peer!==undefined&&(!num(out.peer)||!num(mo.peer)||Math.abs(mo.peer-out.peer)>0.005)){
@@ -2278,7 +2292,9 @@ function validate(s){
  const finish=extra=>{
   const e=issues.filter(x=>x.severity==='BLOCK').map(x=>x.path+' · '+x.message);
   const w=issues.filter(x=>x.severity==='WARN').map(x=>x.path+' · '+x.message);
-  const status=e.length?'BLOCK':!modern(s)?'LEGACY':extra?.impacts?.some(x=>x.importance!=='immaterial')?'CONDITIONAL':'PASS';
+  // 1.9: 중요한 미확인이 있거나 범위 안에서 결론이 달라질 때만 조건부다. 1.8은 작성자가 적은 중요도를 따른다.
+  const open=x=>latest(s)?x.conclusion_change||x.status==='unknown'&&x.importance!=='immaterial':x.importance!=='immaterial';
+  const status=e.length?'BLOCK':!modern(s)?'LEGACY':extra?.impacts?.some(open)?'CONDITIONAL':'PASS';
   return {e,w,issues,status,scope,...extra};
  };
  if(!obj(s)){issue('SCHEMA','yaml','YAML 최상위에 보고서 맵을 적으세요.');return finish();}
@@ -2358,6 +2374,17 @@ function validate(s){
  for(const [path,params] of branches){
   if(!engine(s,params))issue('DCF_INVALID',path,'유한한 계산 결과가 나오도록 자본비용, 성장률과 입력값의 유효 범위를 확인하세요.');
  }
+ if(latest(s)&&['none','deferred'].includes(judgment)&&!issues.some(x=>x.severity==='BLOCK')){
+  const mo=s.analysis.moat, r0=engine(s,p), state=judgment==='none'?'확인된 해자 없음':'판단 유보';
+  const bar=Math.max(num(mo.industry)?mo.industry:-Infinity,num(mo.peer)?mo.peer:-Infinity);
+  if(!(bar>0))issue('MOAT_REFERENCE','analysis.moat','해자 없음 또는 판단 유보 상태의 전체 평가에는 정상 이익률과 견줄 업종 또는 동종 기업의 영업이익률을 적으세요.');
+  else if(num(p.mn)&&p.mn>bar*1.5+1e-9){
+   issue('MOAT_MARGIN','inputs.mn','해자 판단이 "'+state+'"인데 정상 이익률 '+p.mn+'%가 업종·동종 값 '+bar+'%의 '+F(p.mn/bar,2)+'배입니다(기준 1.5배). 정상 이익률을 낮추거나 해자를 검증해 판단을 바꾸세요.');
+  }
+  if(num(p.roc)&&p.roc-r0.wT*100>0.05){
+   issue('MOAT_ROIC','inputs.roc','해자 판단이 "'+state+'"인데 안정기 투하자본이익률 '+p.roc+'%가 안정기 자본비용 '+F(r0.wT*100,2)+'%보다 높습니다. 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
+  }
+ }
  for(const impact of impacts){
   impact.results=[];
   for(const [path,params] of branches){
@@ -2377,12 +2404,17 @@ function validate(s){
     equity:outcomes.map(r=>r.eq),per_share:outcomes.map(r=>r.vc),price:params.px,
     capital_shortfall_change:changesSign('eq'),price_conclusion_change:priceConclusion});
   }
-  if(impact.importance==='immaterial'&&impact.results.some(x=>x.capital_shortfall_change||x.price_conclusion_change)){
+  impact.conclusion_change=impact.results.some(x=>x.capital_shortfall_change||x.price_conclusion_change);
+  const own0=impact.results.find(x=>x.path==='inputs')?.per_share;
+  impact.width=own0?Math.max(...own0)-Math.min(...own0):null;
+  impact.width_ratio=own0&&own0[0]>0?impact.width/own0[0]:null;
+  if(impact.importance==='immaterial'&&impact.conclusion_change){
    impact.importance='material';
-   issue('FACT_MATERIAL','quality.facts.'+impact.key,'범위 안에서 자본 부족 또는 가격 대비 결론이 달라져 조건부 가치로 표시합니다.','WARN');
+   if(!latest(s))issue('FACT_MATERIAL','quality.facts.'+impact.key,'범위 안에서 자본 부족 또는 가격 대비 결론이 달라져 조건부 가치로 표시합니다.','WARN');
   }
   issue('FACT_RANGE','quality.facts.'+impact.key,'채택값과 범위 양 끝에서 지분·주당가치 영향을 계산했습니다. 다른 가정은 경로별로 고정합니다.','WARN');
  }
+ if(latest(s)&&!issues.some(x=>x.severity==='BLOCK'))conditionNotes(s,impacts,issue);
  if(issues.some(x=>x.severity==='BLOCK'))return finish({history});
  for(const message of warnings(s,p,engine(s,p)))issue('DCF_WARNING','inputs',message,'WARN');
  const scenarioValues=scen(s,p);
@@ -2395,6 +2427,28 @@ function validate(s){
  else if(!distribution)issue('MC_OMIT','analysis.monte_carlo',s.mos?.downside?.omitted_risk||s.analysis.mc_note||'분포를 산출하지 않습니다.','INFO');
  return finish({history,impacts,distribution:distribution?.invalid?null:distribution,
   downside:downside(s,p,distribution,scenarioValues)});
+}
+
+// 1.9의 조건부 사유와 중요도 대조. 중요도는 작성자가 적은 값(declared)과 기본 경로의 주당가치 폭을 견준다.
+function conditionNotes(s,impacts,issue){
+ const names=lab(s), name=k=>names[k]?.[1]??k;
+ const route=id=>id==='inputs'?'기본값':id==='price_state'?'가격 반영 상태':s.scenarios.find(x=>'scenarios.'+x.id===id)?.name??id;
+ const flips=impacts.filter(x=>x.conclusion_change).map(x=>name(x.key)+'('+
+  [...new Set(x.results.filter(r=>r.capital_shortfall_change||r.price_conclusion_change).map(r=>route(r.path)))].join('·')+')');
+ if(flips.length)issue('FACT_CONDITIONAL','quality.facts','범위 안에서 가격 대비 결론이나 자본 부족 여부가 달라지는 입력이 있어 조건부 가치로 표시합니다: '+flips.join(', '),'WARN');
+ const unknowns=impacts.filter(x=>x.status==='unknown'&&x.declared!=='immaterial').map(x=>name(x.key));
+ if(unknowns.length)issue('FACT_CONDITIONAL','quality.facts','중요한 미확인 항목이 있어 조건부 가치로 표시합니다: '+unknowns.join(', '),'WARN');
+ const sized=impacts.filter(x=>num(x.width)), pct=x=>num(x.width_ratio)?F(x.width_ratio*100,1)+'%':W(x.width);
+ const heavy=sized.filter(x=>x.declared!=='immaterial').map(x=>x.width).sort((a,b)=>a-b);
+ const light=sized.filter(x=>x.declared==='immaterial').sort((a,b)=>b.width-a.width);
+ if(heavy.length){
+  const mid=(heavy[Math.floor((heavy.length-1)/2)]+heavy[Math.ceil((heavy.length-1)/2)])/2;
+  const odd=light.filter(x=>x.width>mid*(1+1e-9));
+  if(odd.length)issue('FACT_IMPORTANCE_ORDER','quality.facts','중요하지 않다고 적은 입력의 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다: '+
+   odd.map(x=>name(x.key)+' '+pct(x)).join(', ')+'. 중요도와 이유를 다시 확인하세요.','WARN');
+ }else if(light[0]?.width>0){
+  issue('FACT_IMPORTANCE_ORDER','quality.facts','범위를 적은 입력을 모두 중요하지 않다고 적었습니다. 주당가치 폭이 가장 큰 입력은 '+name(light[0].key)+' '+pct(light[0])+'입니다. 중요도와 이유를 다시 확인하세요.','WARN');
+ }
 }
 
 function validateBriefPublication(s,issue){
@@ -2563,7 +2617,9 @@ function statusNote(s,c){
 function historyNote(s,c){
  if(!modern(s))return '';
  const H=c.history??{},mo=s.analysis.moat;
- const message=mo.judgment==='deferred'?'<p class="sm">해자 판단 유보 · '+esc(mo.reason)+'</p>':'';
+ const review=mo.scope_review, found={unavailable:'자료 미공시',not_comparable:'비교 불가',none:'별도 범위 없음'}[review?.result];
+ const message=mo.judgment==='deferred'?'<p class="sm">해자 판단 유보 · '+esc(mo.reason)+'</p>'+
+  (found?'<p class="sm">해자 대상 사업 검토 · '+esc(review.scope+' · '+found+' · '+review.reason)+'</p>':''):'';
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
   ['10개년 확인',mo.confirm&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong]].filter(x=>x[1]);
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
@@ -2848,7 +2904,7 @@ if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습�
 let s;
 try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
 const c=validate(s);
-const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&x.rule!=='FACT_RANGE').map(x=>x.path+' · '+x.message);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE'].includes(x.rule)).map(x=>x.path+' · '+x.message);
 if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
 if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
 try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
