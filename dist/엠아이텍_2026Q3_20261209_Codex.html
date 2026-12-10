@@ -521,7 +521,7 @@ analysis:
     narrative: "candidate"
     industry: 14.27
     reason: "2021~2025년 비교 가능한 의료기기 영업이익률과 무적자를 확인했고, 보수적 투하자본이익률 하한은 5년 모두 문턱을 넘었습니다. 10년의 동일 범위 자본자료와 일본 거래의 교체비용·이익 기여를 확인하지 못했습니다."
-    scope_review: {scope: "의료기기 계속사업(쇄석기·혈당측정기 제외)", result: "none", reason: "해자가 있다고 볼 비혈관 스텐트 사업이 곧 회사의 계속 영업 전체여서 더 좁은 범위가 따로 없습니다. 2021~2023년은 중단한 사업의 자산과 부채를 계정별로 떼어 낼 수 없어 같은 범위의 투하자본을 구하지 못했고, 전사 자산으로 구한 하한만 5장에 적었습니다.", ref: "S4"}
+    scope_review: {scope: "비혈관 스텐트(2026년 1~9월 매출의 81.5%)", result: "unavailable", reason: "해자가 있다고 볼 사업은 비혈관 스텐트입니다. 회사는 스텐트와 내시경 장비, 기타 기기를 의료기기 부문 하나로 묶어 영업이익과 자산을 공시하고, 품목별로는 매출만 밝힙니다. 스텐트만의 영업이익과 투하자본은 구할 수 없었습니다. 의료기기 부문 전체로도 2021~2023년은 중단한 사업의 자산과 부채를 계정별로 떼어 낼 수 없어 같은 범위의 투하자본을 구하지 못했고, 전사 자산으로 구한 하한만 5장에 적었습니다.", ref: "S4"}
     evidence:
       group: "medical"
       end: 2025
@@ -575,7 +575,7 @@ analysis:
 quality:
   full_request: "사용자가 2026년 3분기 간이 보고서를 전체 보고서로 확장해 달라고 요청했습니다."
   facts:
-    rev0: {status: "estimated", ref: "A01", at: "연간에 2026년과 2025년 1~9월 차이를 합산", range: [690, 750], importance: "material", impact_reason: "4분기 출하 시점 ±30억원의 범위입니다. 기준 매출은 그 뒤 모든 해의 매출과 현금흐름의 출발점이어서 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."}
+    rev0: {status: "estimated", ref: "A01", at: "연간에 2026년과 2025년 1~9월 차이를 합산", range: [690, 750], importance: "material", impact_reason: "4분기 출하 시점 ±30억원의 범위입니다. 기준 매출은 그 뒤 모든 해의 매출과 현금흐름의 출발점입니다."}
     g1: {status: "estimated", ref: "A02", at: "직전 3년 연평균과 최근 12개월 동기간 증가율", range: [-12, 12], importance: "material", impact_reason: "유통사의 주문량에 따라 지분가치가 바뀝니다."}
     gr: {status: "estimated", ref: "A02", at: "국제 스텐트 시장 성장 사전 추정치 및 과거 성장률", range: [1.5, 10], importance: "material", impact_reason: "중기 매출 수준과 재투자를 함께 바꿉니다.", history: "growth"}
     m1: {status: "estimated", ref: "A03", at: "3분기·최근 12개월 이익률과 운영비", range: [20, 29], importance: "material", impact_reason: "공장 정착·마케팅 비용이 단기 현금 창출을 바꿉니다."}
@@ -585,7 +585,7 @@ quality:
     taxT: {status: "estimated", ref: "A05", at: "2026년 이후 법정 최고세율에 지방소득세 합산", range: [22, 27.5], importance: "immaterial", impact_reason: "모형 수렴 시 본사 한계세율 구간의 영향을 봅니다."}
     ic0: {status: "verified", ref: "A04", at: "2026년 9월 말 연결 재무상태표에서 추출한 영업 기준 자본"}
     rf: {status: "estimated", ref: "A06", at: "금투협 금리를 인용한 종가 보도에서 부도스프레드 차감", range: [3.4, 3.6], importance: "immaterial", impact_reason: "금리 인용과 반올림의 영향 범위입니다."}
-    erp: {status: "estimated", ref: "A06", at: "연결 지역별 매출 가중, 아시아·유럽 등 대표 국가 대용", range: [4.7, 5.3], importance: "material", impact_reason: "지역 내 국가별 매출 혼합 차이가 할인율 전체를 바꿔 영구가치가 달라집니다. 범위 양 끝의 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."}
+    erp: {status: "estimated", ref: "A06", at: "연결 지역별 매출 가중, 아시아·유럽 등 대표 국가 대용", range: [4.7, 5.3], importance: "material", impact_reason: "지역 내 국가별 매출 혼합 차이가 모든 해의 할인율을 바꿔 영구가치가 달라집니다."}
     beta: {status: "estimated", ref: "A06", at: "세계 Healthcare Products 현금보정 비레버드 베타 재레버링", range: [1.05, 1.25], importance: "immaterial", impact_reason: "업종 추정치의 범위를 확인합니다."}
     betaT: {status: "estimated", ref: "A06", at: "성숙기 베타 1 수렴 가정", range: [0.95, 1.10], importance: "immaterial", impact_reason: "정상 구간 시장위험 차이의 영향을 봅니다."}
     dw: {status: "verified", ref: "A06", at: "9월 말 리스부채를 12월 8일 KRX 시가총액과 합산하여 산출"}
@@ -673,6 +673,10 @@ changelog:
       - "2026-12-10"
       - "(1) 해자 판단을 유보하기 전에 검토한 사업 범위를 적었습니다. 해자 대상이 곧 계속 영업 전체여서 더 좁은 범위가 없습니다. (2) 확률의 과거 빈도를 셀 수 없는 사유를 구체적으로 적었습니다. 같은 범위의 3년 구간이 겹치는 두 개뿐이고 둘 다 기본이었습니다. (3) 주식위험프리미엄과 2026년 매출 추정의 중요도를 중요로 고쳤습니다. 입력값, 확률, 주당가치는 그대로입니다."
       - "검사 경고를 정리했습니다 (사용자 요청). 고친 사람은 Claude입니다."
+    - - "검토 지적 반영"
+      - "2026-12-10"
+      - "(1) 해자 대상 사업 검토를 고쳤습니다. 앞서 스텐트가 계속 영업 전체라고 적었으나 스텐트는 2026년 1~9월 매출의 81.5%이고 내시경 장비와 기타 기기가 함께 있습니다. 스텐트만의 영업이익과 자산이 공시되지 않아 결과를 \"별도 범위 없음\"에서 \"자료 미공시\"로 바꿨습니다. (2) 주식위험프리미엄과 2026년 매출 추정의 중요도 이유에서 중앙값 비교를 뺐습니다. 두 입력을 중요로 옮긴 뒤에는 2026년 매출 추정의 폭이 중앙값과 같아 문장이 맞지 않았습니다."
+      - "수정 내용에 대한 검토에서 나온 지적입니다 (사용자 요청). 해자 판단, 입력값, 확률, 주당가치는 바꾸지 않았습니다. 고친 사람은 Claude입니다."
 sources:
   - "[1등급 · S1] 엠아이텍 2026년 3분기보고서. 사업 표, 연결 재무제표 및 주석 1·4·13·16~22, 주주 현황. [DART 20261113001123](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001123)"
   - "[1등급 · S2] 엠아이텍 2025년 사업보고서. 연혁, 제품·지역·주주·직원과 연간 재무 및 특수관계자 거래. [DART 20260318001578](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001578)"
@@ -1043,7 +1047,7 @@ function validateVariation(s,p,M,ref,issue){
   if(!obj(o)||!note(o.reason)||!note(o.searched)){
    issue('MC_BASIS',at+'.scenario_only','경로 안 변동 없이 시나리오 값만 뽑을 때는 scenario_only에 사유(reason)와 찾아본 자료(searched)를 적으세요. 근거가 닿은 입력이 하나도 없을 때만 쓰는 예외입니다 (가이드라인 11.3절).');
   }
-  const run=marginRuns(s)[0];
+  const run=marginRuns(s).find(x=>x.se>=0.005);
   if(run)issue('MC_BASIS',at+'.vars','비교 가능한 12개월 실적이 '+run.from+'~'+run.to+'년 '+run.n+'개 있어 과거 평균의 오차 ±'+F(run.se,2)+'%p를 정상 이익률의 변동으로 쓸 수 있습니다. 시나리오 값만 뽑는 예외를 쓰지 못합니다.');
   return;
  }
@@ -1356,7 +1360,7 @@ function validateHistory(s,ref,issue){
   const c=mo.confirm, young=obj(c)&&c.unavailable!==undefined;
   let lifetime=null;
   if(young){
-   const first=out.span?.rows[0]?.year;
+   const first=out.span?.first;
    if(!latest(s)||!note(c.unavailable)||!Number.isInteger(c.since)||!ref(c.ref)||!out.span||out.long||c.since<proof.end-9||first>c.since+1){
     issue('MOAT_CONFIRM',at+'.confirm','10년 확인을 하지 않으려면 법인이 설립(분할 신설 포함)된 연도(since)가 종료 연도에서 9년 이내이고, 설립 이후의 12개월 실적이 5년 이상 빠짐없이 증거에 있어야 합니다. 사유(unavailable)와 설립을 확인한 출처(ref)를 적으세요.');
    }else{
@@ -1451,7 +1455,8 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  // 설립(분할 신설 포함) 뒤 12개월 사업연도가 10개에 못 미치는 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절).
  const since=obj(mo.confirm)&&mo.confirm.unavailable!==undefined?mo.confirm.since:undefined;
  const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
- const span=lifetime.length>=5&&continuous(lifetime,excluded)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ const span=lifetime.length>=5&&continuous(lifetime)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ if(span){span.first=lifetime[0].year;span.total=lifetime.length;}
  if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
  const peers=new Map();
  const seen=new Set();
@@ -1597,10 +1602,20 @@ function validate(s){
   if(!(bar>0))issue('MOAT_REFERENCE','analysis.moat','해자 없음 또는 판단 유보 상태의 전체 평가에는 정상 이익률과 견줄 업종 또는 동종 기업의 영업이익률을 적으세요.');
   else if(num(p.mn)&&p.mn>bar*1.5+1e-9){
    issue('MOAT_MARGIN','inputs.mn','해자 판단이 "'+state+'"인데 정상 이익률 '+p.mn+'%가 업종·동종 값 '+bar+'%의 '+F(p.mn/bar,2)+'배입니다(기준 1.5배). 정상 이익률을 낮추거나 해자를 검증해 판단을 바꾸세요.');
+  }else{
+   // 이익률 한도는 기본 경로만 막는다. 다른 경로가 넘으면 알리기만 한다.
+   const over=s.scenarios.filter(x=>num(x.set?.mn)&&x.set.mn>bar*1.5+1e-9);
+   if(over.length)issue('MOAT_MARGIN_PATH','scenarios','해자 판단이 "'+state+'"인데 '+over.map(x=>(x.name||x.id)+' 경로의 정상 이익률 '+x.set.mn+'%').join(', ')+'가 업종·동종 값 '+bar+'%의 1.5배('+F(bar*1.5,2)+'%)를 넘습니다. 확인되지 않은 해자의 초과 이익률이 이 경로의 가치와 확률가중 가치에 들어 있습니다.','WARN');
   }
+  // 투하자본이익률은 경로마다 그 경로의 안정기 자본비용과 견준다. 확률가중 가치에 들어가는 경로 어디에도 초과 수익을 두지 못한다.
   if(num(p.roc)&&p.roc-r0.wT*100>0.05){
    issue('MOAT_ROIC','inputs.roc','해자 판단이 "'+state+'"인데 안정기 투하자본이익률 '+p.roc+'%가 안정기 자본비용 '+F(r0.wT*100,2)+'%보다 높습니다. 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
-  }
+  }else s.scenarios.forEach((x,i)=>{
+   const q={...p,...x.set}, r=engine(s,q);
+   if(r&&num(q.roc)&&q.roc-r.wT*100>0.05){
+    issue('MOAT_ROIC','scenarios['+i+'].set'+(num(x.set?.roc)?'.roc':''),'해자 판단이 "'+state+'"인데 '+(x.name||x.id)+' 경로의 안정기 투하자본이익률 '+q.roc+'%가 그 경로의 안정기 자본비용 '+F(r.wT*100,2)+'%보다 높습니다. 이 경로에서도 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
+   }
+  });
  }
  for(const impact of impacts){
   impact.results=[];
@@ -1847,7 +1862,7 @@ function probReference(s,D){
  if(!rows)return '';
  return '<div id="probRef">'+tbl({text:true,mt:true,head:['상태','과거 빈도','채택 확률','빈도와 다르게 본 이유'],
   rows:rows.map(r=>[r.name,F(r.freq,0)+'% ('+r.count+'/'+R.n+')',F(r.prob,0)+'%',r.reason||'–'])},D)+
-  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개 가운데 각 상태의 조건에 든 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
+  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개를 여기 적은 기준으로 나눠 센 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
 }
 function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr class="hd">'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map((x,i)=>'<td'+(v.text?(i&&v.head&&v.head.length>2&&v.head[i]!==undefined&&v.head[i]!==''?' data-l="'+inline(v.head[i],D).replace(/<[^>]+>/g,'')+'"':''):String(x).length>16?' class="w"':'')+'>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
 function chartBox(v){
@@ -1901,7 +1916,8 @@ function historyNote(s,c){
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
   ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
   ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span]].filter(x=>x[1]);
- const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+H.span.years+'개 전부로 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
+ const all=H.span?.total??0;
+ const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+(all>H.span.years?all+'개 가운데 외부 충격으로 뺀 해를 제외한 '+H.span.years+'개로':H.span.years+'개 전부로')+' 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
   '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
  const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;

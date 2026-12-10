@@ -381,6 +381,9 @@ test('설립 10년이 안 된 법인은 설립 이후의 연도 전부로 해자
   assert.ok(moat(young(2018, 2017)).includes('MOAT_AGGREGATE'));
   assert.deepEqual(moat(young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 7, loss_years: 0 }); })), []);
   assert.ok(moat(young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 6, loss_years: 0 }); })).includes('MOAT_AGGREGATE'));
+  // 외부 충격으로 뺀 해는 연속성 검사에서 한 번만 센다. 여섯 해 가운데 어느 한 해를 빼도 남은 다섯 해로 판정한다.
+  const shocked = year => young(2019, 2018, mo => { mo.excluded = [year]; mo.evidence.exclusions = { [year]: { ref: 'S1', reason: '가상 외부 충격' } }; });
+  for (const year of [2019, 2021, 2024]) assert.deepEqual(moat(shocked(year)), []);
   // 넓음은 여전히 10년 기록이 필요하다. 1.8은 이 규칙을 쓰지 않는다.
   assert.ok(moat(young(2020, 2019, mo => { mo.judgment = 'wide'; mo.narrative = 'confirmed'; })).includes('MOAT_WIDE'));
   const old = young(2020, 2019);
@@ -392,6 +395,8 @@ test('설립 10년이 안 된 법인은 설립 이후의 연도 전부로 해자
   const doc = rendered(t, build(write(dir, young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 7, loss_years: 0 }); }), 'young'), path.join(dir, 'young.html'))).document;
   assert.match(doc.body.textContent, /10년 확인 대신 설립 이후 전체 · 2017년 설립 뒤의 12개월 실적 7개 전부로 판정했습니다/);
   assert.match(doc.body.textContent, /설립 이후 전체 \(2018~2024\)/);
+  const cut = rendered(t, build(write(dir, shocked(2024), 'shocked'), path.join(dir, 'shocked.html'))).document;
+  assert.match(cut.body.textContent, /2018년 설립 뒤의 12개월 실적 6개 가운데 외부 충격으로 뺀 해를 제외한 5개로 판정했습니다/);
 });
 
 test('1.9 직접 추정 확률의 과거 빈도 대조', t => {
@@ -439,6 +444,7 @@ test('1.9 직접 추정 확률의 과거 빈도 대조', t => {
   assert.match(text, /과거 빈도.*채택 확률.*빈도와 다르게 본 이유/);
   assert.match(text, new RegExp('100% \\(' + n + '/' + n + '\\)'));
   assert.match(text, /가상 사유입니다/);
+  assert.match(text, /표본 \d+개를 여기 적은 기준으로 나눠 센 횟수입니다/);
   const noneDoc = rendered(t, build(write(dir, base, 'ref-none'), path.join(dir, 'ref-none.html'))).document;
   assert.match(noneDoc.querySelector('#probRef').textContent, /과거 빈도와 대조하지 않은 작성자 판단 · 가상 회사여서.*찾아본 자료 · 가상 사업보고서/);
 });
@@ -515,6 +521,15 @@ test('1.9 경로 안 변동의 근거와 시나리오 값만 뽑는 예외', t =
   const usable = current(s => { s.analysis.monte_carlo = { ...SEEDED, vars: [], scenario_only: { ...ONLY } }; });
   assert.match(evaluate(VE, usable).issues.find(i => i.rule === 'MC_BASIS').message, /과거 평균의 오차 ±2\.17%p/);
   blocked(current(s => mc(s, M => { M.scenario_only = { ...ONLY }; })), 'MC_BASIS');
+  // 다섯 해의 이익률이 모두 같으면 오차가 0이어서 변동의 근거가 되지 못한다. 이때는 예외를 쓸 수 있다.
+  const level = current(s => {
+    const h = s.analysis.history;
+    h.op = h.rev.map(r => r * 0.06);
+    s.analysis.moat.loss_years = 0;
+    s.analysis.monte_carlo = { ...SEEDED, vars: [], scenario_only: { ...ONLY } };
+  });
+  assert.equal(has(level), false);
+  assert.notEqual(evaluate(VE, level).status, 'BLOCK');
   // 1.8은 근거를 요구하지 않는다.
   assert.equal(has(fresh(s => { direct(s); s.analysis.monte_carlo = SEEDED; })), false);
 
@@ -756,6 +771,16 @@ test('1.9 해자 없음·판단 유보: 이익률 상한, 안정기 투하자본
     assert.equal(evaluate(VE, make()).status, 'PASS');
     blocked(make(s => { s.analysis.moat.industry = 6; }), 'MOAT_MARGIN');
     blocked(make(s => { s.inputs.계산.find(r => r[0] === 'roc')[2] = 11; }), 'MOAT_ROIC');
+    // 낙관 경로에만 초과 수익을 넣어도 막는다. 경로마다 그 경로의 안정기 자본비용과 견준다.
+    const lifted = make(s => { const b = s.scenarios[2]; b.set.roc = 11; b.basis.roc = { ref: 'A02' }; });
+    blocked(lifted, 'MOAT_ROIC');
+    assert.match(evaluate(VE, lifted).issues.find(i => i.rule === 'MOAT_ROIC').path, /^scenarios\[2\]\.set\.roc$/);
+    // 이익률 한도(업종값 8%의 1.5배 = 12%)는 기본 경로만 막는다. 낙관 경로 14%는 알리기만 한다.
+    const path14 = evaluate(VE, make()).issues.filter(i => i.rule === 'MOAT_MARGIN_PATH');
+    assert.equal(path14.length, 1);
+    assert.equal(path14[0].severity, 'WARN');
+    assert.match(path14[0].message, /낙관 경로의 정상 이익률 14%.*1\.5배\(12\.00%\)/);
+    assert.equal(evaluate(VE, make(s => { s.analysis.moat.industry = 10; })).issues.some(i => i.rule === 'MOAT_MARGIN_PATH'), false);
     blocked(make(s => { delete s.analysis.moat.industry; }), 'MOAT_REFERENCE');
   }
   // 1.8과 해자 있음은 이 상한의 대상이 아니다

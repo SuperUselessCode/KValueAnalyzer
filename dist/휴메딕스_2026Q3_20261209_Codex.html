@@ -661,6 +661,10 @@ changelog:
       - "2026-12-10"
       - "(1) 빠진 하방 위험으로 적었던 영업 중단과 자산의 법적 동결은 어느 회사에나 해당하는 극단이어서 지웠습니다. 안전마진 기준은 조건부 표시가 떨어지고 값은 그대로입니다. (2) 확률의 과거 빈도 대조를 넣었습니다. 별도 영업이익률 열 해를 이익률 경계에 견주면 비관 4, 기본 2, 낙관 4년입니다. (3) 안정기 베타와 2028년 매출 성장률의 중요도를 중요로 고쳤습니다. 입력값, 확률, 주당가치는 그대로입니다."
       - "검사 경고를 정리했습니다 (사용자 요청). 고친 사람은 Claude입니다."
+    - - "검토 지적 반영"
+      - "2026-12-10"
+      - "(1) 과거 빈도 대조의 범위 설명 첫머리에 이익률 경계만으로 센 대용 비교임을 적었습니다. (2) 안정기 베타와 2028년 성장률의 중요도 이유에서 중앙값 비교를 뺐습니다. 두 입력을 중요로 옮긴 뒤에는 2028년 성장률의 폭(3,707원)이 중앙값(3,722원)보다 작아 문장이 맞지 않았습니다."
+      - "수정 내용에 대한 검토에서 나온 지적입니다 (사용자 요청). 입력값, 확률, 주당가치는 바꾸지 않았습니다. 고친 사람은 Claude입니다."
 sources:
   - "[1등급] 휴메딕스 2026년 3분기 분기보고서. 2026-11-16 접수, 2026-12-09 조회. 제품·상품 손익, 연결 주석 4·7·9·11~12·14~16·18~23, 주주 및 타법인출자 현황. [DART 20261116000210](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000210)"
   - "[1등급] 휴메딕스 2025년 정정 사업보고서. 2026-03-20 접수, 2026-12-09 조회. 2023~2025년 재무제표, 주석 32·34와 경영진단. [DART 20260320000801](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320000801)"
@@ -974,7 +978,7 @@ quality:
       at: "신규 품목을 유통망에 탑재한 뒤 전년 기저가 높아져 미용과 위탁생산 성장이 각각 4.5%, 3.7%까지 둔화하는 경로를 합산했습니다."
       range: [-3, 16]
       importance: "material"
-      impact_reason: "2028년 매출 수준은 그 뒤 모든 해의 현금흐름의 출발점이 됩니다. 범위가 넓어 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."
+      impact_reason: "2028년 매출 수준은 그 뒤 모든 해의 현금흐름의 출발점이 됩니다. 범위도 −3~16%로 넓습니다."
     m2:
       status: "estimated"
       ref: "M02"
@@ -1097,7 +1101,7 @@ quality:
       at: "성숙 시 베타 1을 사용합니다. 안정기 부채 비중은 현재와 같습니다."
       range: [0.9, 1.1]
       importance: "material"
-      impact_reason: "안정기 할인율을 바꿔 영구가치가 달라집니다. 범위 양 끝의 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."
+      impact_reason: "안정기 할인율을 바꿔 영구가치가 달라집니다."
     dw:
       status: "verified"
       ref: "A12"
@@ -1696,7 +1700,7 @@ analysis:
       - "P02"
       - "P03"
     reference:
-      scope: "휴메딕스 별도 2016~2025년의 연간 영업이익률 열 해를 상태의 이익률 경계(16%, 22%)에 견줬습니다. 16% 미만이 4년(2018~2021년), 16% 이상 22% 미만이 2년(2017·2022년), 22% 이상이 4년(2016·2023~2025년)입니다. 16% 미만이던 네 해는 이어진 한 구간이고 최근 3년은 모두 24% 이상입니다. 비관의 금융투자 회수 조건과 낙관의 재주문·수출 동반 개선 조건은 과거 표본으로 셀 수 없어 이익률만 셌습니다. 광고 대행은 인수 전이어서 표본에 없습니다."
+      scope: "상태의 조건 가운데 이익률 경계만으로 센 대용 비교입니다. 휴메딕스 별도 2016~2025년의 연간 영업이익률 열 해를 상태의 이익률 경계(16%, 22%)에 견줬습니다. 16% 미만이 4년(2018~2021년), 16% 이상 22% 미만이 2년(2017·2022년), 22% 이상이 4년(2016·2023~2025년)입니다. 16% 미만이던 네 해는 이어진 한 구간이고 최근 3년은 모두 24% 이상입니다. 비관의 금융투자 회수 조건과 낙관의 재주문·수출 동반 개선 조건은 과거 표본으로 셀 수 없어 이익률만 셌습니다. 광고 대행은 인수 전이어서 표본에 없습니다."
       n: 10
       counts: {bear: 4, base: 2, bull: 4}
       ref: "S3"
@@ -2339,7 +2343,7 @@ function validateVariation(s,p,M,ref,issue){
   if(!obj(o)||!note(o.reason)||!note(o.searched)){
    issue('MC_BASIS',at+'.scenario_only','경로 안 변동 없이 시나리오 값만 뽑을 때는 scenario_only에 사유(reason)와 찾아본 자료(searched)를 적으세요. 근거가 닿은 입력이 하나도 없을 때만 쓰는 예외입니다 (가이드라인 11.3절).');
   }
-  const run=marginRuns(s)[0];
+  const run=marginRuns(s).find(x=>x.se>=0.005);
   if(run)issue('MC_BASIS',at+'.vars','비교 가능한 12개월 실적이 '+run.from+'~'+run.to+'년 '+run.n+'개 있어 과거 평균의 오차 ±'+F(run.se,2)+'%p를 정상 이익률의 변동으로 쓸 수 있습니다. 시나리오 값만 뽑는 예외를 쓰지 못합니다.');
   return;
  }
@@ -2652,7 +2656,7 @@ function validateHistory(s,ref,issue){
   const c=mo.confirm, young=obj(c)&&c.unavailable!==undefined;
   let lifetime=null;
   if(young){
-   const first=out.span?.rows[0]?.year;
+   const first=out.span?.first;
    if(!latest(s)||!note(c.unavailable)||!Number.isInteger(c.since)||!ref(c.ref)||!out.span||out.long||c.since<proof.end-9||first>c.since+1){
     issue('MOAT_CONFIRM',at+'.confirm','10년 확인을 하지 않으려면 법인이 설립(분할 신설 포함)된 연도(since)가 종료 연도에서 9년 이내이고, 설립 이후의 12개월 실적이 5년 이상 빠짐없이 증거에 있어야 합니다. 사유(unavailable)와 설립을 확인한 출처(ref)를 적으세요.');
    }else{
@@ -2747,7 +2751,8 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  // 설립(분할 신설 포함) 뒤 12개월 사업연도가 10개에 못 미치는 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절).
  const since=obj(mo.confirm)&&mo.confirm.unavailable!==undefined?mo.confirm.since:undefined;
  const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
- const span=lifetime.length>=5&&continuous(lifetime,excluded)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ const span=lifetime.length>=5&&continuous(lifetime)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ if(span){span.first=lifetime[0].year;span.total=lifetime.length;}
  if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
  const peers=new Map();
  const seen=new Set();
@@ -2893,10 +2898,20 @@ function validate(s){
   if(!(bar>0))issue('MOAT_REFERENCE','analysis.moat','해자 없음 또는 판단 유보 상태의 전체 평가에는 정상 이익률과 견줄 업종 또는 동종 기업의 영업이익률을 적으세요.');
   else if(num(p.mn)&&p.mn>bar*1.5+1e-9){
    issue('MOAT_MARGIN','inputs.mn','해자 판단이 "'+state+'"인데 정상 이익률 '+p.mn+'%가 업종·동종 값 '+bar+'%의 '+F(p.mn/bar,2)+'배입니다(기준 1.5배). 정상 이익률을 낮추거나 해자를 검증해 판단을 바꾸세요.');
+  }else{
+   // 이익률 한도는 기본 경로만 막는다. 다른 경로가 넘으면 알리기만 한다.
+   const over=s.scenarios.filter(x=>num(x.set?.mn)&&x.set.mn>bar*1.5+1e-9);
+   if(over.length)issue('MOAT_MARGIN_PATH','scenarios','해자 판단이 "'+state+'"인데 '+over.map(x=>(x.name||x.id)+' 경로의 정상 이익률 '+x.set.mn+'%').join(', ')+'가 업종·동종 값 '+bar+'%의 1.5배('+F(bar*1.5,2)+'%)를 넘습니다. 확인되지 않은 해자의 초과 이익률이 이 경로의 가치와 확률가중 가치에 들어 있습니다.','WARN');
   }
+  // 투하자본이익률은 경로마다 그 경로의 안정기 자본비용과 견준다. 확률가중 가치에 들어가는 경로 어디에도 초과 수익을 두지 못한다.
   if(num(p.roc)&&p.roc-r0.wT*100>0.05){
    issue('MOAT_ROIC','inputs.roc','해자 판단이 "'+state+'"인데 안정기 투하자본이익률 '+p.roc+'%가 안정기 자본비용 '+F(r0.wT*100,2)+'%보다 높습니다. 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
-  }
+  }else s.scenarios.forEach((x,i)=>{
+   const q={...p,...x.set}, r=engine(s,q);
+   if(r&&num(q.roc)&&q.roc-r.wT*100>0.05){
+    issue('MOAT_ROIC','scenarios['+i+'].set'+(num(x.set?.roc)?'.roc':''),'해자 판단이 "'+state+'"인데 '+(x.name||x.id)+' 경로의 안정기 투하자본이익률 '+q.roc+'%가 그 경로의 안정기 자본비용 '+F(r.wT*100,2)+'%보다 높습니다. 이 경로에서도 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
+   }
+  });
  }
  for(const impact of impacts){
   impact.results=[];
@@ -3143,7 +3158,7 @@ function probReference(s,D){
  if(!rows)return '';
  return '<div id="probRef">'+tbl({text:true,mt:true,head:['상태','과거 빈도','채택 확률','빈도와 다르게 본 이유'],
   rows:rows.map(r=>[r.name,F(r.freq,0)+'% ('+r.count+'/'+R.n+')',F(r.prob,0)+'%',r.reason||'–'])},D)+
-  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개 가운데 각 상태의 조건에 든 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
+  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개를 여기 적은 기준으로 나눠 센 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
 }
 function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr class="hd">'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map((x,i)=>'<td'+(v.text?(i&&v.head&&v.head.length>2&&v.head[i]!==undefined&&v.head[i]!==''?' data-l="'+inline(v.head[i],D).replace(/<[^>]+>/g,'')+'"':''):String(x).length>16?' class="w"':'')+'>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
 function chartBox(v){
@@ -3197,7 +3212,8 @@ function historyNote(s,c){
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
   ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
   ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span]].filter(x=>x[1]);
- const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+H.span.years+'개 전부로 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
+ const all=H.span?.total??0;
+ const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+(all>H.span.years?all+'개 가운데 외부 충격으로 뺀 해를 제외한 '+H.span.years+'개로':H.span.years+'개 전부로')+' 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
   '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
  const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;
