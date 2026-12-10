@@ -122,7 +122,7 @@ function moatLint(mo, out) {
   }
   if (nv === 'candidate' && mo.judgment === 'narrow' && d !== 'has') out.push('원천이 후보뿐인데(narrative: candidate) 해자 판단이 "좁음"입니다. 후보만으로 인정하려면 세 지표가 모두 유리하고 10년 확인을 통과해야 합니다. 그렇지 않으면 증거가 확인된 원천이 있어야 합니다 (가이드라인 4.7절).');
   if (nv === 'candidate' && mo.judgment === 'wide') out.push('원천이 후보뿐인데(narrative: candidate) 해자 판단이 "넓음"입니다. 넓음에는 증거가 확인된 원천이 있어야 합니다 (가이드라인 4.7절).');
-  if (d === 'unconfirmed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리합니다. 과거 10년으로 넓혀 자본비용을 넘은 해와 영업적자 햇수를 다시 세고 analysis.moat.confirm에 적으세요({years, roic_years, loss_years}). 적지 않으면 지표가 엇갈린 것으로 봅니다 (가이드라인 4.7절).');
+  if (d === 'unconfirmed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리합니다. 과거 10년으로 넓혀 자본비용을 넘은 해와 영업적자 햇수를 다시 세고 analysis.moat.confirm에 적으세요({years, roic_years, loss_years}). 설립 10년이 안 된 법인은 {unavailable, since, ref}로 설립 이후 전체 연도를 씁니다. 적지 않으면 지표가 엇갈린 것으로 봅니다 (가이드라인 4.7절).');
   if (d === 'confirm_failed') out.push('해자 지표 셋이 최근 ' + b.years + '년 기준으로 모두 유리하지만 ' + mo.confirm.years + '년으로 넓히면 자본비용을 넘은 해가 ' + mo.confirm.roic_years + '년, 영업적자가 ' + mo.confirm.loss_years + '년입니다(넘은 해가 절반 이하이거나 영업적자 2년 이상). 지표가 엇갈린 것으로 보고 보조 지표 셋과 증거가 확인된 원천으로 판단했는지 확인하세요 (가이드라인 4.7절).');
   if (mo.judgment === 'wide' && d === 'has') {   // 넓음의 요건 (가이드라인 4.7절, 2026-12-01): 10년 기록과 동종 기업을 웃돈 햇수
     const c = mo.confirm, n = v => typeof v === 'number' && isFinite(v);

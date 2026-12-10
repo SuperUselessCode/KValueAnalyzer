@@ -130,6 +130,8 @@ function moatBasis(mo) {
   else if (mo.roic_years >= yrs * 0.8 && mo.margin_avg >= ref && mo.loss_years === 0) {
     const c = mo.confirm;
     if (!cur) b.state = 'has';
+    // 설립 10년이 안 된 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절). 5년을 넘는 연도가 있으면 그 집계로 다시 본다.
+    else if (c && c.unavailable !== undefined) b.state = isNum(c.years) && (c.roic_years <= c.years / 2 || c.loss_years >= 2) ? 'confirm_failed' : 'has';
     else if (!c || !isNum(c.years) || !isNum(c.roic_years) || !isNum(c.loss_years) || c.years <= yrs) b.state = 'unconfirmed';
     else b.state = c.roic_years <= c.years / 2 || c.loss_years >= 2 ? 'confirm_failed' : 'has';
   }

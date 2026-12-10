@@ -485,7 +485,11 @@ function validateVariation(s,p,M,ref,issue){
   if(b.type==='mean_error'){
    const e=k==='mn'&&Array.isArray(b.years)&&b.years.length===2?marginError(s,b.group,b.years[0],b.years[1]):null;
    if(!e)issue('MC_BASIS',path,'과거 평균의 오차는 정상 이익률(mn)에만 씁니다. analysis.history에서 같은 그룹(group)의 12개월 실적이 5년 이상 빠짐없이 이어진 구간을 years: [시작, 끝]으로 적으세요.');
-   else if(-lo>e.se+0.005||hi>e.se+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(e.se,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+')를 넘습니다.');
+   else if(b.share!==undefined&&(!num(b.share)||b.share<=0||b.share>1||!note(b.note)))issue('MC_BASIS',path+'.share','과거 실적이 정상 이익률의 일부 사업만 덮으면 그 사업의 매출 비중을 0~1로 적고(share), 어느 사업의 어느 해 비중인지 note에 적으세요.');
+   else{
+    const cap=e.se*(b.share??1);
+    if(-lo>cap+0.005||hi>cap+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(cap,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+(b.share!==undefined?' × 매출 비중 '+F(b.share*100,1)+'%':'')+')를 넘습니다.');
+   }
   }else if(b.type==='observed'){
    if(!Array.isArray(b.values)||b.values.length<2||!b.values.every(num)||!note(b.note)){
     issue('MC_BASIS',path,'관측값을 둘 이상 숫자로 적고(values), 무엇의 값인지 note에 적으세요.');
@@ -776,11 +780,22 @@ function validateHistory(s,ref,issue){
   const compareTo=out.peer??mo.industry;
   if(!num(compareTo))issue('MOAT_REFERENCE',at,'동종 기업 평균이나 업종 이익률 기준값을 적으세요.');
   const ten=mo.narrative!=='none'&&out.recent.roic_years>=4&&out.recent.loss_years===0&&out.recent.margin_avg>=compareTo;
-  if(mo.confirm!==undefined){
+  const c=mo.confirm, young=obj(c)&&c.unavailable!==undefined;
+  let lifetime=null;
+  if(young){
+   const first=out.span?.rows[0]?.year;
+   if(!latest(s)||!note(c.unavailable)||!Number.isInteger(c.since)||!ref(c.ref)||!out.span||out.long||c.since<proof.end-9||first>c.since+1){
+    issue('MOAT_CONFIRM',at+'.confirm','10년 확인을 하지 않으려면 법인이 설립(분할 신설 포함)된 연도(since)가 종료 연도에서 9년 이내이고, 설립 이후의 12개월 실적이 5년 이상 빠짐없이 증거에 있어야 합니다. 사유(unavailable)와 설립을 확인한 출처(ref)를 적으세요.');
+   }else{
+    lifetime=out.span;
+    if(lifetime.years>5)reconcileMetrics(lifetime,c,at+'.confirm',issue,false);
+   }
+  }else if(c!==undefined){
    if(!out.long)issue('MOAT_CONFIRM',at+'.confirm','최근 10개년의 비교 가능한 확인 자료를 적으세요.');
-   else reconcileMetrics(out.long,mo.confirm,at+'.confirm',issue,false);
+   else reconcileMetrics(out.long,c,at+'.confirm',issue,false);
   }
-  if(ten&&(!out.long||!mo.confirm)&&!deferred)issue('MOAT_CONFIRM',at,'세 지표가 모두 유리합니다. 10년 증거 및 집계를 제시하거나 판단을 유보하세요.');
+  const wide=lifetime||(out.long&&c&&!young?out.long:null);
+  if(ten&&!wide&&!deferred)issue('MOAT_CONFIRM',at,'세 지표가 모두 유리합니다. 10년 증거 및 집계를 제시하거나 판단을 유보하세요. 설립 10년이 안 된 법인은 confirm.unavailable로 설립 이후 전체 연도를 씁니다.');
   if(mo.judgment==='wide'){
    const {long,peer_years,peer_span}=out;
    if(!long||long.roic_years<8||long.loss_years!==0||peer_span<5||peer_years<peer_span*0.8||mo.confirm?.peer_years!==peer_years||
@@ -789,7 +804,7 @@ function validateHistory(s,ref,issue){
    }
   }
   if(mo.narrative==='none'&&!['none','deferred'].includes(mo.judgment))issue('MOAT_NARRATIVE',at,'해자의 작동 경로와 근거를 기록하거나 판단을 수정하세요.');
-  if(mo.judgment==='narrow'&&mo.narrative==='candidate'&&(!ten||!out.long||out.long.roic_years<=out.long.years/2||out.long.loss_years>=2)){
+  if(mo.judgment==='narrow'&&mo.narrative==='candidate'&&(!ten||!wide||wide.roic_years<=wide.years/2||wide.loss_years>=2)){
    issue('MOAT_CANDIDATE',at,'후보만으로 좁음을 판단하려면 5년 지표와 10년 재검증의 요건을 충족해야 합니다.');
   }
  }
@@ -860,6 +875,10 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const decade=available.filter(r=>r.year>proof.end-10);
  const long=decade.length===10&&continuous(decade)?moatMetrics(decade.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
  const allLong=long&&excluded.size?moatMetrics(decade,proof.group,wacc):null;
+ // 설립(분할 신설 포함) 뒤 12개월 사업연도가 10개에 못 미치는 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절).
+ const since=obj(mo.confirm)&&mo.confirm.unavailable!==undefined?mo.confirm.since:undefined;
+ const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
+ const span=lifetime.length>=5&&continuous(lifetime,excluded)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
  if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
  const peers=new Map();
  const seen=new Set();
@@ -886,7 +905,7 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
- return {recent,unadjusted,long,allLong,peer,peer_years,peer_span,wacc};
+ return {recent,unadjusted,long,allLong,span,peer,peer_years,peer_span,wacc};
 }
 
 function historyBenchmark(b,rows,excluded,ref){
@@ -1137,7 +1156,7 @@ function validateAnalysisSettings(s,p,ref,issue){
    if(Array.isArray(M.vars))validateVariation(s,p,M,ref,issue);
   }
  }else if(latest(s)){
-  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안 편차의 근거가 없으면 vars: []로 시나리오 값만 뽑고 그 이유를 note에 적습니다 (가이드라인 11.3절).');
+  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안에서 움직이는 입력(vars)마다 범위의 근거(basis)를 적습니다 (가이드라인 11.3절).');
  }
  const d=s.mos?.downside;
  if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){
@@ -1238,7 +1257,8 @@ function variationBasis(s,D){
  const L=lab(s),sign=x=>(x>0?'+':'')+F(x,2);
  const rows=M.vars.map(([k,lo,hi])=>{
   const b=M.basis[k]||{},e=b.type==='mean_error'&&Array.isArray(b.years)?marginError(s,b.group,b.years[0],b.years[1]):null;
-  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p':
+  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p'+
+    (typeof b.share==='number'?' · 이 실적이 덮는 사업의 매출 비중 '+F(b.share*100,1)+'%를 곱해 ±'+F(e.se*b.share,2)+'%p':'')+(b.note?'. '+b.note:''):
    b.type==='observed'?'관측값 사이의 차이. '+(b.note||'')+' (관측값 '+arr(b.values).map(x=>F(x,2)).join(', ')+')':'';
   return [L[k]?.[1]||k,sign(lo)+' ~ '+sign(hi),text];
  });
@@ -1306,14 +1326,16 @@ function historyNote(s,c){
  const message=mo.judgment==='deferred'?'<p class="sm">해자 판단 유보 · '+esc(mo.reason)+'</p>'+
   (found?'<p class="sm">해자 대상 사업 검토 · '+esc(review.scope+' · '+found+' · '+review.reason)+'</p>':''):'';
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
-  ['10개년 확인',mo.confirm&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong]].filter(x=>x[1]);
+  ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
+  ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span]].filter(x=>x[1]);
+ const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+H.span.years+'개 전부로 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
   '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
  const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;
  if(!entries.length)return message+refs;
  return message+tbl({text:true,head:['해자 지표 확인 기간','표본 수','평균 영업이익률','자본비용 초과','영업적자'],
   rows:entries.map(([name,m])=>[name+' ('+m.rows[0].year+'~'+m.rows.at(-1).year+')',String(m.years),F(m.margin_avg,2)+'%',String(m.roic_years),String(m.loss_years)])},{})+
-  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+
+  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+young+
   '<p class="sm">차입 효과를 뺀 비교 자본비용 '+F(H.wacc,2)+'%</p>'+refs;
 }
 function impactNote(s,c){

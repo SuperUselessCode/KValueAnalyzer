@@ -351,6 +351,49 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   assert.match(omitted.downside.reason, /고객 도산/);
 });
 
+test('설립 10년이 안 된 법인은 설립 이후의 연도 전부로 해자 지표를 본다', t => {
+  // 세 지표가 모두 유리한 가상 법인. 이익률 12%(업종 8%), 투하자본이익률 22.5%(문턱 10%), 영업적자 없음.
+  const young = (first, since, edit) => current(s => {
+    const years = Array.from({ length: 2024 - first + 1 }, (_, i) => first + i);
+    s.analysis.moat = { judgment: 'narrow', narrative: 'candidate', industry: 8, years: 5, margin_avg: 12, roic_years: 5, loss_years: 0,
+      confirm: { unavailable: since + '년 분할로 신설된 법인입니다.', since, ref: 'S1' },
+      evidence: { group: 'entity', end: 2024, rf: 4, beta_u: 1, erp: 6, ref: 'S1', peer_reason: '가상 법인이어서 동종 기업이 없습니다.',
+        history: { years, rev: years.map(() => 100), op: years.map(() => 12),
+          groups: { entity: { scope: '가상 별도 법인', definition: '별도 매출·영업이익', roic: 'average_operating', ref: 'S1' } },
+          basis: years.map(() => ({ group: 'entity', months: 12, status: 'actual', ref: 'S1', nopat: 9, ic_open: 40, ic_close: 40 })) } } };
+    edit?.(s.analysis.moat, s);
+  });
+  const moat = s => evaluate(VE, s).issues.filter(i => i.severity === 'BLOCK' && /^MOAT/.test(i.rule)).map(i => i.rule);
+  // 2019년 설립, 12개월 실적 2020~2024년 다섯 해가 전부: 10년 확인 없이 후보만으로 좁음을 적을 수 있다.
+  assert.deepEqual(moat(young(2020, 2019)), []);
+  assert.deepEqual(moat(young(2020, 2020)), []);
+  // 10년 확인도 설립 사유도 없으면 예전처럼 막는다.
+  assert.ok(moat(young(2020, 2019, mo => { delete mo.confirm; })).includes('MOAT_CONFIRM'));
+  // 사유, 설립 연도, 출처가 모두 있어야 한다.
+  assert.ok(moat(young(2020, 2019, mo => { delete mo.confirm.ref; })).includes('MOAT_CONFIRM'));
+  assert.ok(moat(young(2020, 2019, mo => { mo.confirm.unavailable = ''; })).includes('MOAT_CONFIRM'));
+  assert.ok(moat(young(2020, 2019, mo => { delete mo.confirm.since; })).includes('MOAT_CONFIRM'));
+  // 설립이 종료 연도에서 9년보다 앞이면 10년을 채울 수 있으므로 쓰지 못한다.
+  assert.ok(moat(young(2020, 2014)).includes('MOAT_CONFIRM'));
+  // 설립 뒤의 연도가 빠져 있으면 쓰지 못한다 (2017년 설립인데 증거가 2020년부터).
+  assert.ok(moat(young(2020, 2017)).includes('MOAT_CONFIRM'));
+  // 설립 뒤 5년을 넘는 실적이 있으면 그 전체의 집계를 적어 대조한다.
+  assert.ok(moat(young(2018, 2017)).includes('MOAT_AGGREGATE'));
+  assert.deepEqual(moat(young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 7, loss_years: 0 }); })), []);
+  assert.ok(moat(young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 6, loss_years: 0 }); })).includes('MOAT_AGGREGATE'));
+  // 넓음은 여전히 10년 기록이 필요하다. 1.8은 이 규칙을 쓰지 않는다.
+  assert.ok(moat(young(2020, 2019, mo => { mo.judgment = 'wide'; mo.narrative = 'confirmed'; })).includes('MOAT_WIDE'));
+  const old = young(2020, 2019);
+  old.template_version = 1.8;
+  assert.ok(moat(old).includes('MOAT_CONFIRM'));
+
+  // 화면: 10년 확인을 무엇으로 대신했는지 적는다.
+  const dir = directory(t);
+  const doc = rendered(t, build(write(dir, young(2018, 2017, mo => { Object.assign(mo.confirm, { years: 7, roic_years: 7, loss_years: 0 }); }), 'young'), path.join(dir, 'young.html'))).document;
+  assert.match(doc.body.textContent, /10년 확인 대신 설립 이후 전체 · 2017년 설립 뒤의 12개월 실적 7개 전부로 판정했습니다/);
+  assert.match(doc.body.textContent, /설립 이후 전체 \(2018~2024\)/);
+});
+
 test('1.9 직접 추정 확률의 과거 빈도 대조', t => {
   const probs = s => s.scenarios.map(x => x.prob);
   // 없으면 차단한다. 근거 글만으로는 통과하지 못한다.
@@ -455,6 +498,13 @@ test('1.9 경로 안 변동의 근거와 시나리오 값만 뽑는 예외', t =
   assert.equal(has(byError(2.3)), true);
   assert.equal(has(byError(1, M => { M.basis.mn.years = [2021, 2024]; })), true);
   assert.equal(has(byError(1, M => { M.basis.mn.group = 'other'; })), true);
+  // 과거 실적이 정상 이익률의 일부 사업만 덮으면 매출 비중을 곱한 값이 상한이다 (2.168 × 0.4 = 0.867).
+  const part = (dev, share, note = '소재 사업의 5년차 매출 비중') => byError(dev, M => { Object.assign(M.basis.mn, { share, note }); });
+  assert.equal(has(part(0.86, 0.4)), false);
+  assert.equal(has(part(1, 0.4)), true);
+  assert.equal(has(part(0.5, 1.2)), true);
+  assert.equal(has(part(0.5, 0)), true);
+  assert.equal(has(part(0.5, 0.4, '')), true);
   blocked(current(s => mc(s, M => { M.basis.s2c = { type: 'mean_error', group: 'consolidated', years: [2020, 2024], ref: 'S1' }; })), 'MC_BASIS');
   // 시나리오 값만 뽑는 예외: 사유와 찾아본 자료가 필요하고, 과거 평균의 오차를 구할 수 있으면 쓰지 못한다.
   const only = current(scenarioOnly);
@@ -473,6 +523,8 @@ test('1.9 경로 안 변동의 근거와 시나리오 값만 뽑는 예외', t =
   const doc = rendered(t, build(write(dir, byError(2.16), 'basis'), path.join(dir, 'basis.html'))).document;
   assert.match(doc.querySelector('#mcBasis').textContent, /움직인 입력.*범위의 근거/);
   assert.match(doc.querySelector('#mcBasis').textContent, /과거 평균의 오차\. 2020~2024년 영업이익률 5개의 표준편차 4\.85%p ÷ √5 = ±2\.17%p/);
+  const shared = rendered(t, build(write(dir, part(0.86, 0.4), 'share'), path.join(dir, 'share.html'))).document;
+  assert.match(shared.querySelector('#mcBasis').textContent, /이 실적이 덮는 사업의 매출 비중 40\.0%를 곱해 ±0\.87%p\. 소재 사업의 5년차 매출 비중/);
   assert.equal(doc.querySelector('#mcChart').hidden, false);
   const observedDoc = rendered(t, build(write(dir, current(), 'observed'), path.join(dir, 'observed.html'))).document;
   assert.match(observedDoc.querySelector('#mcBasis').textContent, /관측값 사이의 차이\. 가상 업종값과 회사 실제값 \(관측값 1\.90, 2\.10\)/);
