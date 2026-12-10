@@ -646,7 +646,7 @@ sections:
         - "fin, loan, cash, debt, pension, mi, div, sc, pay, T, N03"
         - "회수 범위 확대"
 changelog:
-  changes: ["세 상태의 값만 뽑는 시뮬레이션을 넣었습니다. 안전마진 기준이 분포 기준으로 바뀌었고 입력값과 주당가치는 그대로입니다 (2026-12-10, Claude)."]
+  changes: ["확률을 과거 빈도와 견준 표를 넣었습니다. 별도 영업이익률 열 해를 이익률 경계에 견주면 비관 4, 기본 2, 낙관 4년입니다 (2026-12-10, Claude).", "어느 회사에나 해당하는 극단을 빠진 위험에서 지워 안전마진 기준의 조건부 표시가 떨어졌습니다. 기준 값, 입력값, 주당가치는 그대로입니다 (2026-12-10, Claude)."]
   log:
     - ["시뮬레이션 추가", "2026-12-10", "세 상태를 확률대로 뽑아 주당가치만 추출하는 조건부 시뮬레이션을 넣었습니다. 경로 안 변동은 넣지 않았습니다. 조건부 안전마진 기준이 비관·기본 시나리오 기준에서 분포 기준(아래 절반의 평균 ÷ 중앙값)으로 바뀌었습니다. 입력값, 확률, 주당가치는 바꾸지 않았습니다.", "전체 보고서에 시뮬레이션이 필수가 됐습니다 (사용자 결정). 고친 사람은 Claude입니다."]
     - - "과거 빈도 대조"
@@ -657,6 +657,10 @@ changelog:
       - "2026-12-10"
       - "시뮬레이션에서 각 경로의 정상 영업이익률을 ±1.84%p(2016~2025년 이익률 평균의 오차) 안에서 움직이게 했습니다. 이 변동이 들어가도록 정상 이익률의 추정 범위를 12~22.5%에서 11.36~23.81%로 넓혔습니다. 입력 기본값, 확률, 시나리오 주당가치는 바꾸지 않았습니다."
       - "경로 안 변동의 범위에 근거를 적는 것이 필수가 됐습니다 (사용자 결정). 고친 사람은 Claude입니다."
+    - - "검사 경고 정리"
+      - "2026-12-10"
+      - "(1) 빠진 하방 위험으로 적었던 영업 중단과 자산의 법적 동결은 어느 회사에나 해당하는 극단이어서 지웠습니다. 안전마진 기준은 조건부 표시가 떨어지고 값은 그대로입니다. (2) 확률의 과거 빈도 대조를 넣었습니다. 별도 영업이익률 열 해를 이익률 경계에 견주면 비관 4, 기본 2, 낙관 4년입니다. (3) 안정기 베타와 2028년 매출 성장률의 중요도를 중요로 고쳤습니다. 입력값, 확률, 주당가치는 그대로입니다."
+      - "검사 경고를 정리했습니다 (사용자 요청). 고친 사람은 Claude입니다."
 sources:
   - "[1등급] 휴메딕스 2026년 3분기 분기보고서. 2026-11-16 접수, 2026-12-09 조회. 제품·상품 손익, 연결 주석 4·7·9·11~12·14~16·18~23, 주주 및 타법인출자 현황. [DART 20261116000210](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000210)"
   - "[1등급] 휴메딕스 2025년 정정 사업보고서. 2026-03-20 접수, 2026-12-09 조회. 2023~2025년 재무제표, 주석 32·34와 경영진단. [DART 20260320000801](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320000801)"
@@ -969,8 +973,8 @@ quality:
       ref: "G02"
       at: "신규 품목을 유통망에 탑재한 뒤 전년 기저가 높아져 미용과 위탁생산 성장이 각각 4.5%, 3.7%까지 둔화하는 경로를 합산했습니다."
       range: [-3, 16]
-      importance: "immaterial"
-      impact_reason: "작성자가 정한 적용 범위의 값이며 모형의 한 변수 또는 상태별 경로로 확인합니다."
+      importance: "material"
+      impact_reason: "2028년 매출 수준은 그 뒤 모든 해의 현금흐름의 출발점이 됩니다. 범위가 넓어 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."
     m2:
       status: "estimated"
       ref: "M02"
@@ -1092,8 +1096,8 @@ quality:
       ref: "A11"
       at: "성숙 시 베타 1을 사용합니다. 안정기 부채 비중은 현재와 같습니다."
       range: [0.9, 1.1]
-      importance: "immaterial"
-      impact_reason: "작성자가 정한 적용 범위의 값이며 모형의 한 변수 또는 상태별 경로로 확인합니다."
+      importance: "material"
+      impact_reason: "안정기 할인율을 바꿔 영구가치가 달라집니다. 범위 양 끝의 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다."
     dw:
       status: "verified"
       ref: "A12"
@@ -1680,9 +1684,8 @@ analysis:
     vars: [[mn, -1.84, 1.84]]
     basis:
       mn: {type: "mean_error", group: "parent", years: [2016, 2025], ref: "S3"}
-    conditional: true
     ref: "P01"
-    note: "비관·기본·낙관을 적어 둔 확률대로 뽑고, 그 경로의 정상 영업이익률을 ±1.84%p 안에서 삼각분포로 바꿉니다. 폭은 2016~2025년 영업이익률 열 해의 평균이 흔들리는 정도(표준편차 5.82%p ÷ √10)입니다. 해마다의 이익률이 서로 무관하다고 보고 구한 값이어서 실제 오차는 이보다 클 수 있습니다. 제품 주문과 금융 회수가 함께 움직이는 정도를 보정할 자료가 없어 다른 입력은 각 경로의 값에 고정했습니다. 확률 경로 밖에 둔 극단은 들어 있지 않은 조건부 분포입니다."
+    note: "비관·기본·낙관을 적어 둔 확률대로 뽑고, 그 경로의 정상 영업이익률을 ±1.84%p 안에서 삼각분포로 바꿉니다. 폭은 2016~2025년 영업이익률 열 해의 평균이 흔들리는 정도(표준편차 5.82%p ÷ √10)입니다. 해마다의 이익률이 서로 무관하다고 보고 구한 값이어서 실제 오차는 이보다 클 수 있습니다. 제품 주문과 금융 회수가 함께 움직이는 정도를 보정할 자료가 없어 다른 입력은 각 경로의 값에 고정했습니다. 영업 중단이나 자산의 법적 동결 같은 극단은 어느 회사에나 해당하는 모형 한계로 두었습니다."
   probability:
     mode: "direct"
     horizon: "2027~2031년"
@@ -1693,8 +1696,13 @@ analysis:
       - "P02"
       - "P03"
     reference:
-      unavailable: "제품별 기저율과 계약별 빈도, 사건의 공동 발생 자료가 없어 표본에서 추정하지 못하고 세 상태의 확률을 직접 추정했습니다."
-      searched: "제품·상품 총이익의 변화, 수출과 주문의 감소, 생산 가동률."
+      scope: "휴메딕스 별도 2016~2025년의 연간 영업이익률 열 해를 상태의 이익률 경계(16%, 22%)에 견줬습니다. 16% 미만이 4년(2018~2021년), 16% 이상 22% 미만이 2년(2017·2022년), 22% 이상이 4년(2016·2023~2025년)입니다. 16% 미만이던 네 해는 이어진 한 구간이고 최근 3년은 모두 24% 이상입니다. 비관의 금융투자 회수 조건과 낙관의 재주문·수출 동반 개선 조건은 과거 표본으로 셀 수 없어 이익률만 셌습니다. 광고 대행은 인수 전이어서 표본에 없습니다."
+      n: 10
+      counts: {bear: 4, base: 2, bull: 4}
+      ref: "S3"
+      adjust:
+        base: "이익률이 22% 이상이어도 자체 제품의 국내 재주문과 수출이 함께 개선되지 않으면 기본으로 분류하므로, 이익률만 센 낙관의 일부가 기본에 들어옵니다. 상품 성장과 제조 이익률 하락이 함께 관찰되는 지금의 상태를 중심에 뒀습니다."
+        bull: "낙관은 이익률 22% 이상에 재주문과 수출의 동반 개선을 더 요구합니다. 수출이 줄고 생산 가동률이 높아 동시 회복에는 낮은 비중을 뒀습니다."
   prob_alt: [[45, 45, 10], [20, 50, 30]]
   prob_note: "배타적인 경제 상태에 직접 확률을 부여했습니다. 개별 촉매가 서로 독립이라는 가정으로 곱하지 않았습니다."
 mos:
@@ -1702,7 +1710,6 @@ mos:
   note: "2025년 배당으로 관측한 잉여현금 환원율 {{in.pay}}%를 사용합니다. 주당 목표 {{in.dps}}원은 2026년 회사 정책에 따른 수익률 비교용입니다. 12월 기준일이 끝난 배당은 주당가치에서 이미 차감했습니다. 수렴 수익률은 배당을 포함한 총수익률의 근사입니다. 기본과 비관 경로 모두 현재가를 웃돕니다. 비관보다 더 낮은 시험으로, 금융투자·대여금 회수 0에 영업이익률을 1년차부터 9%로 두면 현재가 아래까지 내려갑니다. 9%는 제테마가 별도 기준으로 2022~2023년 기록한 8.71~8.96%와 비슷합니다."
   downside:
     scenario_ref: "P04"
-    omitted_risk: "제품 판매가 광범위하게 중단되거나 현금·유가증권의 처분이 법적으로 제한되는 극단은 확률 경로 밖입니다."
 risks:
   table:
     - - "병의원 재주문 감소 및 상품 공급 조건 변경"
@@ -2347,7 +2354,11 @@ function validateVariation(s,p,M,ref,issue){
   if(b.type==='mean_error'){
    const e=k==='mn'&&Array.isArray(b.years)&&b.years.length===2?marginError(s,b.group,b.years[0],b.years[1]):null;
    if(!e)issue('MC_BASIS',path,'과거 평균의 오차는 정상 이익률(mn)에만 씁니다. analysis.history에서 같은 그룹(group)의 12개월 실적이 5년 이상 빠짐없이 이어진 구간을 years: [시작, 끝]으로 적으세요.');
-   else if(-lo>e.se+0.005||hi>e.se+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(e.se,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+')를 넘습니다.');
+   else if(b.share!==undefined&&(!num(b.share)||b.share<=0||b.share>1||!note(b.note)))issue('MC_BASIS',path+'.share','과거 실적이 정상 이익률의 일부 사업만 덮으면 그 사업의 매출 비중을 0~1로 적고(share), 어느 사업의 어느 해 비중인지 note에 적으세요.');
+   else{
+    const cap=e.se*(b.share??1);
+    if(-lo>cap+0.005||hi>cap+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(cap,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+(b.share!==undefined?' × 매출 비중 '+F(b.share*100,1)+'%':'')+')를 넘습니다.');
+   }
   }else if(b.type==='observed'){
    if(!Array.isArray(b.values)||b.values.length<2||!b.values.every(num)||!note(b.note)){
     issue('MC_BASIS',path,'관측값을 둘 이상 숫자로 적고(values), 무엇의 값인지 note에 적으세요.');
@@ -2638,11 +2649,22 @@ function validateHistory(s,ref,issue){
   const compareTo=out.peer??mo.industry;
   if(!num(compareTo))issue('MOAT_REFERENCE',at,'동종 기업 평균이나 업종 이익률 기준값을 적으세요.');
   const ten=mo.narrative!=='none'&&out.recent.roic_years>=4&&out.recent.loss_years===0&&out.recent.margin_avg>=compareTo;
-  if(mo.confirm!==undefined){
+  const c=mo.confirm, young=obj(c)&&c.unavailable!==undefined;
+  let lifetime=null;
+  if(young){
+   const first=out.span?.rows[0]?.year;
+   if(!latest(s)||!note(c.unavailable)||!Number.isInteger(c.since)||!ref(c.ref)||!out.span||out.long||c.since<proof.end-9||first>c.since+1){
+    issue('MOAT_CONFIRM',at+'.confirm','10년 확인을 하지 않으려면 법인이 설립(분할 신설 포함)된 연도(since)가 종료 연도에서 9년 이내이고, 설립 이후의 12개월 실적이 5년 이상 빠짐없이 증거에 있어야 합니다. 사유(unavailable)와 설립을 확인한 출처(ref)를 적으세요.');
+   }else{
+    lifetime=out.span;
+    if(lifetime.years>5)reconcileMetrics(lifetime,c,at+'.confirm',issue,false);
+   }
+  }else if(c!==undefined){
    if(!out.long)issue('MOAT_CONFIRM',at+'.confirm','최근 10개년의 비교 가능한 확인 자료를 적으세요.');
-   else reconcileMetrics(out.long,mo.confirm,at+'.confirm',issue,false);
+   else reconcileMetrics(out.long,c,at+'.confirm',issue,false);
   }
-  if(ten&&(!out.long||!mo.confirm)&&!deferred)issue('MOAT_CONFIRM',at,'세 지표가 모두 유리합니다. 10년 증거 및 집계를 제시하거나 판단을 유보하세요.');
+  const wide=lifetime||(out.long&&c&&!young?out.long:null);
+  if(ten&&!wide&&!deferred)issue('MOAT_CONFIRM',at,'세 지표가 모두 유리합니다. 10년 증거 및 집계를 제시하거나 판단을 유보하세요. 설립 10년이 안 된 법인은 confirm.unavailable로 설립 이후 전체 연도를 씁니다.');
   if(mo.judgment==='wide'){
    const {long,peer_years,peer_span}=out;
    if(!long||long.roic_years<8||long.loss_years!==0||peer_span<5||peer_years<peer_span*0.8||mo.confirm?.peer_years!==peer_years||
@@ -2651,7 +2673,7 @@ function validateHistory(s,ref,issue){
    }
   }
   if(mo.narrative==='none'&&!['none','deferred'].includes(mo.judgment))issue('MOAT_NARRATIVE',at,'해자의 작동 경로와 근거를 기록하거나 판단을 수정하세요.');
-  if(mo.judgment==='narrow'&&mo.narrative==='candidate'&&(!ten||!out.long||out.long.roic_years<=out.long.years/2||out.long.loss_years>=2)){
+  if(mo.judgment==='narrow'&&mo.narrative==='candidate'&&(!ten||!wide||wide.roic_years<=wide.years/2||wide.loss_years>=2)){
    issue('MOAT_CANDIDATE',at,'후보만으로 좁음을 판단하려면 5년 지표와 10년 재검증의 요건을 충족해야 합니다.');
   }
  }
@@ -2722,6 +2744,10 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const decade=available.filter(r=>r.year>proof.end-10);
  const long=decade.length===10&&continuous(decade)?moatMetrics(decade.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
  const allLong=long&&excluded.size?moatMetrics(decade,proof.group,wacc):null;
+ // 설립(분할 신설 포함) 뒤 12개월 사업연도가 10개에 못 미치는 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절).
+ const since=obj(mo.confirm)&&mo.confirm.unavailable!==undefined?mo.confirm.since:undefined;
+ const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
+ const span=lifetime.length>=5&&continuous(lifetime,excluded)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
  if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
  const peers=new Map();
  const seen=new Set();
@@ -2748,7 +2774,7 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
- return {recent,unadjusted,long,allLong,peer,peer_years,peer_span,wacc};
+ return {recent,unadjusted,long,allLong,span,peer,peer_years,peer_span,wacc};
 }
 
 function historyBenchmark(b,rows,excluded,ref){
@@ -2999,7 +3025,7 @@ function validateAnalysisSettings(s,p,ref,issue){
    if(Array.isArray(M.vars))validateVariation(s,p,M,ref,issue);
   }
  }else if(latest(s)){
-  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안 편차의 근거가 없으면 vars: []로 시나리오 값만 뽑고 그 이유를 note에 적습니다 (가이드라인 11.3절).');
+  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안에서 움직이는 입력(vars)마다 범위의 근거(basis)를 적습니다 (가이드라인 11.3절).');
  }
  const d=s.mos?.downside;
  if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){
@@ -3100,7 +3126,8 @@ function variationBasis(s,D){
  const L=lab(s),sign=x=>(x>0?'+':'')+F(x,2);
  const rows=M.vars.map(([k,lo,hi])=>{
   const b=M.basis[k]||{},e=b.type==='mean_error'&&Array.isArray(b.years)?marginError(s,b.group,b.years[0],b.years[1]):null;
-  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p':
+  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p'+
+    (typeof b.share==='number'?' · 이 실적이 덮는 사업의 매출 비중 '+F(b.share*100,1)+'%를 곱해 ±'+F(e.se*b.share,2)+'%p':'')+(b.note?'. '+b.note:''):
    b.type==='observed'?'관측값 사이의 차이. '+(b.note||'')+' (관측값 '+arr(b.values).map(x=>F(x,2)).join(', ')+')':'';
   return [L[k]?.[1]||k,sign(lo)+' ~ '+sign(hi),text];
  });
@@ -3168,14 +3195,16 @@ function historyNote(s,c){
  const message=mo.judgment==='deferred'?'<p class="sm">해자 판단 유보 · '+esc(mo.reason)+'</p>'+
   (found?'<p class="sm">해자 대상 사업 검토 · '+esc(review.scope+' · '+found+' · '+review.reason)+'</p>':''):'';
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
-  ['10개년 확인',mo.confirm&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong]].filter(x=>x[1]);
+  ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
+  ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span]].filter(x=>x[1]);
+ const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+H.span.years+'개 전부로 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
   '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
  const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;
  if(!entries.length)return message+refs;
  return message+tbl({text:true,head:['해자 지표 확인 기간','표본 수','평균 영업이익률','자본비용 초과','영업적자'],
   rows:entries.map(([name,m])=>[name+' ('+m.rows[0].year+'~'+m.rows.at(-1).year+')',String(m.years),F(m.margin_avg,2)+'%',String(m.roic_years),String(m.loss_years)])},{})+
-  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+
+  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+young+
   '<p class="sm">차입 효과를 뺀 비교 자본비용 '+F(H.wacc,2)+'%</p>'+refs;
 }
 function impactNote(s,c){
