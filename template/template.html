@@ -1026,22 +1026,31 @@ function validateAnalysisSettings(s,p,ref,issue){
  if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){
   issue('MOS_BASIS','mos.downside','시나리오 기준에 쓸 하방 경로의 근거와, 빠진 중요 위험이 있으면 그 내용을 적으세요.');
  }
+ if(latest(s)&&obj(d)){
+  if(d.omitted_ref!==undefined&&(!note(d.omitted_risk)||!ref(d.omitted_ref))){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험과 함께, 그 노출을 확인한 출처 또는 가정표의 ID를 적으세요.');
+  }else if(note(d.omitted_risk)&&d.omitted_ref===undefined){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험이 이 회사의 공시에서 확인되는 노출이면 그 출처 ID를 적으세요. 어느 회사에나 해당하는 극단은 빠진 위험이 아니라 모형 한계입니다 (가이드라인 12.3절).','WARN');
+  }
+ }
 }
 
+// 빠진 하방 위험이 있으면 1.8은 기준을 내지 않는다. 1.9는 같은 공식으로 구하고 조건부라고 표시한다 (가이드라인 12.3절).
 function downside(s,p,m,sv){
- const d=s.mos?.downside;
- if(d?.omitted_risk)return {reason:d.omitted_risk};
+ const d=s.mos?.downside,omitted=d?.omitted_risk;
+ if(omitted&&!latest(s))return {reason:omitted};
+ const out=x=>!omitted?x:x.type?Object.assign(x,{conditional:true,omitted}):{reason:omitted+' '+x.reason};
  if(mcMix(s)&&m&&!m.invalid){
-  if(!(m.p50>0))return {reason:'분포 중앙값이 0 이하입니다.'};
-  return {type:'model',criterion:1-m.low/m.p50,mos:1-p.px/m.p50,reference:m.p50};
+  if(!(m.p50>0))return out({reason:'분포 중앙값이 0 이하입니다.'});
+  return out({type:'model',criterion:1-m.low/m.p50,mos:1-p.px/m.p50,reference:m.p50});
  }
  if(d?.scenario_ref){
   const B=s.scenarios.find(x=>x.id==='base');
   const base=sv[B.id],bear=sv.bear;
-  if(!(base>0)||!num(bear)||bear>base)return {reason:'비관 경로 또는 양의 기본 가치를 확인할 수 없습니다.'};
-  return {type:'scenario',criterion:1-Math.max(0,bear)/base,mos:1-p.px/base,reference:base,capital_shortfall:Math.max(0,-bear)};
+  if(!(base>0)||!num(bear)||bear>base)return out({reason:'비관 경로 또는 양의 기본 가치를 확인할 수 없습니다.'});
+  return out({type:'scenario',criterion:1-Math.max(0,bear)/base,mos:1-p.px/base,reference:base,capital_shortfall:Math.max(0,-bear)});
  }
- return {reason:m?.invalid?'무효 표본이 생겨 분포를 산출하지 않았습니다.':'유효한 혼합 분포 또는 하방 시나리오 근거가 없습니다.'};
+ return out({reason:m?.invalid?'무효 표본이 생겨 분포를 산출하지 않았습니다.':'유효한 혼합 분포 또는 하방 시나리오 근거가 없습니다.'});
 }
 
 function summary(s,p){
@@ -1377,14 +1386,16 @@ if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1
 if(modern(SPEC)){
  const d=downside(SPEC,p,MCR,CUR.sv);
  const percent=x=>F(x*100,1)+'%';
- const label=d.type==='scenario'?'시나리오 기반 안전마진 기준 (분포 미산출)':'모형 기반 안전마진 기준';
+ const label=(d.conditional?'조건부 ':'')+(d.type==='scenario'?'시나리오 기반 안전마진 기준 (분포 미산출)':'모형 기반 안전마진 기준');
  const ref=d.type==='model'?'분포 중앙값':'기본 시나리오 가치';
  VALS.mos_basis=d.type?label+' '+percent(d.criterion):'N/A';
  VALS.mos_comparison=d.type?ref+' 대비 현재 안전마진 '+percent(d.mos):'N/A';
  if(d.type){
-  h+=mc(label,percent(d.criterion))+mc(ref+' 대비 현재 안전마진',percent(d.mos));
+  h+=mc(label,percent(d.criterion),d.conditional?'빠진 위험 제외':'')+mc(ref+' 대비 현재 안전마진',percent(d.mos));
+  if(d.conditional)h+=mc('전체 위험 기준','미산출','빠진 위험의 크기를 알 수 없음');
   v=ref+' 대비 현재 안전마진 '+percent(d.mos)+'는 '+label+' '+percent(d.criterion)+'보다 '+
-   (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+' 비교는 모형과 가정에 한정됩니다. '+bt;
+   (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+
+   (d.conditional?' 이 비교는 아래 위험이 일어나지 않는 경우에 한정됩니다. 그 위험까지 넣은 전체 기준은 산출하지 않았습니다. 빠진 위험: '+d.omitted+' ':' 비교는 모형과 가정에 한정됩니다. ')+bt;
   if(d.type==='scenario'&&d.capital_shortfall>0)v+=' 시나리오 기준은 주주 몫의 하한 0을 사용합니다.';
  }else{
   h+=mc('안전마진 기준 비교','미산출');
@@ -1433,7 +1444,7 @@ if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습�
 let s;
 try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
 const c=validate(s);
-const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE'].includes(x.rule)).map(x=>x.path+' · '+x.message);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS'].includes(x.rule)).map(x=>x.path+' · '+x.message);
 if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
 if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
 try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}

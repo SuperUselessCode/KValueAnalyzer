@@ -350,8 +350,8 @@ else {
 const R = s.analysis.reverse_dcf;
 if (res.downside) {
   const d = res.downside, pct = x => F(x * 100, 1) + '%';
-  const label = d.type === 'scenario' ? '시나리오 기반 안전마진 기준 (분포 미산출)' : '모형 기반 안전마진 기준';
-  console.log(d.type ? label + ' ' + pct(d.criterion) + ' · ' + (d.type === 'model' ? '분포 중앙값' : '기본 가치') + ' 대비 현재 안전마진 ' + pct(d.mos) : '안전마진 기준 및 비교 N/A · ' + d.reason);
+  const label = (d.conditional ? '조건부 ' : '') + (d.type === 'scenario' ? '시나리오 기반 안전마진 기준 (분포 미산출)' : '모형 기반 안전마진 기준');
+  console.log(d.type ? label + ' ' + pct(d.criterion) + ' · ' + (d.type === 'model' ? '분포 중앙값' : '기본 가치') + ' 대비 현재 안전마진 ' + pct(d.mos) + (d.conditional ? ' · 빠진 위험: ' + d.omitted : '') : '안전마진 기준 및 비교 N/A · ' + d.reason);
 }
 const sized = (res.impacts || []).filter(a => typeof a.width === 'number').sort((a, b) => b.width - a.width);
 if (sized.length) {

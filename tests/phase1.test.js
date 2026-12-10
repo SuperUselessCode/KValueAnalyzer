@@ -345,8 +345,35 @@ test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 �
   near(c.mc.p50, base);
   near(c.mc.p90, bull);
   assert.deepEqual([...new Set(draw.vs)], [bear, base, bull]);
-  assert.equal(c.downside.type, undefined);
-  assert.match(c.downside.reason, /고객 도산/);
+  // 1.9는 빠진 위험이 있어도 같은 공식으로 기준을 구하고 조건부라고 표시한다.
+  assert.equal(c.downside.type, 'model');
+  assert.equal(c.downside.conditional, true);
+  assert.match(c.downside.omitted, /고객 도산/);
+  near(c.downside.criterion, 1 - draw.low / draw.p50);
+  near(c.downside.mos, 1 - c.p.px / draw.p50);
+  const warned = c.issues.filter(i => i.rule === 'MOS_OMITTED_BASIS');
+  assert.deepEqual(warned.map(i => i.severity), ['WARN']);
+  s.mos.downside.omitted_ref = 'A01';
+  assert.equal(evaluate(VE, s).issues.some(i => i.rule === 'MOS_OMITTED_BASIS'), false);
+  s.mos.downside.omitted_ref = 'S99';
+  blocked(s, 'MOS_OMITTED_BASIS');
+  delete s.mos.downside.omitted_ref;
+
+  // 분포가 없으면 조건부 시나리오 기준을 쓴다.
+  const noMc = current(spec => { direct(spec); spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.'; });
+  delete noMc.analysis.monte_carlo;
+  const n = evaluate(VE, noMc);
+  assert.equal(n.downside.type, 'scenario');
+  assert.equal(n.downside.conditional, true);
+  near(n.downside.criterion, 1 - Math.max(0, bear) / base);
+  // 빠진 위험 없이 출처만 적으면 차단한다.
+  blocked(current(spec => { direct(spec); spec.mos.downside.omitted_ref = 'A01'; }), 'MOS_OMITTED_BASIS');
+  // 1.8은 예전처럼 기준을 내지 않는다.
+  const old = fresh(spec => { spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.'; });
+  const o = evaluate(VE, old);
+  assert.equal(o.downside.type, undefined);
+  assert.match(o.downside.reason, /고객 도산/);
+  assert.equal(o.issues.some(i => i.rule === 'MOS_OMITTED_BASIS'), false);
 
   delete s.mos.downside.omitted_risk;
   blocked(s, 'MC_SETTINGS');
@@ -445,10 +472,12 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, new RegExp(ranges + '개 입력'));
   assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, ranges + 1);
   assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
-  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /안전마진 기준 비교미산출/);
+  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /조건부 시나리오 기반 안전마진 기준 \(분포 미산출\)\d/);
+  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /전체 위험 기준미산출/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /확률가중 가치 대비/);
   assert.doesNotMatch(noMetricsDoc.querySelector('#mosG').textContent, /모형 기반 안전마진 기준|N\/A/);
-  assert.match(noMetricsDoc.querySelector('#mosS').textContent, /가상 고객 도산/);
+  assert.match(noMetricsDoc.querySelector('#mosS').textContent, /아래 위험이 일어나지 않는 경우에 한정됩니다.*빠진 위험: 가상 고객 도산/);
+  assert.doesNotMatch(noMetricsDoc.querySelector('#verr').textContent, /omitted_ref/);
 
   blocked(fresh(s => { brief(s);s.analysis.moat.margin_avg = 7; }), 'MOAT_UNVERIFIED');
   blocked(fresh(s => { brief(s);s.sections.splice(0, 1); }), 'SECTIONS');
