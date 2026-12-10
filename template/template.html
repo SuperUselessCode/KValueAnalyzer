@@ -950,7 +950,7 @@ function validate(s){
   return finish({history});
  }
  const distribution=mcRun(s,p,s.analysis.monte_carlo?.seed);
- if(distribution?.invalid)issue('MC_SAMPLES','analysis.monte_carlo','무효 표본 '+distribution.invalid+'개가 생겨 분포를 산출하지 않습니다. 입력 범위를 확인하세요.','WARN');
+ if(distribution?.invalid)issue('MC_SAMPLES','analysis.monte_carlo','무효 표본 '+distribution.invalid+'개가 생겨 분포를 산출하지 않습니다. 입력 범위를 확인하세요.',latest(s)?'BLOCK':'WARN');
  else if(!distribution)issue('MC_OMIT','analysis.monte_carlo',s.mos?.downside?.omitted_risk||s.analysis.mc_note||'분포를 산출하지 않습니다.','INFO');
  return finish({history,impacts,distribution:distribution?.invalid?null:distribution,
   downside:downside(s,p,distribution,scenarioValues)});
@@ -1021,6 +1021,24 @@ function validateAnalysisSettings(s,p,ref,issue){
   if(M?.conditional!==undefined&&(M.conditional!==true||M.mode!=='mixed'||!note(s.mos?.downside?.omitted_risk))){
    issue('MC_SETTINGS',path+'.conditional','조건부 혼합 분포는 conditional: true와 빠진 중요 하방 위험을 함께 적으세요.');
   }
+  // 1.9: 빠진 위험이 있으면 조건부라고 밝혀야 분포를 낸다. 경로 안 변동은 적어 둔 추정 범위 안에 둔다.
+  if(latest(s)&&obj(M)){
+   if(note(s.mos?.downside?.omitted_risk)&&M.conditional!==true){
+    issue('MC_SETTINGS',path+'.conditional','빠진 중요 하방 위험을 적었으면 conditional: true로 조건부 분포임을 밝히세요.');
+   }
+   for(const v of arr(M.vars)){
+    if(!Array.isArray(v)||!own(p,v[0])||!num(v[1])||!num(v[2]))continue;
+    const range=s.quality?.facts?.[v[0]]?.range;
+    if(!Array.isArray(range)||range.length!==2||!range.every(num)){
+     issue('MC_RANGE',path+'.vars','시뮬레이션에서 움직이는 '+v[0]+'의 추정 범위를 quality.facts.'+v[0]+'.range에 적으세요.');
+     continue;
+    }
+    const out=arr(s.scenarios).find(x=>{const c=num(x?.set?.[v[0]])?x.set[v[0]]:p[v[0]];return c+v[1]<range[0]-1e-9||c+v[2]>range[1]+1e-9;});
+    if(out)issue('MC_RANGE',path+'.vars',(out.name||out.id)+' 경로에서 '+v[0]+'의 변동이 quality.facts에 적은 범위 '+range[0]+'~'+range[1]+'를 벗어납니다. 편차를 줄이거나 범위의 근거를 다시 확인하세요.');
+   }
+  }
+ }else if(latest(s)){
+  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안 편차의 근거가 없으면 vars: []로 시나리오 값만 뽑고 그 이유를 note에 적습니다 (가이드라인 11.3절).');
  }
  const d=s.mos?.downside;
  if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){

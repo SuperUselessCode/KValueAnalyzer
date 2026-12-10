@@ -66,10 +66,12 @@ function ranged(s) {
   }
   s.quality.facts.mn.importance = 'material';
 }
+// 1.9 전체 보고서는 시뮬레이션이 필수다. 기본 사례는 세 상태의 값만 뽑는다.
 const current = edit => fresh(s => {
   s.template_version = VE.VER;
   direct(s);
   ranged(s);
+  s.analysis.monte_carlo = { ...SEEDED, vars: [] };
   edit?.(s);
 });
 function events(s) {
@@ -310,6 +312,11 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   const v = evaluate(VE, bad);
   assert.equal(v.mc, null);
   assert.ok(v.issues.some(i => i.rule === 'MC_SAMPLES'));
+  assert.equal(v.issues.find(i => i.rule === 'MC_SAMPLES').severity, 'WARN');
+  // 1.9는 변동이 적어 둔 범위 안에 있어야 하고 범위 양 끝도 계산되어야 하므로, 무효 표본을 낼 설정은 그 전에 막힌다.
+  const bad19 = evaluate(VE, current(spec => { spec.quality.facts.s2c.range = [-98, 3]; spec.analysis.monte_carlo = { ...SEEDED, vars: [['s2c', -100, 1]] }; }));
+  assert.equal(bad19.status, 'BLOCK');
+  assert.ok(bad19.issues.some(i => i.rule === 'FACT_IMPACT' && i.severity === 'BLOCK'));
   const negative = fresh(spec => {
     direct(spec);spec.analysis.monte_carlo = SEEDED;
     claimRow(spec, 'cb')[2] = 200;
@@ -328,6 +335,32 @@ test('T12–T14, T21: 무확률 조건부, 같은 시드, 무효 표본 및 하�
   const omitted = evaluate(VE, conditional);
   assert.equal(omitted.mc, null);
   assert.match(omitted.downside.reason, /고객 도산/);
+});
+
+test('1.9 전체 보고서의 시뮬레이션 필수와 경로 안 변동의 범위 대조', () => {
+  const ok = current();
+  const c = evaluate(VE, ok);
+  assert.notEqual(c.status, 'BLOCK');
+  assert.equal(c.downside.type, 'model');
+  // 없으면 차단한다. 사유 한 줄(mc_note)로 건너뛸 수 없다.
+  const none = current(s => { delete s.analysis.monte_carlo; s.analysis.mc_note = '자료가 없습니다.'; });
+  blocked(none, 'MC_REQUIRED');
+  // 1.8은 예전처럼 시뮬레이션 없이 발행한다.
+  const old = fresh(s => { direct(s); });
+  assert.notEqual(evaluate(VE, old).status, 'BLOCK');
+  assert.equal(evaluate(VE, old).issues.some(i => i.rule === 'MC_REQUIRED'), false);
+  // 경로 안 변동은 quality.facts에 적은 범위 안에 있어야 한다. 시나리오가 바꾼 값이 중심이다.
+  const centers = ok.scenarios.map(x => x.set?.mn ?? c.p.mn);
+  const lo = Math.min(...centers), hi = Math.max(...centers);
+  const inside = current(s => { s.quality.facts.mn.range = [lo - 1, hi + 1]; s.analysis.monte_carlo.vars = [['mn', -1, 1]]; });
+  assert.equal(evaluate(VE, inside).issues.some(i => i.rule === 'MC_RANGE'), false);
+  const outside = current(s => { s.quality.facts.mn.range = [lo - 1, hi + 1]; s.analysis.monte_carlo.vars = [['mn', -1, 1.5]]; });
+  blocked(outside, 'MC_RANGE');
+  const unranged = current(s => { delete s.quality.facts.q4?.range; s.analysis.monte_carlo.vars = [['q4', -1, 1]]; });
+  blocked(unranged, 'MC_RANGE');
+  // 1.8은 범위를 대조하지 않는다.
+  const loose = fresh(s => { direct(s); s.analysis.monte_carlo = SEEDED; });
+  assert.equal(evaluate(VE, loose).issues.some(i => i.rule === 'MC_RANGE'), false);
 });
 
 test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 구분한다', () => {
@@ -359,13 +392,15 @@ test('시나리오만 추출하는 조건부 분포와 안전마진 기준을 �
   blocked(s, 'MOS_OMITTED_BASIS');
   delete s.mos.downside.omitted_ref;
 
-  // 분포가 없으면 조건부 시나리오 기준을 쓴다.
-  const noMc = current(spec => { direct(spec); spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.'; });
+  // 1.9는 시뮬레이션이 필수다. 분포 없이 계산하는 조건부 시나리오 기준은 엔진에만 남아 있다.
+  const noMc = current(spec => { spec.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.'; });
+  blocked(noMc, 'MC_SETTINGS');
   delete noMc.analysis.monte_carlo;
-  const n = evaluate(VE, noMc);
-  assert.equal(n.downside.type, 'scenario');
-  assert.equal(n.downside.conditional, true);
-  near(n.downside.criterion, 1 - Math.max(0, bear) / base);
+  blocked(noMc, 'MC_REQUIRED');
+  const n = VE.downside(noMc, c.p, null, VE.scen(noMc, c.p));
+  assert.equal(n.type, 'scenario');
+  assert.equal(n.conditional, true);
+  near(n.criterion, 1 - Math.max(0, bear) / base);
   // 빠진 위험 없이 출처만 적으면 차단한다.
   blocked(current(spec => { direct(spec); spec.mos.downside.omitted_ref = 'A01'; }), 'MOS_OMITTED_BASIS');
   // 1.8은 예전처럼 기준을 내지 않는다.
@@ -385,7 +420,8 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   const dir = directory(t);
   const out = path.join(dir, 'report.html');
   const full = current(s => {
-    s.analysis.monte_carlo = SEEDED;
+    // 경로 안 변동은 적어 둔 범위(CORE) 안에 둔다.
+    s.analysis.monte_carlo = { ...SEEDED, vars: [["s2c", -0.1, 0.1]] };
     s.analysis.prob_alt = [[30, 50, 20], [10, 60, 30]];
     s.analysis.probability.alt_refs = ['A02', 'A02'];
   });
@@ -459,6 +495,7 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
     s.quality.facts.q4 = { status: 'estimated', ref: 'A01', at: '가상 현금흐름표', range: [0, 2],
       importance: 'material', impact_reason: '연말 현금이 주주 몫을 바꿉니다.' };
     s.mos.downside.omitted_risk = '가상 고객 도산의 손실 범위가 없습니다.';
+    s.analysis.monte_carlo.conditional = true;
   });
   const noMetricsFile = write(dir, noMetrics, 'no-metrics');
   const noMetricsCheck = JSON.parse(run('check', noMetricsFile, '--json').stdout);
@@ -472,10 +509,10 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, new RegExp(ranges + '개 입력'));
   assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, ranges + 1);
   assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
-  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /조건부 시나리오 기반 안전마진 기준 \(분포 미산출\)\d/);
+  assert.match(noMetricsDoc.querySelector('#mosG').textContent, /조건부 모형 기반 안전마진 기준\d/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /전체 위험 기준미산출/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /확률가중 가치 대비/);
-  assert.doesNotMatch(noMetricsDoc.querySelector('#mosG').textContent, /모형 기반 안전마진 기준|N\/A/);
+  assert.doesNotMatch(noMetricsDoc.querySelector('#mosG').textContent, /시나리오 기반 안전마진 기준|N\/A/);
   assert.match(noMetricsDoc.querySelector('#mosS').textContent, /아래 위험이 일어나지 않는 경우에 한정됩니다.*빠진 위험: 가상 고객 도산/);
   assert.doesNotMatch(noMetricsDoc.querySelector('#verr').textContent, /omitted_ref/);
 

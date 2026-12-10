@@ -559,7 +559,13 @@ analysis:
     partition: "2027~2029년 연결 매출의 연평균 성장률이 0% 미만이거나 평균 영업이익률이 18% 미만이면 비관입니다. 이 범위를 벗어나면서 성장률 9% 이상이고 평균 영업이익률도 25% 이상이면 낙관입니다. 남는 상태는 기본입니다. 금융자산 회수액은 각 경로에서 달리 시험하며, 영업별 확률과 회수 확률의 독립은 가정하지 않았습니다."
     alt_refs: ["A13", "A13"]
   prob_alt: [[35, 55, 10], [15, 55, 30]]
-  mc_note: "경로 안에서 유통량·마진·일임자산의 동행과 분포를 구할 자료가 없어 세 상태와 확률 대안으로 불확실성을 보여 줍니다."
+  monte_carlo:
+    mode: "mixed"
+    n: 5000
+    seed: 20261210
+    vars: []
+    ref: "A13"
+    note: "비관·기본·낙관을 적어 둔 확률대로 5,000회 뽑아 세 상태의 주당가치만 추출했습니다. 경로 안에서 유통량·마진·일임자산의 동행과 분포를 구할 자료가 없어 같은 상태 안의 변동은 넣지 않았습니다. 그래서 분포는 세 값으로만 이루어지고 하위 10%·중앙값·상위 10%는 비관·기본·낙관 가치와 같습니다."
 quality:
   full_request: "사용자가 2026년 3분기 간이 보고서를 전체 보고서로 확장해 달라고 요청했습니다."
   facts:
@@ -644,10 +650,11 @@ assumptions:
   - [A12, "시나리오 폭", "유통 경로와 회수액", "비관 −12%는 최대 고객 비중 28.1%의 약 43%, 장기 12.5%는 정상 총이익률 48.5%−판관비율 36%. 매출 감소로 생기는 기계적 재투자 회수 720.85×12%÷1.30≈66.54억원을 xre1으로 상쇄. 비관 금융자산은 약 30% 회수와 프레디서지 0원. 낙관 12% 성장과 정상 26%=55%−29%. 한국 원산지 후보 세번에 현행 12.5%, 15% 및 25%는 제안 단계. 미국 비중 12%×추가 2.5%p 또는 12.5%p×부담 50% ≈ 전사 이익률 0.15%p 또는 0.75%p 하락. 세번, 수입 과세표준, 회사 부담률 미확인", "1·2등급 자료 · 판단"]
   - [A13, "직접 확률과 대안", "25% · 55% · 20%", "가격과 가치 대조 전 고정. 유럽 공동 유통 재편 이후 지역 성장, 아시아 매출 하락과 주요 고객 집중, 큰 금융손실 사례를 대조해 대표 경로에 55% 부여. 낙관·비관의 상대 비중은 판단. 대안은 기본을 유지하고 낙관에서 비관으로 10%p를 옮기는 경우와 반대 경우", "1등급 자료 · 작성자 추정"]
 changelog:
-  changes: ["사용자 요청으로 간이 기업분석에 자본배분과 현금흐름 평가를 추가했습니다.", "금융자산 회수와 자기주식 신탁 집행에 따라 달라지는 가치를 표시했습니다."]
+  changes: ["사용자 요청으로 간이 기업분석에 자본배분과 현금흐름 평가를 추가했습니다.", "금융자산 회수와 자기주식 신탁 집행에 따라 달라지는 가치를 표시했습니다.", "세 상태의 값만 뽑는 시뮬레이션을 넣었습니다. 안전마진 기준이 분포 기준으로 바뀌었고 입력값과 주당가치는 그대로입니다 (2026-12-10, Claude)."]
   log:
     - ["1차 간이", "2026-12-09", "공시로 1~5장 및 가격 지표 작성", "해자 판단 유보"]
     - ["2차 전체", "2026-12-09", "재무·자본배분, 시나리오 및 확률가중 주당가치 추가", "사용자의 전체 평가 요청"]
+    - ["시뮬레이션 추가", "2026-12-10", "세 상태를 확률대로 뽑아 주당가치만 추출하는 시뮬레이션을 넣었습니다. 경로 안 변동은 넣지 않았습니다. 안전마진 기준이 비관·기본 시나리오 기준에서 분포 기준(아래 절반의 평균 ÷ 중앙값)으로 바뀌었습니다. 입력값, 확률, 주당가치는 바꾸지 않았습니다.", "전체 보고서에 시뮬레이션이 필수가 됐습니다 (사용자 결정). 고친 사람은 Claude입니다."]
 sources:
   - "[1등급 · S1] 엠아이텍 2026년 3분기보고서. 사업 표, 연결 재무제표 및 주석 1·4·13·16~22, 주주 현황. [DART 20261113001123](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001123)"
   - "[1등급 · S2] 엠아이텍 2025년 사업보고서. 연혁, 제품·지역·주주·직원과 연간 재무 및 특수관계자 거래. [DART 20260318001578](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001578)"
@@ -1498,7 +1505,7 @@ function validate(s){
   return finish({history});
  }
  const distribution=mcRun(s,p,s.analysis.monte_carlo?.seed);
- if(distribution?.invalid)issue('MC_SAMPLES','analysis.monte_carlo','무효 표본 '+distribution.invalid+'개가 생겨 분포를 산출하지 않습니다. 입력 범위를 확인하세요.','WARN');
+ if(distribution?.invalid)issue('MC_SAMPLES','analysis.monte_carlo','무효 표본 '+distribution.invalid+'개가 생겨 분포를 산출하지 않습니다. 입력 범위를 확인하세요.',latest(s)?'BLOCK':'WARN');
  else if(!distribution)issue('MC_OMIT','analysis.monte_carlo',s.mos?.downside?.omitted_risk||s.analysis.mc_note||'분포를 산출하지 않습니다.','INFO');
  return finish({history,impacts,distribution:distribution?.invalid?null:distribution,
   downside:downside(s,p,distribution,scenarioValues)});
@@ -1569,27 +1576,54 @@ function validateAnalysisSettings(s,p,ref,issue){
   if(M?.conditional!==undefined&&(M.conditional!==true||M.mode!=='mixed'||!note(s.mos?.downside?.omitted_risk))){
    issue('MC_SETTINGS',path+'.conditional','조건부 혼합 분포는 conditional: true와 빠진 중요 하방 위험을 함께 적으세요.');
   }
+  // 1.9: 빠진 위험이 있으면 조건부라고 밝혀야 분포를 낸다. 경로 안 변동은 적어 둔 추정 범위 안에 둔다.
+  if(latest(s)&&obj(M)){
+   if(note(s.mos?.downside?.omitted_risk)&&M.conditional!==true){
+    issue('MC_SETTINGS',path+'.conditional','빠진 중요 하방 위험을 적었으면 conditional: true로 조건부 분포임을 밝히세요.');
+   }
+   for(const v of arr(M.vars)){
+    if(!Array.isArray(v)||!own(p,v[0])||!num(v[1])||!num(v[2]))continue;
+    const range=s.quality?.facts?.[v[0]]?.range;
+    if(!Array.isArray(range)||range.length!==2||!range.every(num)){
+     issue('MC_RANGE',path+'.vars','시뮬레이션에서 움직이는 '+v[0]+'의 추정 범위를 quality.facts.'+v[0]+'.range에 적으세요.');
+     continue;
+    }
+    const out=arr(s.scenarios).find(x=>{const c=num(x?.set?.[v[0]])?x.set[v[0]]:p[v[0]];return c+v[1]<range[0]-1e-9||c+v[2]>range[1]+1e-9;});
+    if(out)issue('MC_RANGE',path+'.vars',(out.name||out.id)+' 경로에서 '+v[0]+'의 변동이 quality.facts에 적은 범위 '+range[0]+'~'+range[1]+'를 벗어납니다. 편차를 줄이거나 범위의 근거를 다시 확인하세요.');
+   }
+  }
+ }else if(latest(s)){
+  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안 편차의 근거가 없으면 vars: []로 시나리오 값만 뽑고 그 이유를 note에 적습니다 (가이드라인 11.3절).');
  }
  const d=s.mos?.downside;
  if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){
   issue('MOS_BASIS','mos.downside','시나리오 기준에 쓸 하방 경로의 근거와, 빠진 중요 위험이 있으면 그 내용을 적으세요.');
  }
+ if(latest(s)&&obj(d)){
+  if(d.omitted_ref!==undefined&&(!note(d.omitted_risk)||!ref(d.omitted_ref))){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험과 함께, 그 노출을 확인한 출처 또는 가정표의 ID를 적으세요.');
+  }else if(note(d.omitted_risk)&&d.omitted_ref===undefined){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험이 이 회사의 공시에서 확인되는 노출이면 그 출처 ID를 적으세요. 어느 회사에나 해당하는 극단은 빠진 위험이 아니라 모형 한계입니다 (가이드라인 12.3절).','WARN');
+  }
+ }
 }
 
+// 빠진 하방 위험이 있으면 1.8은 기준을 내지 않는다. 1.9는 같은 공식으로 구하고 조건부라고 표시한다 (가이드라인 12.3절).
 function downside(s,p,m,sv){
- const d=s.mos?.downside;
- if(d?.omitted_risk)return {reason:d.omitted_risk};
+ const d=s.mos?.downside,omitted=d?.omitted_risk;
+ if(omitted&&!latest(s))return {reason:omitted};
+ const out=x=>!omitted?x:x.type?Object.assign(x,{conditional:true,omitted}):{reason:omitted+' '+x.reason};
  if(mcMix(s)&&m&&!m.invalid){
-  if(!(m.p50>0))return {reason:'분포 중앙값이 0 이하입니다.'};
-  return {type:'model',criterion:1-m.low/m.p50,mos:1-p.px/m.p50,reference:m.p50};
+  if(!(m.p50>0))return out({reason:'분포 중앙값이 0 이하입니다.'});
+  return out({type:'model',criterion:1-m.low/m.p50,mos:1-p.px/m.p50,reference:m.p50});
  }
  if(d?.scenario_ref){
   const B=s.scenarios.find(x=>x.id==='base');
   const base=sv[B.id],bear=sv.bear;
-  if(!(base>0)||!num(bear)||bear>base)return {reason:'비관 경로 또는 양의 기본 가치를 확인할 수 없습니다.'};
-  return {type:'scenario',criterion:1-Math.max(0,bear)/base,mos:1-p.px/base,reference:base,capital_shortfall:Math.max(0,-bear)};
+  if(!(base>0)||!num(bear)||bear>base)return out({reason:'비관 경로 또는 양의 기본 가치를 확인할 수 없습니다.'});
+  return out({type:'scenario',criterion:1-Math.max(0,bear)/base,mos:1-p.px/base,reference:base,capital_shortfall:Math.max(0,-bear)});
  }
- return {reason:m?.invalid?'무효 표본이 생겨 분포를 산출하지 않았습니다.':'유효한 혼합 분포 또는 하방 시나리오 근거가 없습니다.'};
+ return out({reason:m?.invalid?'무효 표본이 생겨 분포를 산출하지 않았습니다.':'유효한 혼합 분포 또는 하방 시나리오 근거가 없습니다.'});
 }
 
 function summary(s,p){
@@ -1699,9 +1733,11 @@ function historyNote(s,c){
   ['10개년 확인',mo.confirm&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong]].filter(x=>x[1]);
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
   '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
+ const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;
  if(!entries.length)return message+refs;
  return message+tbl({text:true,head:['해자 지표 확인 기간','표본 수','평균 영업이익률','자본비용 초과','영업적자'],
   rows:entries.map(([name,m])=>[name+' ('+m.rows[0].year+'~'+m.rows.at(-1).year+')',String(m.years),F(m.margin_avg,2)+'%',String(m.roic_years),String(m.loss_years)])},{})+
+  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+
   '<p class="sm">차입 효과를 뺀 비교 자본비용 '+F(H.wacc,2)+'%</p>'+refs;
 }
 function impactNote(s,c){
@@ -1923,14 +1959,16 @@ if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1
 if(modern(SPEC)){
  const d=downside(SPEC,p,MCR,CUR.sv);
  const percent=x=>F(x*100,1)+'%';
- const label=d.type==='scenario'?'시나리오 기반 안전마진 기준 (분포 미산출)':'모형 기반 안전마진 기준';
+ const label=(d.conditional?'조건부 ':'')+(d.type==='scenario'?'시나리오 기반 안전마진 기준 (분포 미산출)':'모형 기반 안전마진 기준');
  const ref=d.type==='model'?'분포 중앙값':'기본 시나리오 가치';
  VALS.mos_basis=d.type?label+' '+percent(d.criterion):'N/A';
  VALS.mos_comparison=d.type?ref+' 대비 현재 안전마진 '+percent(d.mos):'N/A';
  if(d.type){
-  h+=mc(label,percent(d.criterion))+mc(ref+' 대비 현재 안전마진',percent(d.mos));
+  h+=mc(label,percent(d.criterion),d.conditional?'빠진 위험 제외':'')+mc(ref+' 대비 현재 안전마진',percent(d.mos));
+  if(d.conditional)h+=mc('전체 위험 기준','미산출','빠진 위험의 크기를 알 수 없음');
   v=ref+' 대비 현재 안전마진 '+percent(d.mos)+'는 '+label+' '+percent(d.criterion)+'보다 '+
-   (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+' 비교는 모형과 가정에 한정됩니다. '+bt;
+   (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+
+   (d.conditional?' 이 비교는 아래 위험이 일어나지 않는 경우에 한정됩니다. 그 위험까지 넣은 전체 기준은 산출하지 않았습니다. 빠진 위험: '+d.omitted+' ':' 비교는 모형과 가정에 한정됩니다. ')+bt;
   if(d.type==='scenario'&&d.capital_shortfall>0)v+=' 시나리오 기준은 주주 몫의 하한 0을 사용합니다.';
  }else{
   h+=mc('안전마진 기준 비교','미산출');
@@ -1979,7 +2017,7 @@ if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습�
 let s;
 try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
 const c=validate(s);
-const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE'].includes(x.rule)).map(x=>x.path+' · '+x.message);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS'].includes(x.rule)).map(x=>x.path+' · '+x.message);
 if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
 if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
 try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
