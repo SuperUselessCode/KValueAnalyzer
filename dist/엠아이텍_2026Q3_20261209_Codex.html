@@ -1366,6 +1366,11 @@ function validateHistory(s,ref,issue){
    }else{
     lifetime=out.span;
     if(lifetime.years>5)reconcileMetrics(lifetime,c,at+'.confirm',issue,false);
+    // 뺀 해를 넣으면 재검증의 요건이 깨지는 경우를 알린다. 판정은 뺀 값으로 하되 갈리는 지점임을 숨기지 않는다 (가이드라인 4.7절).
+    const A=out.allSpan;
+    if(A&&(A.roic_years<=A.years/2||A.loss_years>=2)&&!(lifetime.roic_years<=lifetime.years/2||lifetime.loss_years>=2)){
+     issue('MOAT_INCLUSION',at+'.excluded','외부 충격으로 뺀 해를 넣으면 설립 이후 '+A.years+'개년 가운데 자본비용을 넘은 해가 '+A.roic_years+'개, 영업적자가 '+A.loss_years+'개여서 재검증의 요건에 못 미칩니다. 뺀 해의 근거에 따라 판단이 갈리는 지점입니다.','WARN');
+    }
    }
   }else if(c!==undefined){
    if(!out.long)issue('MOAT_CONFIRM',at+'.confirm','최근 10개년의 비교 가능한 확인 자료를 적으세요.');
@@ -1457,6 +1462,8 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
  const span=lifetime.length>=5&&continuous(lifetime)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
  if(span){span.first=lifetime[0].year;span.total=lifetime.length;}
+ const allSpan=span&&span.total>span.years?moatMetrics(lifetime,proof.group,wacc):null;
+ if(span&&span.total>span.years&&!allSpan)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 설립 이후 전체 지표도 대조하세요.');
  if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
  const peers=new Map();
  const seen=new Set();
@@ -1483,7 +1490,7 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
- return {recent,unadjusted,long,allLong,span,peer,peer_years,peer_span,wacc};
+ return {recent,unadjusted,long,allLong,span,allSpan,peer,peer_years,peer_span,wacc};
 }
 
 function historyBenchmark(b,rows,excluded,ref){
@@ -1616,6 +1623,14 @@ function validate(s){
     issue('MOAT_ROIC','scenarios['+i+'].set'+(num(x.set?.roc)?'.roc':''),'해자 판단이 "'+state+'"인데 '+(x.name||x.id)+' 경로의 안정기 투하자본이익률 '+q.roc+'%가 그 경로의 안정기 자본비용 '+F(r.wT*100,2)+'%보다 높습니다. 이 경로에서도 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
    }
   });
+  // 시뮬레이션의 표본도 같다. 투하자본이익률을 경로의 자본비용 위로 흔들지 못한다. 아래로만 움직이는 변동은 둔다.
+  // 할인율 입력의 변동으로 표본의 자본비용이 내려가는 경우는 보지 않는다 (가이드라인 11.3절의 한계).
+  const up=arr(s.analysis.monte_carlo?.vars).find(v=>Array.isArray(v)&&v[0]==='roc'&&num(v[2])&&v[2]>0);
+  if(up&&!issues.some(x=>x.rule==='MOAT_ROIC')){
+   const paths=mcMix(s)?s.scenarios.map(x=>[(x.name||x.id)+' 경로',{...p,...x.set}]):[['기본값',p]];
+   const over=paths.map(([name,q])=>[name,q,engine(s,q)]).find(([,q,r])=>r&&num(q.roc)&&q.roc+up[2]-r.wT*100>0.05);
+   if(over)issue('MOAT_ROIC','analysis.monte_carlo.vars','해자 판단이 "'+state+'"인데 시뮬레이션이 '+over[0]+'의 안정기 투하자본이익률을 '+F(over[1].roc+up[2],2)+'%까지 올려 안정기 자본비용 '+F(over[2].wT*100,2)+'%를 넘는 표본이 분포에 들어갑니다. 위쪽 편차를 없애거나 해자를 검증해 판단을 바꾸세요.');
+  }
  }
  for(const impact of impacts){
   impact.results=[];
@@ -1915,7 +1930,8 @@ function historyNote(s,c){
   (found?'<p class="sm">해자 대상 사업 검토 · '+esc(review.scope+' · '+found+' · '+review.reason)+'</p>':''):'';
  const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
   ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
-  ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span]].filter(x=>x[1]);
+  ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span],
+  ['외부 충격 포함 설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.allSpan]].filter(x=>x[1]);
  const all=H.span?.total??0;
  const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+(all>H.span.years?all+'개 가운데 외부 충격으로 뺀 해를 제외한 '+H.span.years+'개로':H.span.years+'개 전부로')+' 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
  const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>

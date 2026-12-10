@@ -384,6 +384,23 @@ test('설립 10년이 안 된 법인은 설립 이후의 연도 전부로 해자
   // 외부 충격으로 뺀 해는 연속성 검사에서 한 번만 센다. 여섯 해 가운데 어느 한 해를 빼도 남은 다섯 해로 판정한다.
   const shocked = year => young(2019, 2018, mo => { mo.excluded = [year]; mo.evidence.exclusions = { [year]: { ref: 'S1', reason: '가상 외부 충격' } }; });
   for (const year of [2019, 2021, 2024]) assert.deepEqual(moat(shocked(year)), []);
+  // 뺀 해를 넣은 설립 이후 전체 집계도 낸다. 넣어도 요건이 유지되면 경고는 없다.
+  const inclusion = s => evaluate(VE, s).issues.filter(i => i.rule === 'MOAT_INCLUSION');
+  assert.equal(VE.validate(shocked(2021)).history.allSpan.years, 6);
+  assert.deepEqual(inclusion(shocked(2021)), []);
+  // 설립 초기의 적자 두 해를 빼야만 통과하는 경우: 빼면 통과하되 판단이 갈리는 지점임을 경고하고, 넣으면 막힌다.
+  const early = exclude => young(2018, 2017, mo => {
+    const h = mo.evidence.history;
+    for (const i of [0, 1]) { h.op[i] = -5; h.basis[i].nopat = -5; }
+    if (exclude) { mo.excluded = [2018, 2019]; mo.evidence.exclusions = { 2018: { ref: 'S1', reason: '가상 외부 충격' }, 2019: { ref: 'S1', reason: '가상 외부 충격' } }; }
+    else Object.assign(mo.confirm, { years: 7, roic_years: 5, loss_years: 2 });
+  });
+  assert.deepEqual(moat(early(true)), []);
+  const flip = inclusion(early(true));
+  assert.equal(flip.length, 1);
+  assert.equal(flip[0].severity, 'WARN');
+  assert.match(flip[0].message, /설립 이후 7개년 가운데 자본비용을 넘은 해가 5개, 영업적자가 2개/);
+  assert.ok(moat(early(false)).includes('MOAT_CANDIDATE'));
   // 넓음은 여전히 10년 기록이 필요하다. 1.8은 이 규칙을 쓰지 않는다.
   assert.ok(moat(young(2020, 2019, mo => { mo.judgment = 'wide'; mo.narrative = 'confirmed'; })).includes('MOAT_WIDE'));
   const old = young(2020, 2019);
@@ -397,6 +414,10 @@ test('설립 10년이 안 된 법인은 설립 이후의 연도 전부로 해자
   assert.match(doc.body.textContent, /설립 이후 전체 \(2018~2024\)/);
   const cut = rendered(t, build(write(dir, shocked(2024), 'shocked'), path.join(dir, 'shocked.html'))).document;
   assert.match(cut.body.textContent, /2018년 설립 뒤의 12개월 실적 6개 가운데 외부 충격으로 뺀 해를 제외한 5개로 판정했습니다/);
+  // 뺀 해가 최근 5개년 밖에 있어도 포함한 값이 표에 나온다.
+  const lossDoc = rendered(t, build(write(dir, early(true), 'early'), path.join(dir, 'early.html'))).document;
+  const lossRow = [...lossDoc.querySelectorAll('tr')].find(r => /외부 충격 포함 설립 이후 전체 \(2018~2024\)/.test(r.textContent));
+  assert.deepEqual([...lossRow.cells].slice(1).map(c => c.textContent), ['7', '7.14%', '5', '2']);
 });
 
 test('1.9 직접 추정 확률의 과거 빈도 대조', t => {
@@ -775,6 +796,17 @@ test('1.9 해자 없음·판단 유보: 이익률 상한, 안정기 투하자본
     const lifted = make(s => { const b = s.scenarios[2]; b.set.roc = 11; b.basis.roc = { ref: 'A02' }; });
     blocked(lifted, 'MOAT_ROIC');
     assert.match(evaluate(VE, lifted).issues.find(i => i.rule === 'MOAT_ROIC').path, /^scenarios\[2\]\.set\.roc$/);
+    // 시뮬레이션의 표본도 같다. 위로 흔들면 막고, 아래로만 흔드는 변동은 둔다.
+    const shaken = (lo, hi) => make(s => {
+      const M = s.analysis.monte_carlo;
+      M.vars.push(['roc', lo, hi]);
+      M.basis.roc = { type: 'observed', values: [8, 12], note: '가상 관측값', ref: 'A02' };
+      s.quality.facts.roc = { ...s.quality.facts.roc, range: [8, 12] };
+    });
+    const upward = evaluate(VE, shaken(0, 2));
+    assert.equal(upward.status, 'BLOCK');
+    assert.deepEqual(upward.issues.filter(i => i.severity === 'BLOCK').map(i => i.rule + ' ' + i.path), ['MOAT_ROIC analysis.monte_carlo.vars']);
+    assert.notEqual(evaluate(VE, shaken(-2, 0)).status, 'BLOCK');
     // 이익률 한도(업종값 8%의 1.5배 = 12%)는 기본 경로만 막는다. 낙관 경로 14%는 알리기만 한다.
     const path14 = evaluate(VE, make()).issues.filter(i => i.rule === 'MOAT_MARGIN_PATH');
     assert.equal(path14.length, 1);
