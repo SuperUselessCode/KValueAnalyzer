@@ -1,6 +1,6 @@
 # 공시 원문은 용량이 커서 올리지 않는다. 올리려면 이 줄을 지운다.
 sources/
-dist/
+
 node_modules/
 .env
 CLAUDE.local.md
