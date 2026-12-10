@@ -303,14 +303,17 @@ if (json) {
     project: r0.pj ? { value: r0.pj.val, capex: r0.pj.cap, simple_return: r0.pj.sret } : null,
     implied: res.implied.t, calc_warnings: res.calcWarnings, checks, lint: lints
   });
+  // 파이프로 받는 쪽이 다 읽기 전에 process.exit()로 끝내면 출력이 64KB에서 잘린다.
+  // 종료 코드만 정해 두고 출력이 다 나간 뒤 스스로 끝나게 한다. 아래의 글자 출력도 같다.
+  process.exitCode = ok ? 0 : 1;
   console.log(JSON.stringify(o, null, 2));
-  process.exit(ok ? 0 : 1);
+  return;
 }
 
 console.log('파일: ' + rel);
 console.log('발행 검사 '+VE.VER+' · '+res.scope+' · '+(res.status==='LEGACY'?'구버전·신규 검증 미적용':res.status));
 res.issues.forEach(x => console.log('  '+x.severity+' ['+x.rule+'] '+x.path+' · '+x.message));
-if (!ok) process.exit(1);
+if (!ok) { process.exitCode = 1; return; }
 if (brief) {
   const b = loaded.spec, mo = b.analysis.moat, pc = b.price_check, N = checks.narrative, nf = v => VE.F(v, 0);
   const jn = { none: '확인된 해자 없음', narrow: '해자 있음(좁음)', wide: '해자 있음(넓음)', deferred: '판단 유보' }[mo.judgment];
@@ -332,7 +335,7 @@ if (brief) {
   if (lints.length) lints.forEach(x => console.log('  점검: ' + x));
   else console.log('문장·구성 점검: 지적 없음');
   console.log('전체 보고서로 이어 가려면 stage와 price_check를 지우고 작업 A의 5단계부터 진행합니다.');
-  process.exit(0);
+  return;
 }
 
 const s = loaded.spec, p = res.p, r = res.r, { F, W, PC } = VE;

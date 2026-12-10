@@ -283,6 +283,16 @@ test('1.9 전체 발행은 해자 통과와 사용자 요청 양쪽에서 확률
     const check = JSON.parse(valid.stdout);
     assert.equal(check.status, 'PASS');
     near(check.weighted, 9000);
+    // 출력이 파이프 버퍼(64KB)를 넘어도 잘리지 않는다. 긴 유보 사유가 진단에 그대로 실린다.
+    if (route === 'full-request') {
+      const long = structuredClone(report);
+      long.analysis.moat = { judgment: 'deferred', narrative: 'candidate', industry: 8, reason: '가'.repeat(40000),
+        scope_review: { scope: '가상 별도 법인', result: 'none', reason: '따로 볼 범위가 없습니다.' } };
+      const big = run('check', write(dir, long, 'long'), '--json');
+      assert.equal(big.status, 0, big.stderr);
+      assert.ok(Buffer.byteLength(big.stdout) > 100000);
+      assert.equal(JSON.parse(big.stdout).status, 'PASS');
+    }
     const html = build(fullFile, out);
 
     for (const s of report.scenarios) delete s.prob;
