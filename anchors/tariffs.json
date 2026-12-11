@@ -5,6 +5,44 @@
   "entries": [
     {
       "importer": "미국",
+      "hs": "3402.41.90",
+      "item": "양이온 유기계면활성제(기타) 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "한미 FTA 특혜세율 0%가 적용되고 9903.05.71 및 주 52의 예외가 없을 때 추가 12.5%p, 합계 12.5%. 일반세율 4.0% 적용 시 추가 8.5%p, 합계 동일.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "2026-12-11 현재 확정된 다음 변화 미확인. 12월 3일 후속 조치는 제안 단계.",
+      "law": "HTSUS 2026 Rev.24 해당 세번 및 9903.05.71·미국 주 52, 91 FR 47318",
+      "source": "미국 국제무역위원회 2026 Rev.24 (https://www.usitc.gov/sites/default/files/tata/hts/hts_2026_revision_24_csv.csv), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm), 후속 제안 (https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24555.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-11",
+      "note": "회사의 실제 신고 세번, 원산지, FTA 특혜 적용, 예외와 공급계약상 부담분은 미확인. 과세 시나리오의 비교 세번.",
+      "used_by": [
+        "삼양케이씨아이 2026Q3 2026-12-11"
+      ]
+    },
+    {
+      "importer": "미국",
+      "hs": "3912.39.00",
+      "item": "기타 셀룰로오스 에테르 분류 대조용 세번",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "한미 FTA 특혜세율 0%가 적용되고 9903.05.71 및 주 52의 예외가 없을 때 추가 12.5%p, 합계 12.5%. 일반세율 4.2% 적용 시 추가 8.3%p, 합계 동일.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "2026-12-11 현재 확정된 다음 변화 미확인. 12월 3일 후속 조치는 제안 단계.",
+      "law": "HTSUS 2026 Rev.24 해당 세번 및 9903.05.71·미국 주 52, 91 FR 47318",
+      "source": "미국 국제무역위원회 2026 Rev.24 (https://www.usitc.gov/sites/default/files/tata/hts/hts_2026_revision_24_csv.csv), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm), 후속 제안 (https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24555.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-11",
+      "note": "회사의 실제 신고 세번, 원산지, FTA 특혜 적용, 예외와 공급계약상 부담분은 미확인. 과세 시나리오의 비교 세번.",
+      "used_by": [
+        "삼양케이씨아이 2026Q3 2026-12-11"
+      ]
+    },
+    {
+      "importer": "미국",
       "hs": "9021.39.00",
       "item": "삽입형 의료기구 분류 대조용 세번",
       "origin": "한국",
