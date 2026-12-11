@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동양이엔피 기업분석 보고서</title>
+<meta name="kvalue-publication" content="1.9:PASS">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+<style>
+/* 색상과 글꼴 변수, 기본 스타일: docs/DESIGN.md 2장 */
+:root{
+  color-scheme:light dark;
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-voice:ui-serif,Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --radius:8px;
+  --fs-body:15px; --fs-list:14px; --fs-sm:13px; --fs-label:13px; --fs-tbl:13px; --fs-xs:12px;
+  --fs-h1:27.5px; --fs-h2:22.5px; --fs-h3:16px; --fs-mv:22px; --fs-big:48px; --fs-in:14px; --fs-code:12px;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+  --text-accent:#184f95; --text-danger:#8e2626; --text-success:#006300; --text-warning:#734500;
+  --surface-1:#fcfcfb; --surface-2:#ffffff;
+  --bg-neutral:rgba(11,11,11,0.05); --bg-accent:#cde2fb;
+  --border:rgba(11,11,11,0.10); --border-strong:rgba(11,11,11,0.20); --border-accent:#86b6ef;
+}
+@media (prefers-color-scheme:dark){:root{
+  --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#898781;
+  --text-accent:#6da7ec; --text-danger:#ec7e7e; --text-success:#0ca30c; --text-warning:#db9300;
+  --surface-1:#151515; --surface-2:#1a1a19;
+  --bg-neutral:rgba(255,255,255,0.05); --bg-accent:#032042;
+  --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.20); --border-accent:#0d366b;
+}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--surface-1);font-family:var(--font-sans)}
+input,textarea{width:100%;height:32px;padding:4px 8px;font:inherit;font-size:var(--fs-in);color:var(--text-primary);
+  background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;outline:none}
+textarea{height:auto}
+input:focus,textarea:focus{border-color:var(--border-accent)}
+button{padding:8px 16px;font:inherit;font-size:var(--fs-in);color:var(--text-primary);background:transparent;
+  border:0.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer}
+button:hover{background:var(--bg-neutral)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+body>.rp{max-width:880px;margin:0 auto}
+/* 보고서 스타일: docs/DESIGN.md 3장 */
+.rp{font-size:var(--fs-body);line-height:1.7;color:var(--text-primary);padding:1rem 0}
+.rp p{margin:0 0 .75rem}
+.rp h2{font-size:var(--fs-h2);font-weight:700;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:0.5px solid var(--border)}
+.rp h3{font-size:var(--fs-h3);font-weight:500;margin:1.25rem 0 .5rem}
+.rp .cd{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
+.rp .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rp .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.rp .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.rp .mc{background:var(--bg-neutral);border-radius:var(--radius);padding:.85rem 1rem}
+.rp .ml{font-size:var(--fs-label);color:var(--text-secondary)}
+.rp .mv{font-size:var(--fs-mv);font-weight:500;font-variant-numeric:tabular-nums}
+.rp .sm{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
+.rp .tw{overflow-x:auto}
+.rp table.t{width:100%;border-collapse:collapse;font-size:var(--fs-tbl);font-variant-numeric:tabular-nums}
+.rp table.t th,.rp table.t td{padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:right;vertical-align:top}
+.rp table.t th{color:var(--text-secondary);font-weight:500}
+.rp table.t td:first-child,.rp table.t th:first-child,.rp table.l td,.rp table.l th{text-align:left}
+.rp .ir{display:grid;grid-template-columns:minmax(0,1fr) 96px 30px;gap:8px;align-items:center;font-size:var(--fs-label);color:var(--text-secondary);margin:6px 0}
+.rp .ir input{text-align:right}
+.rp .ir em{font-style:normal;font-size:var(--fs-xs);color:var(--text-muted)}
+.rp .tag{display:inline-block;font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent)}
+.rp .lg{display:flex;flex-wrap:wrap;gap:16px;font-size:var(--fs-xs);color:var(--text-secondary);margin:4px 0 8px}
+.rp .lg span{display:flex;align-items:center;gap:6px}
+.rp .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.rp ul.b{margin:.25rem 0;padding-left:1.1rem;font-size:var(--fs-list);line-height:1.65}
+.rp ul.b li{margin:.25rem 0}
+.rp .er{font-size:var(--fs-sm);color:var(--text-danger);margin:.5rem 0 0}
+.rp .up{color:var(--text-success)}
+.rp .dn{color:var(--text-danger)}
+/* 떠 있는 이동 버튼(목차, 맨 위로, 맨 아래로): docs/DESIGN.md 11장 */
+.rp .fb{position:fixed;right:16px;bottom:16px;z-index:10;display:flex;flex-direction:column;gap:6px}
+.rp .fb button{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;font-size:var(--fs-h3);color:var(--text-secondary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius)}
+.rp .fb button:hover,.rp .fb button[aria-expanded="true"]{color:var(--text-primary);background:var(--surface-2);border-color:var(--border-accent)}
+.rp .fb button:focus-visible{outline:2px solid var(--border-accent);outline-offset:1px}
+.rp .fb svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp .fb .tc{position:absolute;right:calc(100% + 8px);bottom:0;width:min(300px,calc(100vw - 80px));max-height:min(70vh,560px);overflow-y:auto;padding:.5rem;background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:12px}
+.rp .fb .tc[hidden]{display:none}
+.rp .fb .tc .ml{padding:.25rem .6rem .35rem}
+.rp .fb .tc a{display:block;padding:.35rem .6rem;font-size:var(--fs-sm);line-height:1.5;color:var(--text-primary);text-decoration:none;border-radius:6px}
+.rp .fb .tc a:hover,.rp .fb .tc a:focus-visible{background:var(--bg-neutral);outline:none}
+.rp .fb .tc p{margin:0;padding:.25rem .6rem}
+@media (hover:hover){
+.rp .fb button[data-tooltip]:not([aria-expanded="true"]):hover::after,.rp .fb button[data-tooltip]:not([aria-expanded="true"]):focus-visible::after{content:attr(data-tooltip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 8px;font-size:var(--fs-xs);line-height:1.4;white-space:nowrap;color:var(--surface-1);background:var(--text-primary);border-radius:6px;pointer-events:none}
+}
+@media print{.rp .fb{display:none}}
+/* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
+@media (max-width:640px){
+:root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
+  --fs-h1:25px;--fs-h2:21px;--fs-h3:18px;--fs-mv:21px;--fs-big:42px;--fs-in:16px;--fs-code:16px}
+body{padding:12px}
+input{height:40px}
+button{padding:10px 14px}
+.rp{word-break:keep-all;overflow-wrap:break-word}
+.rp .cd{padding:.875rem 1rem}
+.rp .mc{padding:.75rem .875rem}
+.rp .gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rp .g2,.rp .g3{grid-template-columns:minmax(0,1fr)}
+.rp .ir{grid-template-columns:minmax(0,1fr) 104px 34px}
+.rp .fb{right:12px;bottom:12px}
+.rp .fb button{width:44px;height:44px;padding:0}
+/* 숫자 표: 칸을 찌그러뜨리지 않고 가로로 민다. 첫 열은 제자리에 둔다 */
+.rp .tw{--tb:var(--surface-1)}
+.rp .cd.tw,.rp .cd .tw{--tb:var(--surface-2)}
+.rp table.t:not(.l){border-collapse:separate;border-spacing:0}
+.rp table.t:not(.l) td{white-space:nowrap}
+.rp table.t:not(.l) td.w,.rp table.t:not(.l) td[colspan]{white-space:normal}
+.rp table.t:not(.l) td.w{min-width:11em}
+.rp table.t:not(.l) td:first-child,.rp table.t:not(.l) th:first-child{position:sticky;left:0;max-width:42vw;white-space:normal;background:var(--tb);border-right:0.5px solid var(--border);box-shadow:-1rem 0 0 var(--tb)}
+/* 글 위주의 표: 행마다 머리글과 값을 위아래로 쌓는다 */
+.rp table.l,.rp table.l tbody,.rp table.l tr,.rp table.l td{display:block}
+.rp table.l tr.hd{display:none}
+.rp table.l tr{padding:.6rem 0;border-bottom:0.5px solid var(--border)}
+.rp table.l tr:first-child,.rp table.l tr.hd+tr{padding-top:0}
+.rp table.l tr:last-child{border-bottom:0;padding-bottom:0}
+.rp table.l td{padding:0 0 .35rem;border:0;font-size:var(--fs-sm);line-height:1.6}
+.rp table.l td:last-child{padding-bottom:0}
+.rp table.l td:empty{display:none}
+.rp table.l td[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-xs);color:var(--text-secondary);font-weight:400}
+.rp table.l td:first-child{font-weight:500}
+}
+</style>
+</style></head><body>
+<div class="rp">
+<h2 class="sr-only" style="border:0;margin:0;padding:0">report.yaml을 붙여 넣으면 다모다란 방식 가치평가 보고서와 계산기를 그리는 템플릿 1.9</h2>
+<p id="boot" class="sm">템플릿을 준비하는 중…</p>
+<div id="chk" class="sm"></div>
+<div id="verr"></div>
+<div id="rep"><p class="sm">아래 YAML 원문 칸에 report.yaml을 붙여 넣고 렌더링을 누르세요.</p></div>
+<h2>YAML 원문</h2>
+<textarea id="ya" rows="12" spellcheck="false" placeholder="report.yaml 내용을 여기에 붙여 넣으세요" style="font-family:var(--font-mono);font-size:var(--fs-code);line-height:1.5">
+template_version: 1.9
+stage: brief
+meta:
+  company: "동양이엔피"
+  title: "동양이엔피 기업분석 보고서"
+  code: "079960 · 코스닥"
+  written: "2026-12-11"
+  price_date: "2026-12-10"
+  price_note: "KRX 정규시장 종가"
+  fin: "2026년 3분기 연결 공시 (3분기 외부검토 의견 미확인)"
+  unit: "억원"
+headline:
+  - ["보통주 주가", "13,580원", "52주 장중 12,040~38,050원 [5]"]
+  - ["시가총액", "1,025.52억원", "KRX 상장 보통주 7,551,658주 [5]"]
+  - ["1~3분기 영업이익률", "3.99%", "2025년 같은 기간 9.72% [1]"]
+summary:
+  - "동양이엔피는 TV 안의 전원 보드와 휴대전화 충전기처럼 전기를 기기에 맞춰 공급하는 장치를 설계·생산해 완제품 회사에 팝니다. 2026년 7월에는 차량용 전력변환 부품을 만드는 모티브링크를 연결에 편입했습니다.[1][3][4]"
+  - "해자 판단은 유보합니다. 인수 전 2021~2025년 평균 영업이익률은 6.84%로 국내 비교 사업 3.45%를 웃돌았고, 영업적자는 없었습니다. 영업에 투입한 자본의 수익률이 비교 자본비용을 넘은 해는 5년 중 4년, 10년 중 8년이었습니다. 고객이 납품처를 바꿀 때 드는 검증 비용이 동양이엔피의 단가와 물량을 장기간 지켜 주는지는 확인이 더 필요합니다.[1][2][6][7][8][9]"
+  - "12월 10일 종가 13,580원은 9월 말 지배주주 장부자본 기준 0.237배입니다. 연결 순현금·금융자산 장부액은 시가총액의 243.76%, 현금과 단기 금융상품만으로 같은 부채를 빼면 135.44%입니다. 펀드·지분증권의 회수액과 회사가 현금을 쓰는 방식이 주주 몫을 좌우합니다.[1][3][5]"
+  - "1~3분기 전체 매출은 962.75억원, 최대 고객군 매출은 1,221.97억원 줄었습니다. 고객사의 모델별 발주량과 납품 단가, 모티브링크를 제외한 기존 영업의 수익성이 2026년 연간 공시와 이후 분기에서 어떻게 달라지는지가 판단을 가릅니다.[1][3][4]"
+sections:
+  - title: "1. 기업 개요"
+    blocks:
+      - p: "TV에 들어가는 전원 보드는 콘센트의 전기를 화면과 회로가 쓸 수 있는 형태로 바꿉니다. 휴대전화 충전기도 같은 일을 합니다. 동양이엔피의 주력은 반도체로 전류를 빠르게 켜고 끄며 전압을 바꾸는 전원공급장치(SMPS)입니다. TV·휴대전화 외에 프린터와 통신장비용 전원도 만듭니다. 완제품 제조사가 신제품을 설계할 때 규격을 정하고 부품을 승인하면 동양이엔피와 해외 공장이 양산해서 납품합니다.[1][2]"
+      - p: "1987년 설립해 그해 삼성전자 협력업체로 등록했고, 2005년 코스닥에 상장했습니다. 2010년 경기 평택으로 본사와 공장을 옮겼습니다. 한국에서 제품을 설계하고 중국 칭다오, 베트남 하노이·호찌민, 인도에서 생산과 판매를 맡는 법인을 운영합니다. 루마니아와 미국에도 거점이 있습니다.[1][2]"
+      - p: "2026년 7월 16일 모티브링크 보통주 43.42%를 290.49억원에 취득해 지배력을 확보했습니다. 매도자는 신동양홀딩스와 에스디와이로, 동양이엔피의 각자대표 김재만이 두 회사 대표를 맡고 있습니다. 가격은 거래 전날 종가에 경영권 프리미엄 20%를 더해 정했습니다. 6월 최초 공시의 363.64억원은 7월 정정으로 바뀌었습니다. 모티브링크는 차량에서 전압을 바꾸고 전류를 안정시키는 코일과 변압기 등을 만듭니다. 기존 가전 고객에 치우친 구조를 바꿀 가능성이 있지만, 모티브링크 자체 연결 기준으로 2025년 17.23억원, 2026년 1~3분기 33.89억원의 영업손실을 냈습니다.[1][3][4]"
+      - table:
+          text: true
+          head: ["항목", "확인 내용"]
+          rows:
+            - ["설립·상장", "1987년 3월 27일 설립 · 2005년 2월 1일 코스닥 상장"]
+            - ["본사·주요 거점", "경기 평택 본사·연구소, 경기 수원 연구소, 중국·베트남·인도 생산 법인"]
+            - ["연결 범위", "9월 말 종속회사 14곳(상장 1곳). 모티브링크 관련 법인과 인도 합작법인 등 5곳이 2026년에 추가됐습니다."]
+            - ["임직원", "9월 말 지배회사 직원 344명(남 307명, 여 37명), 미등기임원 10명"]
+            - ["발행주식과 시가총액", "보통주 7,551,658주, 우선주 없음. 12월 10일 1,025.52억원"]
+            - ["자기주식", "주주가치 제고 계획의 일환으로 6월 30일 기존 보유 308,342주를 이익소각했고 9월 말 잔량은 0주입니다."]
+            - ["최대주주 공시", "김재수 1.32%, 특수관계인 합계 42.33%. 개별 보유 법인은 에스디와이 20.65%, 신동양홀딩스 14.91%입니다."]
+            - ["외국인 보유", "12월 10일 550,591주(7.29%). 매일경제 일별 보유 현황으로 확인했습니다."]
+            - ["재무제표 확인", "2025년 연결·별도 대성회계법인 감사 적정. 2026년 3분기 정기공시의 감사·검토 의견란은 비어 있습니다."]
+      - note: "2025년 감사의 핵심사항은 해외 종속회사의 무상사급 재고가 실제로 있는지와 그 재고의 취득원가였습니다. 무상사급은 거래 상대가 제조에 쓸 부품을 대가 없이 보내 주는 방식입니다. 주주와 직원 수는 9월 말 공시를 썼습니다.[1][2][3][5]"
+  - title: "2. 사업 부문과 비즈니스 모델"
+    blocks:
+      - p: "회사는 TV용 전원 보드, 휴대전화 충전기, 기타 전력장치를 소개하고, 재무제표에는 이들을 단일 부문으로 묶습니다. 고객은 신제품에 맞춘 주문 생산을 요청합니다. 인수한 전장 사업의 출시 주기와 수익성은 가전과 달라, 모티브링크가 낸 자체 실적을 함께 봤습니다.[1][2][4]"
+      - table:
+          head: ["연결 실적(억원)", "2024년", "2025년", "2025년 1~3Q", "2026년 1~3Q", "동기 대비"]
+          rows:
+            - ["전자부품 외 매출(공시 단일 부문, 100%)", "5,483.93", "5,964.75", "4,698.91", "3,736.16", "−20.49%"]
+            - ["그중 S사 및 종속기업", "4,782.55", "5,335.88", "4,240.51", "3,018.54", "−28.82%"]
+            - ["그 밖의 고객(차감 추정)", "701.38", "628.87", "458.40", "717.62", "+56.55%"]
+            - ["영업이익", "516.18", "536.18", "456.66", "149.12", "−67.35%"]
+            - ["영업이익률", "9.41%", "8.99%", "9.72%", "3.99%", "−5.73%p"]
+      - p: "2026년 1~3분기 연결 매출의 구성은 직접 만든 국내 제품 1,694.56억원, 수출 제품 1,147.09억원, 사들여 판 상품 272.56억원, 기타 621.95억원입니다. 수출 제품 매출은 전년 같은 기간 3,565.78억원에서 크게 줄었습니다. 이 구분은 회계상 매출 종류입니다. 예를 들어 아시아 생산법인이 한국 본사에 납품한 뒤 본사가 고객에게 판매하면 내부 납품분은 연결에서 제거됩니다. 본사 별도 기준으로는 1~3분기 매출 3,114.76억원 중 수출이 2,976.63억원(95.57%)이었습니다. 본사 수출액은 최종 소비자가 제품을 산 나라별 매출과 범위가 다릅니다.[1]"
+      - cards:
+          - t: "수익 공식"
+            text: "완제품 모델별로 납품한 수량에 합의한 단가를 곱합니다. 신모델 발주와 출시 후 판매량이 물량을 결정합니다. 완제품을 사는 소비자는 TV나 휴대전화의 가격을 지불하고, 동양이엔피에는 회사가 납품한 부품의 대가를 완제품 제조사가 지급합니다.[1][2]"
+          - t: "가격 결정"
+            text: "회사는 삼성전자 등과 기본거래계약을 맺어 설계·품질 요구에 맞춰 공급합니다. 9월 말 장기공급계약 수주 잔고는 공시상 없습니다. 주문이 반복돼도 고객이 여러 공급사에 물량을 배분하면 연간 매출과 단가가 달라질 수 있습니다.[1][2][7]"
+          - t: "원가와 물량"
+            text: "전원장치의 원가는 반도체·기판·자기부품과 공장 인력·설비 비용에 좌우됩니다. 연결 매출이 20.5% 줄어든 동안 1~3분기 종업원급여는 361.81억원에서 364.41억원으로 늘었습니다. 고정비를 나눠 부담할 제품 수가 줄면 이익률이 내려갈 수 있습니다.[1]"
+          - t: "설비와 운전자본"
+            text: "9월 말 유형자산 1,283.14억원, 순매출채권 610.92억원, 재고 422.34억원입니다. 1~3분기 현금으로 지급한 유형자산 취득액은 50.53억원(전년 151.69억원), 경상 연구개발비는 117.38억원(매출의 3.14%)입니다. 유형자산 장부액은 신규 연결로 들어온 자산도 포함합니다.[1]"
+      - callout: "1~3분기 영업이익 감소액 307.54억원 가운데 276.69억원은 매출총이익 감소, 30.84억원은 판매관리비 증가였습니다. 매출총이익률은 13.49%에서 9.56%로 낮아졌습니다. 전년 매출총이익률을 고정하면 매출 감소가 총이익 감소 중 약 129.88억원을 설명하고, 나머지 약 146.82억원은 이익률 하락분입니다. 가격·수량·제품 구성 각각의 효과는 이 계산에서 가를 수 없습니다.[1]"
+      - p: "7~9월만 보면 연결 매출은 1,450.93억원, 영업이익은 56.71억원입니다. 전년 같은 분기는 1,652.42억원과 162.61억원이었습니다. 1~3분기 영업활동현금흐름은 199.74억원으로 전년 196.86억원과 비슷했습니다. 영업이익 하락에도 현금흐름을 지탱한 것은 순이익에서 출발해 현금이 오가지 않은 비용 등을 더한 조정액이 늘고, 운전자본과 납부세액에 들어간 현금이 줄었기 때문입니다.[1]"
+      - p: "전장 인수의 영향이 기존 사업 하락을 가리지는 못했습니다. 모티브링크 자체 연결 7~9월 매출은 190.07억원, 영업손실은 8.29억원입니다. 동양이엔피가 공시한 자회사 요약표에는 모티브링크 법인 매출 192.63억원과 손실 8.71억원(순손익)이 기재돼 있습니다. 두 숫자는 법인·연결 범위와 취득일이 달라 동양이엔피 전사에서 단순 차감할 수 없습니다. 인수된 사업을 연결하지 않는 동양이엔피 본사 별도 역시 1~3분기 이익률이 10.63%에서 0.94%로 떨어졌습니다. 별도에는 해외 생산법인과의 내부거래가 들어 있습니다.[1][4]"
+      - note: "미확인 요소: TV·충전기·전장별 매출과 영업이익, 모델별 납품 단가와 계약 조건 · 찾아본 곳: 2026년 3분기 및 2025년 사업보고서 II.2·II.4와 연결 손익·부문 주석, KIND 기업가치 제고 공시 · 대신 본 것: 단일 부문 원가와 최대 고객 매출, 모티브링크 자체 손익, 본사 별도 손익을 각각 대조했습니다.[1][2][3][4]"
+  - title: "3. 밸류체인"
+    blocks:
+      - cols:
+          - t: "부품 공급사"
+            list:
+              - "1~3분기 원재료 매입 2,338.45억원. 전력 제어 반도체 720.68억원(30.82%), 기판 등 회로물 500.75억원(21.41%)."
+              - "전압을 바꾸는 트랜스 452.27억원(19.34%), 케이스 등 기구 395.09억원(16.90%)."
+              - "품목별 매입처 예시는 노바텍(반도체), 삼화전기(회로물), 야오셩(트랜스)입니다.[1]"
+          - t: "동양이엔피"
+            accent: true
+            list:
+              - "고객의 모델 사양으로 회로와 전원장치를 설계합니다. 1~3분기 연구개발비 117.38억원."
+              - "평택과 해외 법인이 생산·조립을 맡습니다. 9월 말 기계장치 취득원가 1,231.63억원."
+              - "사용 국가의 안전규격과 고객 품질 절차를 거친 뒤 납품합니다. 9월 말 재고 422.34억원.[1]"
+          - t: "완제품 제조사"
+            list:
+              - "TV·휴대전화·프린터 등 완제품 업체가 부품을 고르고 대금을 냅니다. 공시 최대 고객군 매출 3,018.54억원(80.79%)."
+              - "나머지 고객 매출 717.62억원(19.21%). 새로 편입된 전장 공급망 등도 포함됩니다."
+              - "제품 수출 매출 1,147.09억원(30.70%). 별도 공시의 판매 경로는 수출과 국내 납품으로 갈립니다.[1][4]"
+      - p: "S사 및 종속기업 비중은 2024년 87.21%, 2025년 89.46%, 2026년 1~3분기 80.79%였습니다. 회사는 삼성전자를 기본거래 상대이자 오랜 협력사로 실명으로 밝힙니다. 아래의 집중도 비교는 정기공시가 익명으로 표시한 고객군 수치를 사용합니다. 최근 비중 하락은 기존 최대 고객군의 매출 축소와 나머지 매출 증가가 함께 만든 변화입니다. 기존 매출처를 다변화한 성과와 인수 효과는 분리할 자료가 부족합니다.[1][2][4][6]"
+      - p: "부품은 안전규격에 맞춰 검증한 후 써야 하므로 반도체나 트랜스를 바꾸면 추가 시험 비용이 생길 수 있습니다. 상위 원재료 품목 비중은 알 수 있지만, 해당 금액을 예시 공급사 한 곳에서 모두 샀다고 해석할 수는 없습니다. 완제품 회사는 승인된 공급사에 주문을 나눌 수 있습니다. 공급사가 그 고객을 잃을 때의 매출 충격은 큰 반면, 고객에게는 솔루엠 등 대체 공급 경로가 있습니다. 주문과 단가를 협상할 때 이 차이가 중요합니다.[1][2][7]"
+      - note: "미확인 요소: 공장별 생산능력·가동률과 상위 공급사별 매입 비중 · 찾아본 곳: 2026년 3분기 및 2025년 사업보고서 II.3·II.6, 사업장과 유형자산 주석, KIND 기업가치 제고 공시 · 대신 본 것: 자체 사업장·기계장치·매입 품목 자료와 상대 업체 솔루엠의 전자부품 가동률을 확인했습니다. 솔루엠의 2025년 40.9%는 솔루엠의 생산능력 기준입니다.[1][2][3][7]"
+  - title: "4. 산업의 특징"
+    blocks:
+      - p: "TV·휴대전화 전원장치는 완제품의 출시와 판매 주기를 따라갑니다. 시장조사업체 트렌드포스의 제조사 출하량 조사에서 2025년 세계 TV 출하는 약 1억 9,620만 대로 0.8% 감소했고, 2026년 3분기는 전년보다 3.6% 줄었습니다. 삼성전자는 3분기 TV 매출이 주요 스포츠 행사 종료 뒤 감소했고 비용이 증가했다고 발표했습니다. 세계 TV 출하량은 완제품 수요의 대용값이라 동양이엔피의 고객별 공급 비중이나 충전기 시장을 측정하지는 못합니다.[10][11]"
+      - p: "TV용과 휴대전화용 모두 고객 제품을 설계할 때 전원 공급 능력, 크기, 발열을 맞춥니다. 솔루엠은 전자부품 부문에서 TV 전원과 휴대전화 어댑터를 팔고, 파워넷은 TV·모니터와 생활가전용 전원장치를 설계하고 생산합니다. 동양이엔피의 2025년 연결 매출 5,964.75억원은 파워넷 제조 법인 매출 2,471.64억원의 약 2.4배, 솔루엠 전자부품 부문 매출의 약 53%입니다. 사업 범위가 다른 규모 비교로 읽어야 합니다.[2][7][8]"
+      - cards:
+          - t: "TV 출하와 제품 구성"
+            text: "TV 한 대에 같은 전원 보드가 들어가는 것은 아닙니다. 대형·고휘도 TV는 필요한 전력과 발열 조건이 달라 신규 설계가 들어갈 수 있습니다. 어느 규격을 따내는지에 따라 출하 대수와 동양이엔피 매출이 다르게 움직입니다. 3분기 회사의 TV 전원장치 판매 수량은 별도로 공시되지 않았습니다.[1][10][11]"
+          - t: "공통 충전 규격"
+            text: "유럽연합은 2024년 12월부터 휴대전화 등, 2026년 4월부터 노트북에 공통 단자(USB-C) 충전 요건을 적용합니다. 소비자에게 공통 충전기를 재사용하고 기기를 충전기 없이 살 선택지가 생깁니다. 완제품 제조사가 충전기를 기본 구성에서 빼면 신규 기기 한 대당 주문 수량이 줄 수 있습니다. 솔루엠도 휴대전화 기본 제공 어댑터 시장 축소를 공시했습니다.[7][12]"
+          - t: "가동률과 환율"
+            text: "주문이 줄면 신규 업체가 공장을 지어야만 공급을 늘릴 필요는 줄어듭니다. 기존 승인 공급사가 비어 있는 라인에 주문을 옮길 여지가 있기 때문입니다. 외화 예금은 9월 말 478.23억원입니다. 7~9월 연결 영업이익은 56.71억원인데 순손실은 94.48억원이었고, 금융손익은 −188.41억원이었습니다. 환율로 인한 금융손익과 제조 마진의 변화를 각각 봐야 합니다.[1][7]"
+      - note: "미확인 요소: 전원공급장치 세부 시장 규모와 업체별 점유율 · 찾아본 곳: 동양이엔피 2025년 사업보고서 및 2026년 3분기보고서 II.1·II.7, 솔루엠·파워넷 사업보고서 II장 · 대신 본 것: TV 출하량 조사와 동일 용도 제품을 파는 두 국내 업체의 공시 규모. TV 출하량을 전원 부품시장 규모로 환산하지 않았습니다.[1][2][7][8][10]"
+  - title: "5. 경쟁 구도와 경제적 해자"
+    blocks:
+      - p: "해자 판단은 유보합니다. 모델 개발 단계부터 함께 설계하는 방식은 납품 중인 모델의 공급사를 바꿀 때 비용을 만들 수 있습니다. 최근 주력 고객의 발주 축소를 단가·물량·점유율로 나눠 볼 수 없어 이 제약이 다음 모델을 넘어 동양이엔피의 초과이익을 지킬 기간을 판단하기 어렵습니다.[1][2][7]"
+      - p: "누구에게 주문할지는 TV·휴대전화 제조사가 정합니다. 솔루엠처럼 이미 비슷한 전원장치를 생산하는 업체가 동양이엔피의 물량을 가져가려면, 해당 모델의 크기·전압·발열 조건을 충족하고 고객의 품질 평가 후 정해진 일정에 양산해야 합니다. 판매 중인 모델은 설계를 다시 검증할 이유가 적지만, 신제품의 부품을 처음 고르는 시점에는 이 부담이 작아집니다. 동양이엔피가 이익을 유지하려면 반복 발주에 더해 비용 증가를 단가에 반영할 수 있어야 합니다. 과거 초과수익은 그 가능성을 보여 주고, 최근 영업이익 하락은 고객이 만든 주문 변화에 대한 노출을 보여 줍니다.[1][2][7][8]"
+      - table:
+          text: true
+          head: ["의문", "공시에서 본 답", "판단에 미친 영향"]
+          rows:
+            - ["1987년부터 거래했다면 고객을 뺏기기 어렵지 않나요?", "일부만 맞습니다. 오래 거래하면 신모델 개발에 다시 참여하는 데 유리합니다. 회사는 장기공급 수주가 없다고 공시했고, 솔루엠도 TV용 전원장치와 삼성전자 거래망을 공개합니다.[1][2][7]", "승인 비용은 후보입니다. 동양이엔피가 신모델 물량과 단가를 지킨 기록이 확인되면 증거가 됩니다."]
+            - ["고객 집중이 90%에서 81%로 낮아져 사업이 더 안전해진 것 아닌가요?", "일부만 맞습니다. 같은 기간 나머지 고객 매출이 259.22억원 늘었습니다. 최대 고객군 매출은 1,221.97억원 줄었고 기존 사업의 공급처 전환과 전장 편입 효과는 분리되지 않습니다.[1][4]", "비중 하락만으로 고객 협상력 개선을 인정하기 어렵습니다."]
+            - ["모티브링크 인수 탓에 기존 사업 마진이 낮아 보이나요?", "일부만 맞습니다. 적자 전장업체가 연결에 추가됐습니다. 인수 영향을 받지 않는 동양이엔피 본사 별도 이익률도 10.63%에서 0.94%로 하락했습니다.[1][4]", "기존 전원장치 영업에서도 확인할 문제가 있습니다. 별도 손익은 해외 제조법인과의 내부거래를 포함하므로 기존 연결 이익 하락분 전체를 뜻하지는 않습니다."]
+      - table:
+          text: true
+          head: ["해자의 원천", "거래 구조와 관찰할 증거"]
+          rows:
+            - ["전환 비용 · 후보", "납품처를 바꾸는 데 드는 비용입니다. 모델별 승인과 양산 품질 검증은 진행 중인 모델의 교체를 어렵게 할 수 있습니다. 사실이라면 모델이 바뀌어도 납품 물량·단가·수익성이 함께 유지되는 모습이 보여야 합니다.[1][2][7]"]
+            - ["무형자산 · 근거 부족", "설계 축적과 지역별 안전규격 대응은 경쟁에 필요한 역량입니다. 경쟁사의 공급을 제한하는 특정 전원장치 특허나 배타적 권리를 공시의 사업·무형자산 항목과 비교사 제품 목록에서 확인하지 못했습니다.[1][2][7][8]"]
+            - ["원가 우위 · 확인 부족", "해외 생산과 대형 고객 물량은 단위원가를 낮출 수 있습니다. 솔루엠과 파워넷도 해외에서 생산합니다. 동일 모델의 단위원가가 3년 이상 낮았는지는 단위 원가·생산량 자료 부족으로 판정하지 못했습니다.[1][2][7][8]"]
+            - ["네트워크 효과 · 근거 없음", "구매자가 늘면 생산 경험과 규모는 커질 수 있습니다. 기존 고객이 전원장치를 써서 얻는 편익은 공급사가 확보한 다른 고객 수보다 해당 모델과의 호환성·품질에 달려 있습니다.[1][2][7]"]
+            - ["효율적 규모 · 근거 부족", "공급자 수가 적어야 모두 수익을 내는 구조가 특정 시장에 있는지 봤습니다. 같은 가전 전원 용도에 복수 상장 공급사가 있고, 세계 생산량과 업체별 부품 점유율이 없어 공급자 수 자체의 진입 장벽을 확인하기 어렵습니다.[2][7][8][10]"]
+      - note: "2024년과 2025년 연결 특수관계자 주석에는 제품 매출이 따로 기재되지 않았습니다. 재화 매입, 이자수익과 2024년 자산 매각을 기재합니다. 2026년 9월 말 에스디와이·신동양홀딩스 대여금 합계 82억원은 남아 있습니다. 대형 완제품 고객의 매출 집중은 이 대여금과 별개로 판단했습니다.[1][2]"
+      - table:
+          head: ["비교 범위", "2025년 매출(억원)", "2025년 이익률", "2021~2025 평균", "12월 10일 시총(억원)"]
+          rows:
+            - ["동양이엔피 연결", "5,964.75", "8.99%", "6.84%", "1,025.52"]
+            - ["솔루엠 전자부품 부문", "11,251.52", "0.18%", "1.70%", "4,939.42"]
+            - ["파워넷 별도 제조 법인", "2,471.64", "7.34%", "5.21%", "773.04"]
+            - ["두 비교 사업 단순 평균", "—", "3.76%", "3.45%", "—"]
+            - ["다모다란 세계 가전·사무기기 전자업", "122개사", "—", "6.02% (업종 집계)", "—"]
+      - note: "동양이엔피 사업보고서는 경쟁사 이름을 제시하지 않습니다. 두 업체는 TV·가전용 전원장치를 공급하는 국내 상장사입니다. 솔루엠은 전자 가격표 이익을 제외한 전자부품 부문을, 파워넷은 모바일·단말·환경 사업이 섞인 연결 대신 제조 법인의 별도를 썼습니다. 솔루엠 부문에는 TV 복합 기판도 있고 파워넷 별도에는 상품매출도 있습니다. 비교표의 시가총액은 회사 전체입니다. 과거 이익률 격차는 동양이엔피의 이익 우위를 확인해 주지만, 용도별·모델별 마진이 없어 그 격차를 승인 비용에서 생긴 몫으로 배분하기 어렵습니다.[2][5][7][8][9]"
+      - chart:
+          kind: bar_line
+          labels: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
+          bars: [11.02, 11.08, 3.10, 17.60, 23.88, 7.75, 12.59, 21.21, 26.50, 25.45]
+          highlight_last: true
+          line: 9.0639
+          unit: "%"
+          legend: ["투하자본이익률", "2025년", "비교 자본비용"]
+          alt: "2016~2025년 투하자본이익률은 차례로 11.02%, 11.08%, 3.10%, 17.60%, 23.88%, 7.75%, 12.59%, 21.21%, 26.50%, 25.45%입니다. 비교 자본비용 9.06%를 넘긴 해는 8년입니다."
+      - table:
+          head: ["연도", "매출(억원)", "영업이익(억원)", "영업이익률", "동종 평균", "평균 영업투하자본(억원)", "투하자본이익률"]
+          rows:
+            - ["2021", "5,194.21", "148.17", "2.85%", "2.13%", "1,450.16", "7.75%"]
+            - ["2022", "5,598.11", "277.51", "4.96%", "3.57%", "1,671.44", "12.59%"]
+            - ["2023", "5,369.14", "429.58", "8.00%", "3.85%", "1,535.42", "21.21%"]
+            - ["2024", "5,483.93", "516.18", "9.41%", "3.96%", "1,476.39", "26.50%"]
+            - ["2025", "5,964.75", "536.18", "8.99%", "3.76%", "1,596.88", "25.45%"]
+      - p: "투하자본이익률은 영업으로 번 세후이익을 영업에 들어간 평균 자본으로 나눈 값입니다. 2025년은 세후영업이익 406.42억원 ÷ 1,596.88억원 = 25.45%입니다. 연초·연말 자본에서 현금, 투자증권, 예금성 상품, 대여금, 관계기업투자, 투자부동산을 빼고 이자부차입과 순확정급여부채를 더했습니다. 매출채권, 재고, 영업용 보증금과 설비는 남겼습니다. 과거 실적에는 같은 24.2%의 한계세율을 적용했습니다. 2026년 국내 중간 과표구간의 국세 22%와 지방세 2.2%를 연결 비교용으로 사용했으므로 실제 납부세율과는 다릅니다.[2][6][9]"
+      - p: "비교 자본비용은 영업에 자금을 맡긴 투자자가 요구하는 수익률입니다. 국고채 10년물 3.730%에서 한국 국가 부도 스프레드 0.39%p를 뺀 무위험이자율 3.34%에, 차입과 현금 효과를 제거한 세계 업종 베타 1.19와 한국 주식위험프리미엄 4.81%의 곱을 더해 9.06%로 잡았습니다. 베타는 주식시장 변동에 대한 사업의 민감도입니다. 베타를 1로 둔 8.15%, 현금 보정 전 업종 베타 1.07을 쓴 8.49%에서도 초과 횟수는 각각 5년 중 4년, 10년 중 8년입니다. 2018년과 2021년만 세 문턱을 모두 밑돌았습니다. 영업적자와 외부 충격으로 제외한 해는 없었습니다.[2][6][9]"
+      - p: "지표는 세 가지 모두 유리합니다. 판매가가 올라도 수량을 지키는지 확인하려 했지만 같은 모델의 단가와 경쟁사 배정 물량이 없습니다. 2021년 연결 매출은 전년보다 12.6% 늘었는데도 영업이익률은 8.88%에서 2.85%로 떨어지고 영업현금흐름은 −34.68억원이었습니다. 2026년 1~3분기 공시 이익률은 4.0%로 내려왔고, 같은 기간 솔루엠 전자부품과 파워넷 별도의 이익률도 각각 1.30%에서 0.27%, 8.21%에서 6.35%로 내려왔습니다. 동양이엔피의 하락 폭이 두 곳보다 컸습니다. 업황 둔화와 회사 고유의 물량 변화를 함께 봐야 합니다.[1][2][6][7][8][10][11]"
+      - table:
+          text: true
+          head: ["검토 범위", "경쟁자 시험과 남은 증거"]
+          rows:
+            - ["기존 가전·IT용 전원장치", "대형 고객의 설계·출시 일정과 제품 안전규격을 충족해야 합니다. 솔루엠은 같은 고객에게 이미 부품을 공급하므로 신모델의 재입찰 때 완전히 새로 진입할 필요는 없습니다. 2025년까지의 장기 수익성은 승인 비용 가설과 맞지만, 공급사 교체에 필요한 실제 기간과 비용 및 단가 인하를 확인할 모델별 자료가 없습니다.[1][2][7]"]
+            - ["전장 부품", "모티브링크는 차량용 전력변환 부품으로 고객군을 넓힐 수 있습니다. 다만 자체 연결 영업손익이 2025년과 2026년 1~3분기 모두 적자였고, 거래처·제품을 합친 수치로는 어느 설계가 초과수익을 유지하는지 검증할 수 없습니다.[3][4]"]
+            - ["최근 변화", "인수로 인한 구성 변화가 있었고, 본사 별도에서도 약화가 보입니다. 전방 TV 출하와 동종사 이익률이 함께 내려온 점은 업황 요인입니다. 동양이엔피에선 총이익률 하락과 판관비 증가가 함께 나타났습니다. 업황 회복 뒤 동일 모델의 배정 물량과 이익률을 볼 때까지 장기 방향은 유보합니다.[1][4][7][8][10][11]"]
+      - p: "해자 판단 유보. 과거 전원장치 중심 사업의 장기 초과수익을 인정합니다. 다만 이미 검증된 공급사가 있는 고객에서, 모델 교체를 거쳐 5년 넘게 단가와 물량을 방어할 근거가 부족합니다. 같은 고객군 매출 감소가 발주 경기의 문제인지 공급사 변경의 결과인지 구분할 수 있으면 판단이 달라집니다. 전장 사업은 최근 영업적자가 이어져 별도의 해자 근거가 아직 없습니다.[1][2][4][6][7]"
+analysis:
+  history:
+    years: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    rev: [4405.621930, 4247.165840, 3911.068355, 4826.686647, 4614.243496, 5194.209586, 5598.112980, 5369.141733, 5483.927835, 5964.752112]
+    op: [160.033225, 143.820369, 41.226968, 293.440683, 409.599596, 148.174194, 277.514093, 429.584126, 516.181258, 536.175779]
+    base_group: consolidated
+    groups:
+      consolidated: {scope: "모티브링크 편입 전 동양이엔피 연결, 전원장치 중심 단일 공시 부문", definition: "K-IFRS 연간 실제 영업손익과 연초·연말 영업투하자본. 2017~2020년 사업보고서의 지분법 관련 정정 반영. 해외 생산법인 증설과 소규모 법인 변화는 있었으나 주된 사업은 같습니다.", roic: average_operating, ref: S6}
+    basis:
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 121.305185, ic_open: 1099.685421, ic_close: 1101.544955}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 109.015840, ic_open: 1101.544955, ic_close: 865.985242}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 31.250041, ic_open: 865.985242, ic_close: 1146.955032}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 222.428037, ic_open: 1146.955032, ic_close: 1380.308875}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 310.476494, ic_open: 1380.308875, ic_close: 1220.271756}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 112.316039, ic_open: 1220.271756, ic_close: 1680.053718}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 210.355682, ic_open: 1680.053718, ic_close: 1662.823136}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 325.624768, ic_open: 1662.823136, ic_close: 1408.011073}
+      - {group: consolidated, months: 12, status: actual, ref: S6, nopat: 391.265393, ic_open: 1408.011073, ic_close: 1544.761402}
+      - {group: consolidated, months: 12, status: actual, ref: S2, nopat: 406.421240, ic_open: 1544.761402, ic_close: 1648.995820}
+  moat:
+    judgment: deferred
+    narrative: candidate
+    reason: "모델별 설계와 양산 승인은 전환 비용 후보입니다. 과거 초과수익이 유리하지만 이미 승인된 대체 공급 경로가 있고, 지금의 고객 매출 감소를 단가·발주량·공급 점유율로 분리할 자료가 없어 5년 넘는 지속성을 확인하지 못했습니다."
+    years: 5
+    margin_avg: 6.84
+    roic_years: 4
+    loss_years: 0
+    peer: 3.45
+    industry: 6.02
+    confirm: {years: 10, roic_years: 8, loss_years: 0}
+    evidence:
+      group: consolidated
+      end: 2025
+      rf: 3.34
+      beta_u: 1.19
+      erp: 4.81
+      ref: S9
+      peers:
+        - {id: "솔루엠", scope: "전자부품 부문, 파워모듈 및 영상 부품", reason: "TV용 전원과 어댑터의 직접 비교 업체. 전자 가격표 등 ICT를 제외한 공시 부문입니다.", ref: S7, years: [2021, 2022, 2023, 2024, 2025], margin: [0.80075, 3.18638, 2.21000, 2.12819, 0.17873], months: 12, status: actual, definition: operating_margin}
+        - {id: "파워넷", scope: "별도 법인, 가전·IT용 전원장치 제조 중심", reason: "TV·모니터와 가전용 전원장치를 공급합니다. 무선통신·단말·환경 등 연결 내 다른 부문을 제외합니다.", ref: S8, years: [2021, 2022, 2023, 2024, 2025], margin: [3.45740, 3.94812, 5.49568, 5.79597, 7.34320], months: 12, status: actual, definition: operating_margin}
+quality:
+  brief_reason: moat_gate
+  brief_note: "인수 전 연결 사업의 장기 수익성은 확인했습니다. 해당 수익성이 최대 고객의 다음 모델에서도 이어질 근거와 최근 매출 감소의 구성은 확인되지 않아 해자 판단을 유보했습니다."
+price_check:
+  pbr: 0.23734
+  net_cash_pct: 243.76
+conclusion:
+  text:
+    - "해자 판단은 유보합니다. 기존 사업 중심으로 비교한 2021~2025년 평균 영업이익률은 6.84%, 국내 비교 사업은 3.45%입니다. 영업적자는 없었고 투하자본이익률은 비교 자본비용 9.06%를 5년 중 4년, 10년 중 8년 넘었습니다. 모델별 승인 과정은 공급사 교체에 비용을 만들 수 있습니다. 그 비용이 경쟁사에 물량이 넘어가는 일을 얼마나 오래 막는지는 남은 쟁점입니다.[1][2][6][7][8][9]"
+    - "2026년 사업보고서와 이후 분기에서 최대 고객군 매출, 동일 모델의 공급단가·물량과 신모델 수주, 인수 영향을 걷어낸 기존 전원장치 마진을 확인할 수 있으면 판단을 갱신할 수 있습니다. 모티브링크의 적자 축소, 9월 말 관계자 대여금 82억원의 회수 여부와 신규 출자, 매출 연동 배당의 실제 결정도 주주 몫에 영향을 줍니다. 2025년 결산 배당은 주당 450원으로 2026년 4월 지급됐습니다. 6월 가치 제고 계획의 단계별 배당 확대는 검토 사항입니다.[1][3][4]"
+    - "12월 10일 시가총액 1,025.52억원을 9월 말 지배주주 자본 4,320.82억원으로 나눈 PBR은 0.237배입니다. 연결 현금 544.48억원, 단기 금융상품 989.86억원, 장기 금융상품 0.87억원과 장기투자증권 1,109.96억원을 합해 차입금·리스부채 145.34억원을 빼면 2,499.83억원입니다(시총의 243.76%). 장기 항목을 빼면 1,389.00억원(135.44%)입니다. 이 단기 기준에서 주석상 담보 단기상품 7억원을 추가 차감하면 134.76%입니다. 장기투자증권에는 채권 601.55억원, 펀드 등 당기손익 평가자산 300.27억원, 지분상품 208.15억원이 포함됩니다. 금융자산의 회수 가능액과 본업 현금흐름을 함께 따지는 전체 평가를 검토할 만합니다.[1][5]"
+  limits: "가격 점검은 연결 장부액입니다. 운전자금 필요액, 순확정급여부채, 금융자산 처분 손익과 세금, 비지배주주의 몫을 별도로 조정하지 않았고 매출채권 항목의 대여금과 투자부동산·관계기업투자는 합산하지 않았습니다. 공개 자료상 제품별 단가와 고객 배정 물량, 공장 가동률도 미확인입니다. 내재가치 산출은 보류했습니다. 이 보고서는 매수·매도 권유가 아닙니다."
+sources:
+  - "[1] 1등급 · [동양이엔피 2026년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000313), 접수 20261116000313. I.1·2·4, II.1~7, III.2 연결 및 III.4 별도, 연결 주석 1·4~6·11·15~17·21~26·30~36, V·VII·VIII·XII. [2026년 반기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002953), 접수 20260814002953. [2025년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114000638), 접수 20251114000638. 2026-12-11 조회."
+  - "[2] 1등급 · [동양이엔피 2025년 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001266), 접수 20260320001266. I·II 사업, III 연결재무제표 및 금융상품·대여금·확정급여·특수관계인·부문 주석, IV 경영진단, V 감사의견. [KIND 동일 공시](https://kind.krx.co.kr/external/2026/03/20/001802/20260320006253/11011.htm). 2026-12-11 조회."
+  - "[3] 1등급 · 동양이엔피 [모티브링크 지분 취득 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260615900345) 및 [7월 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260716900240), 접수 20260615900345·20260716900240. [KIND 기업가치 제고 계획](https://kind.krx.co.kr/external/2026/06/18/000254/20260618000540/72101.htm), DART 접수 20260618900254. 6월 18일 기본 공시 본문 확인, 첨부정정 20260618900336의 DART 다운로드는 원문 미반환. [주식소각결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260622900303), 접수 20260622900303 및 분기보고서 I.4. 2026-12-11 조회."
+  - "[4] 1등급 · [모티브링크 2026년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000575), 접수 20261116000575, II.1~4 사업·품목, III.1·2 연결 및 III.4 별도 실적. 2026-12-11 조회."
+  - "[5] 1등급 · [KRX 정보데이터시스템](https://data.krx.co.kr/), 2026-12-10 일별매매 원자료. 동양이엔피 102,551,515,640원 ÷ 7,551,658주 = 13,580원. 12월 11일 스냅샷 최초 조회는 양 시장 0건으로, 마지막으로 원자료를 확인한 12월 10일을 적용했습니다. 키움 집계의 13,740원과 차이가 있습니다. 외국인 보유 [매일경제 마켓](https://stock11.mk.co.kr/price/foreigner/KR7079960001), 52주 범위 [2026-12-10 시세 보조자료](https://agilkg.com/stock/079960.html)는 보도·보조 자료입니다. 2026-12-11 조회."
+  - "[6] 1등급 · 동양이엔피 연결 재무제표 및 주석. DART 접수 20160330000767(2015, 2016년 기초), 20170331003413(2016), 20210611000315(2017 정정), 20210611000322(2018 정정), 20210611000328(2019 정정), 20210611000332(2020 정정), 20220318000878(2021), 20230317000861(2022), 20240315000712(2023), 20250314000865(2024). III 연결 손익·재무상태표·금융상품·채권·차입금 주석, 2021년 연결 현금흐름표. 2021년 공시 정정의 지분법 재분류와 주요 고객 기재를 반영했습니다. 2026-12-11 조회."
+  - "[7] 1등급 · 솔루엠 2021~2025년 사업보고서 II.1·II.3·II.4·II.7 전자부품 부문의 손익·제품·가동률·판매 경로. 접수 20220321000896, 20230320000954, 20240319000321(정정), 20250813001277(정정), [20260325001187(정정)](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260325001187). 1~3분기 비교는 20251114001880·20261116001130 II.1. 2026-12-11 조회."
+  - "[8] 1등급 · 파워넷 2021~2025년 별도 포괄손익계산서, DART 접수 20220321000818, 20230331003637(정정), 20240320001372, 20260212001707(정정), [20260318001673](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001673). 2025년 II.1~4와 연결 주석 38에서 제품 및 부문을 확인했습니다. 1~3분기 별도 비교는 접수 20251114002341·20261116001700. 2026-12-11 조회."
+  - "[9] 2등급 · [한국은행 ECOS 일별 국고채 10년물](https://ecos.bok.or.kr/api/StatisticSearch/sample/json/kr/1/1/817Y002/D/20261210/20261210/010210000), 2026-12-10 3.730%. 다모다란 세계 Electronics (Consumer &amp; Office), BetasGlobal.html·marginGlobal.xls 2026-01-05 갱신, 한국 ERP·부도 스프레드 2026-07-01 갱신(7월 9일 정정). [법인세법 제55조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029620175) 및 [지방세법 제103조의20](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&amp;bylChaChk=N&amp;efGubun=Y&amp;efYd=20260701&amp;joAllCheck=Y&amp;lsiSeq=282559&amp;mokChaChk=N#page=66), 200억원 초과 3,000억원 이하 구간의 한계세율 합 24.2%. 2026-12-11 조회."
+  - "[10] 2등급-보 · TrendForce TV 제조사 세계 출하량 조사. [2025년 집계](https://www.trendforce.com/presscenter/news/20260129-12904.html) 2026-01-29, [2026년 3분기 집계](https://www.trendforce.com/presscenter/news/20261116-13306.html) 2026-11-16. 공급사의 실제 전원장치 출하량과는 범위가 다릅니다. 2026-12-11 조회."
+  - "[11] 1등급 · [삼성전자 2026년 3분기 실적발표](https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results?full=1), VD·DA 부문 설명. 2026-12-11 조회."
+  - "[12] 2등급 · [유럽연합 집행위원회 공통 충전기 지침 안내](https://commission.europa.eu/news-and-media/news/eu-common-charger-rules-power-all-your-devices-single-charger-2024-12-28_en), 휴대전화·노트북 적용 시점, 충전기 별도 구매 선택. 2026-12-11 조회."
+</textarea>
+<div style="margin:.5rem 0"><button id="reb">이 YAML로 렌더링</button></div>
+<nav class="fb" id="fb" aria-label="문서 이동">
+<div class="tc" id="fbC" hidden></div>
+<button type="button" id="fbT" data-tooltip="목차" aria-label="목차" aria-expanded="false" aria-controls="fbC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></svg></button>
+<button type="button" id="fbU" data-tooltip="맨 위로" aria-label="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 11l-6-6M6 11l6-6"/></svg></button>
+<button type="button" id="fbD" data-tooltip="맨 아래로" aria-label="맨 아래로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 13l-6 6M6 13l6 6"/></svg></button>
+</nav>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<!-- 엔진과 YAML 검사. 화면(DOM)을 쓰지 않는다. tools/의 명령줄 도구가 이 블록을 그대로 읽어 실행한다. -->
+<script id="engine">
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tri(u,a,c,b){if(b<=a)return c;const fc=(c-a)/(b-a);return u<fc?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));}
+function dist(vs,px){vs.sort((a,b)=>a-b);const pc=x=>vs[Math.min(vs.length-1,Math.floor(x*vs.length))];let b=0;for(const v of vs)if(v<px)b++;const h=Math.max(1,Math.floor(vs.length/2));let lo=0;for(let i=0;i<h;i++)lo+=Math.max(0,vs[i]);return{p01:pc(0.01),p10:pc(0.1),p50:pc(0.5),p90:pc(0.9),p99:pc(0.99),low:lo/h,pct:b/vs.length,n:vs.length,vs};}
+const REF=(function(){
+const D={rev0:710,g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,tax:23,taxT:27.5,rf:3.5,beta:1.4,erp:5,betaT:1.1,gT:3,roc:15,ic0:340,nc:197.6,q4:55,div:30,assoc:63.2,fvfa:26.2,ltf:34.7,mi:8.7,sc:5846.28,sp:802.37,vp:5,px:195600,pp:157500,days:42,pB:30,pM:50,pU:20,T:3,pay:50};
+const S={bear:{g1:15,m1:48,g2:-15,m2:30,g3:-30,m3:5,gr:4,mn:14,s2c:1.8,beta:1.5,roc:11},base:{g1:30,m1:55,g2:0,m2:45,g3:-25,m3:12,gr:5,mn:20,s2c:2,beta:1.4,roc:15},bull:{g1:36,m1:58,g2:8,m2:55,g3:-10,m3:30,gr:6,mn:28,s2c:2.2,beta:1.3,roc:18}};
+function model(p){
+const coe=(p.rf+p.beta*p.erp)/100,wT=(p.rf+p.betaT*p.erp)/100,gT=p.gT/100;
+if(wT<=gT||p.s2c<=0||p.roc<=0||(p.sc+p.sp)<=0||p.days<0||p.px<=0)return null;
+let rev=p.rev0,df=1,pv=0,ic=0;const rows=[];
+for(let y=1;y<=10;y++){
+let g,m;
+if(y===1){g=p.g1;m=p.m1}else if(y===2){g=p.g2;m=p.m2}else if(y===3){g=p.g3;m=p.m3}
+else if(y<=5){g=p.gr;m=p.m3+(p.mn-p.m3)*(y-3)/2}
+else{g=p.gr+(p.gT-p.gr)*(y-5)/5;m=p.mn}
+const w=y<=5?coe:coe+(wT-coe)*(y-5)/5;
+const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
+const prev=rev;rev=prev*(1+g/100);
+const ebit=rev*m/100,nopat=ebit*(1-t/100),re=Math.max(0,rev-prev)/p.s2c,f=nopat-re;
+df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
+rows.push({y:2026+y,rev,g,m,ebit,nopat,re,f,w,pvy,df});
+}
+const L=rows[9];
+const n11=L.rev*(1+gT)*p.mn/100*(1-p.taxT/100);
+const rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,op=pv+pvtv;
+const adj=p.nc+p.q4-p.div+p.assoc+p.fvfa+p.ltf-p.mi,eqY=op+adj;
+const stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub;
+const vp=p.vp/100,den=p.sc+p.sp/(1+vp),vc=eq*1e6/den;
+return {rows,coe,wT,pvtv,pv,op,eq,vc,vpf:vc/(1+vp),roic:L.nopat/(p.ic0+ic),den};
+}
+function implied(p){
+const f=x=>{const r=model(Object.assign({},p,{mn:x}));return r?r.vc-p.px:NaN;};
+let lo=-20,hi=80;
+if(!(f(lo)<0))return {v:-20};
+if(!(f(hi)>0))return {v:80};
+for(let i=0;i<50;i++){const md=(lo+hi)/2;if(f(md)>0)hi=md;else lo=md;}
+return {v:(lo+hi)/2};
+}
+function run(){
+const p=D,r=model(p),sv={};for(const n in S)sv[n]=model(Object.assign({},p,S[n])).vc;
+const wv=(p.pB*sv.bear+p.pM*sv.base+p.pU*sv.bull)/100,im=implied(p),u=rng(20261119),vs=[];
+for(let i=0;i<2000;i++){
+const q=Object.assign({},p,{g1:tri(u(),p.g1-20,p.g1,p.g1+10),m1:tri(u(),p.m1-12,p.m1,p.m1+5),g2:tri(u(),p.g2-20,p.g2,p.g2+12),m2:tri(u(),p.m2-15,p.m2,p.m2+10),g3:tri(u(),p.g3-15,p.g3,p.g3+20),m3:tri(u(),p.m3-10,p.m3,p.m3+10),mn:tri(u(),p.mn-7,p.mn,p.mn+8),beta:tri(u(),p.beta-0.25,p.beta,p.beta+0.25)});
+const x=model(q);if(x&&isFinite(x.vc))vs.push(x.vc);
+}
+const m=dist(vs,p.px);
+return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv.bear,bull:sv.bull,wv,m1:1-p.px/r.vc,m2:1-p.px/wv,imv:im.v,p10:m.p10,p50:m.p50,p90:m.p90,pct:m.pct,req:1-m.p10/m.p50,ret:(1+r.coe)*Math.pow(r.vc/p.px,1/p.T)-1,carry:p.pay/100*r.rows[0].f*1e6/r.den/p.px};
+}
+return {run,D,S,names:{vc:'보통주 가치',vpf:'우선주 가치',eq:'자기자본 가치',tvs:'터미널 비중',roic:'투하자본이익률',bear:'비관 가치',bull:'낙관 가치',wv:'확률가중 가치',m1:'안전마진(기본)',m2:'안전마진(가중)',imv:'내재 이익률',p10:'하위 10%',p50:'중앙값',p90:'상위 10%',pct:'분포상 위치',req:'요구 안전마진',ret:'기대 연수익률',carry:'환원 수익률'}};
+})();
+const VE=(function(){
+const VER=1.9;
+const modern=s=>s?.template_version===1.8||s?.template_version===VER;
+const latest=s=>s?.template_version===VER;
+const num=Number.isFinite;
+const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const note=x=>typeof x==='string'&&!!x.trim();
+const own=(x,k)=>Object.hasOwn(x,k);
+const same=(x,y)=>Math.abs(x-y)<=1e-8;
+const F=(v,d=0)=>num(v)?v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const W=v=>num(v)?F(Math.round(v/100)*100)+'원':'-';
+const PC=(v,d=1)=>num(v)?(v>=0?'+':'')+F(v*100,d)+'%':'-';
+const UNIT={'조원':1e12,'억원':1e8,'백만원':1e6};
+const grows=g=>Array.isArray(g)?g:arr(g?.rows);
+const brows=s=>Array.isArray(s.bridge)?s.bridge:arr(s.bridge?.rows);
+const arr=x=>x===undefined||x===null?[]:Array.isArray(x)?x:[x];
+function flat(s){
+ const p=Object.create(null);
+ const put=r=>{
+  const f=s.quality?.facts?.[r[0]];
+  if(modern(s)&&f?.status==='unknown'&&r[2]===null){
+   const supported=rangePair(f.range)&&num(f.anchor)&&f.anchor>=f.range[0]&&f.anchor<=f.range[1]&&note(f.anchor_reason);
+   p[r[0]]=supported?f.anchor:undefined;
+  }else p[r[0]]=r[2];
+ };
+ for(const g in s.inputs)for(const r of grows(s.inputs[g]))put(r);
+ for(const b of brows(s))put(b);
+ return p;
+}
+function lab(s){const L=Object.create(null),p=flat(s);for(const g in s.inputs)for(const r of grows(s.inputs[g]))L[r[0]]=[r[0],r[1],p[r[0]],...r.slice(3)];for(const b of brows(s))if(!L[b[0]])L[b[0]]=[b[0],b[1],p[b[0]],s.meta.unit,'any',b[4]];return L;}
+const noProb=s=>arr(s.scenarios).every(x=>x.prob===undefined||x.prob===null);
+const V16=s=>+s.template_version>=1.6,mcMix=s=>modern(s)?s.analysis?.monte_carlo?.mode==='mixed'&&!noProb(s):V16(s)&&!noProb(s);
+const band=t=>{t=String(t);const m=t.match(/(\d+(?:\.\d+)?)\s*%/);if(m)return +m[1];return t.includes('낮음')?15:t.includes('중간')?45:t.includes('높음')?80:NaN;};
+function defProb(s,d){
+if(!d||typeof d!=='object')return {err:'{ids: [...], mode: all|any} 모양이어야 합니다.'};
+if(d.mode!=='all'&&d.mode!=='any')return {err:'mode는 all(모두 실현) 또는 any(가운데 하나 실현)여야 합니다.'};
+const ps=[];
+for(const id of arr(d.ids)){const c=arr(s.catalysts).find(x=>Array.isArray(x)&&x[0]===id);if(!c)return {err:'촉매 등록부에 없는 ID입니다: '+id};const v=band(c[5]);if(!isFinite(v))return {err:id+'의 확률을 구간(낮음·중간·높음)이나 %로 읽을 수 없습니다: '+c[5]};ps.push(v/100);}
+if(!ps.length)return {err:'ids가 비어 있습니다.'};
+const all=d.mode==='all',ind=(all?ps.reduce((a,b)=>a*b,1):1-ps.reduce((a,b)=>a*(1-b),1))*100,com=(all?Math.min(...ps):Math.max(...ps))*100;
+return {ind,com,lo:Math.min(ind,com),hi:Math.max(ind,com),mid:Math.round((ind+com)/2)};
+}
+// 간이 보고서 (stage: brief). 해자 판단이 "없음"이어서 1~5장과 결론에서 멈춘 YAML이다. 계산하지 않는다 (SCHEMA.md 11장).
+const isBrief=s=>!!s&&s.stage==='brief';
+function validateBrief(s){
+const e=[],w=[],num=v=>typeof v==='number'&&isFinite(v);
+if(s.template_version!==undefined&&Math.floor(s.template_version)!==Math.floor(VER))w.push('YAML의 template_version '+s.template_version+'이 템플릿 버전 '+VER+'과 맞지 않습니다.');
+if(!s.meta||!s.meta.company)e.push('meta.company가 없습니다.');
+if(arr(s.sections).length<5)e.push('sections에 1~5장이 모두 있어야 합니다 (지금 '+arr(s.sections).length+'개).');
+const mo=s.analysis&&s.analysis.moat;
+if(!mo)e.push('analysis.moat가 없습니다. 해자 판단과 세 지표를 적습니다 (SCHEMA.md 11장).');
+else{
+if(!['none','narrow','wide'].includes(mo.judgment))e.push('analysis.moat.judgment는 none, narrow, wide 가운데 하나입니다.');
+for(const k of ['margin_avg','roic_years','loss_years'])if(!num(mo[k]))e.push('analysis.moat.'+k+'가 숫자가 아닙니다. 평균 영업이익률, 투하자본이익률이 자본비용을 넘은 햇수, 영업적자 햇수를 적습니다 (가이드라인 4.7절).');
+if(!num(mo.industry)&&!num(mo.peer))e.push('analysis.moat에 업종값(industry)이나 동종 기업 값(peer)이 없습니다.');
+if(['narrow','wide'].includes(mo.judgment))w.push('해자 판단이 "없음"이 아닙니다. 간이 보고서는 "확인된 해자 없음"일 때만 쓰고, 해자가 있으면 stage 줄을 지우고 전체 보고서로 진행합니다 (가이드라인 3.4절).');
+}
+const pc=s.price_check;
+if(!pc||!num(pc.pbr)||!num(pc.net_cash_pct))e.push('price_check: {pbr, net_cash_pct}가 없습니다. 주가순자산비율(배)과 순현금·금융자산 ÷ 시가총액(%)을 적습니다 (가이드라인 3.4절).');
+const ct=s.conclusion&&s.conclusion.text;
+if(!(typeof ct==='string'?ct.trim():arr(ct).length))e.push('conclusion.text가 없습니다. 간이 결론을 적습니다 (가이드라인 4.18절).');
+const calc=['model','inputs','bridge','scenarios'].filter(k=>s[k]!==undefined);
+if(calc.length)w.push('간이 보고서에 계산 항목('+calc.join(', ')+')이 있습니다. 전체 보고서로 이어 갈 때는 stage와 price_check를 지웁니다.');
+return {e,w};
+}
+function validateShape(s){
+const e=[],w=[];
+if(!s||typeof s!=='object')return {e:['YAML 최상위가 맵이 아닙니다.'],w};
+if(isBrief(s))return validateBrief(s);
+for(const k of ['meta','model','inputs','bridge','scenarios','analysis'])if(!s[k])e.push('필수 항목이 없습니다: '+k);
+if(e.length)return {e,w};
+if(s.template_version!==undefined&&Math.floor(s.template_version)!==Math.floor(VER))w.push('YAML의 template_version '+s.template_version+'이 템플릿 버전 '+VER+'과 맞지 않습니다.');
+if(!UNIT[s.meta.unit])e.push('meta.unit은 조원, 억원, 백만원 중 하나여야 합니다: '+s.meta.unit);
+if(!(s.meta.base_year>1900))e.push('meta.base_year가 없습니다.');
+const keys=Object.create(null);
+for(const g in s.inputs)grows(s.inputs[g]).forEach((r,i)=>{
+const at='inputs "'+g+'" '+(i+1)+'번째 행';
+if(!Array.isArray(r)||r.length<5){e.push(at+': [key, 이름, 기본값, 단위, step, 가정표 ID] 순서의 배열이어야 합니다.');return;}
+if(typeof r[0]!=='string')e.push(at+': 첫 칸(key)이 문자열이 아닙니다.');
+if(!num(r[2])&&!(modern(s)&&r[2]===null&&s.quality?.facts?.[r[0]]?.status==='unknown'))e.push(at+' ('+r[0]+'): 셋째 칸(기본값)에 유한한 숫자를 적으세요.');
+if(keys[r[0]])e.push(at+': key '+r[0]+'가 중복됩니다.');keys[r[0]]=1;});
+brows(s).forEach((b,i)=>{
+const at='bridge '+(i+1)+'번째 행';
+if(!Array.isArray(b)||b.length<4){e.push(at+': [key, 이름, 금액, 부호, 가정표 ID] 순서의 배열이어야 합니다.');return;}
+if(!num(b[2])&&!(modern(s)&&b[2]===null&&s.quality?.facts?.[b[0]]?.status==='unknown'))e.push(at+' ('+b[0]+'): 금액에 유한한 숫자를 적으세요.');
+if(b[3]!==1&&b[3]!==-1)e.push(at+' ('+b[0]+'): 부호는 1 또는 -1이어야 합니다.');
+if(keys[b[0]])e.push(at+': key '+b[0]+'가 중복됩니다.');keys[b[0]]=1;});
+const k=s.model.explicit_years;
+if(!(k>=1&&k<=10))e.push('model.explicit_years는 1~10이어야 합니다.');
+const need=['rev0','gr','mn','s2c','tax','taxT','ic0','rf','beta','erp','betaT','gT','roc','sc','px','days','T','pay'];
+for(let y=1;y<=k;y++)need.push('g'+y,'m'+y);
+if(keys.dw||keys.dwT)need.push('kd');
+if(keys.sp)need.push('vp','pp');
+if(s.model.project)need.push('pj_start','pj_ramp','pj_rev','pj_m0','pj_m','pj_own','pj_roc');
+if(keys.fx||keys.fx0)need.push('fx','fx0');
+if(s.model.project_fx&&!s.model.project)e.push('model.project_fx는 model.project가 true일 때만 쓸 수 있습니다.');
+if(s.model.project_fx&&!(keys.fx&&keys.fx0))e.push('model.project_fx를 쓰려면 입력값 fx0(기준 환율)과 fx(가정 환율)가 있어야 합니다.');
+for(const n of need)if(!keys[n])e.push('엔진이 쓰는 입력값이 없습니다: '+n);
+const cid=Object.create(null);arr(s.catalysts).forEach(c=>{if(Array.isArray(c))cid[c[0]]=1;});
+arr(s.sections).forEach(x=>{if(!x||x.link===undefined)return;
+if(!Array.isArray(x.link)){e.push('sections "'+x.title+'"의 link는 [확인한 것, 입력값 key나 촉매 ID, 방향] 행의 배열이어야 합니다.');return;}
+x.link.forEach((r,i)=>{const at='sections "'+x.title+'"의 link '+(i+1)+'번째 행';
+if(!Array.isArray(r)||r.length!==3){e.push(at+': [확인한 것, 입력값 key나 촉매 ID, 방향] 순서의 배열이어야 합니다.');return;}
+for(const q of String(r[1]).split(/[,\s]+/).filter(Boolean))if(!keys[q]&&!cid[q])w.push(at+': '+q+'는 입력값 key도 촉매 ID도 아닙니다.');});});
+if(s.price_state!==undefined){if(!s.price_state||typeof s.price_state!=='object'||Array.isArray(s.price_state))e.push('price_state는 {key: 값} 모양이어야 합니다.');else for(const q in s.price_state){if(!keys[q])e.push('price_state에 정의되지 않은 key: '+q);else if(typeof s.price_state[q]!=='number')e.push('price_state의 '+q+' 값이 숫자가 아닙니다.');}}
+let ps=0;
+const NPc=arr(s.scenarios).filter(x=>x.prob===undefined||x.prob===null).length,NPa=NPc===arr(s.scenarios).length;
+arr(s.scenarios).forEach(x=>{ps+=x.prob;for(const q in x.set||{})if(!keys[q])e.push('시나리오 '+x.name+'의 set에 정의되지 않은 key: '+q);});
+if(!modern(s)&&NPc&&!NPa)e.push('시나리오 확률은 모두 적거나 모두 비워야 합니다.');
+if(arr(s.scenarios).length<2)e.push('시나리오는 2개 이상이어야 합니다.');
+if(!modern(s)&&!NPc&&Math.abs(ps-100)>0.01)e.push('시나리오 확률의 합이 100%가 아닙니다: '+ps);
+const A=s.analysis,SN=A.sensitivity,M=A.monte_carlo;
+if(!A.reverse_dcf||!keys[A.reverse_dcf.var])e.push('analysis.reverse_dcf.var가 입력값에 없습니다.');
+else arr(A.reverse_dcf.alt).forEach((a,i)=>{const at='reverse_dcf.alt '+(i+1)+'번째';
+if(!a||typeof a.label!=='string'){e.push(at+': label이 없습니다.');return;}
+for(const q in a.set||{})if(!keys[q])e.push(at+'의 set에 정의되지 않은 key: '+q);
+if(a.var!==undefined){if(!keys[a.var])e.push(at+'의 var가 입력값에 없습니다: '+a.var);if(!(a.lo<a.hi))e.push(at+': var를 따로 적으면 lo와 hi(탐색 범위)도 적어야 합니다.');}});
+if(!SN||!SN.row||!SN.col||!keys[SN.row[0]]||!keys[SN.col[0]])e.push('analysis.sensitivity의 row 또는 col key가 입력값에 없습니다.');
+if(!modern(s)){
+if(!M||!Array.isArray(M.vars))e.push('analysis.monte_carlo.vars가 없습니다.');
+else M.vars.forEach(v=>{if(!Array.isArray(v)||v.length!==3||!keys[v[0]])e.push('monte_carlo.vars 항목 오류: '+JSON.stringify(v));});
+arr(A.prob_alt).forEach(v=>{if(v.length!==arr(s.scenarios).length)e.push('prob_alt 항목의 길이가 시나리오 수와 다릅니다: '+JSON.stringify(v));});
+}
+arr(A.oneway).forEach(v=>{if(!Array.isArray(v)||v.length!==3||!keys[v[0]]||typeof v[1]!=='number'||typeof v[2]!=='number')e.push('analysis.oneway 항목 오류: '+JSON.stringify(v)+'. [key, 낮추는 폭, 높이는 폭] 순서로 적으세요.');});
+arr(s.catalysts).forEach((c,i)=>{if(!Array.isArray(c)||c.length<6)e.push('catalysts '+(i+1)+'번째 행: 열이 6개 이상이어야 합니다.');});
+if(keys.nci){const mi=brows(s).find(b=>b[0]==='mi');if(mi&&mi[2]!==0)w.push('nci(영업가치 대비 비지배지분 비율)와 bridge의 mi 금액이 함께 있습니다. 비지배지분이 두 번 빠지지 않는지 확인하세요.');}
+if(!modern(s)){
+const SC=arr(s.scenarios),dp=SC.map(x=>x.def?defProb(s,x.def):null);
+SC.forEach((x,i)=>{const d=dp[i];if(!d)return;
+if(d.err){e.push('시나리오 '+x.name+'의 def: '+d.err);return;}
+if(i!==0&&i!==SC.length-1){w.push('시나리오 '+x.name+': def는 첫째(비관)와 마지막(낙관) 시나리오에만 씁니다.');return;}
+if(typeof x.prob==='number'&&Math.abs(x.prob-d.mid)>0.5)w.push('시나리오 '+x.name+'의 확률 '+x.prob+'%가 촉매 구간에서 구한 값 '+d.mid+'%와 다릅니다 (독립 '+F(d.ind,1)+'%, 동행 '+F(d.com,1)+'%, 가이드라인 9.6절).');});
+const dB=dp[0],dU=dp[SC.length-1];
+if(SC.length===3&&dB&&dU&&!dB.err&&!dU.err){
+const mid=100-dB.mid-dU.mid;if(typeof SC[1].prob==='number'&&Math.abs(SC[1].prob-mid)>0.5)w.push('시나리오 '+SC[1].name+'의 확률 '+SC[1].prob+'%가 잔여 확률 '+mid+'%와 다릅니다.');
+const R=Math.round,want=[[R(dB.hi),100-R(dB.hi)-R(dU.lo),R(dU.lo)],[R(dB.lo),100-R(dB.lo)-R(dU.hi),R(dU.hi)]],pa=arr(A.prob_alt);
+if(pa.length!==2||want.some((v,i)=>v.some((x,j)=>Math.abs(x-pa[i][j])>0.5)))w.push('prob_alt가 촉매 구간에서 구한 양 끝 조합과 다릅니다. 비관 쪽 ['+want[0].join(', ')+'], 낙관 쪽 ['+want[1].join(', ')+'] (가이드라인 9.6절).');}
+}
+if(s.changelog){if(typeof s.changelog!=='object'||Array.isArray(s.changelog))e.push('changelog는 changes와 log를 가진 맵이어야 합니다.');else arr(s.changelog.log).forEach((c,i)=>{if(!Array.isArray(c)||c.length<3)e.push('changelog.log '+(i+1)+'번째 행: [버전, 날짜, 변경 내용, 사유] 순서의 배열이어야 합니다.');});}
+return {e,w};
+}
+function engine(s,p){
+if(modern(s)&&(!Object.values(p).every(num)||(p.nci>0&&p.mi!==0)))return null;
+const k=s.model.explicit_years,cyc=s.model.cyclical,c=Math.max(5,k);
+const coe=(p.rf+p.beta*p.erp)/100,coeT=(p.rf+p.betaT*p.erp)/100,gT=p.gT/100;
+const dw=(p.dw||0)/100,dwT=(p.dwT===undefined?(p.dw||0):p.dwT)/100;
+const kd=(dw||dwT)?p.kd/100*(1-p.taxT/100):0;
+const w0=dw?coe*(1-dw)+kd*dw:coe,wT=dwT?coeT*(1-dwT)+kd*dwT:coeT;
+if(!(wT>gT)||!(p.s2c>0)||!(p.roc>0)||!(p.sc>0)||!(p.px>0)||!(p.days>=0))return null;
+const hfx=p.fx!==undefined||p.fx0!==undefined;
+if(hfx&&!(p.fx>0&&p.fx0>0))return null;
+if(p.pxs!==undefined&&!(p.pxs>-100))return null;
+if(p.nci!==undefined&&!(p.nci>=0&&p.nci<100))return null;
+const fxr=hfx?p.fx/p.fx0:1,pxr=1+(p.pxs||0)/100,Fm=fxr*pxr,mA=(p.mshock||0)+(p.fixc||0)*(1-1/Fm);
+let rev=p.rev0,bs=p.rev0,df=1,pv=0,ic=0;const rows=[],mk=p['m'+k];
+for(let y=1;y<=10;y++){
+let g,m;
+if(y<=k){g=p['g'+y];m=p['m'+y]}
+else if(y<=5){g=p.gr;m=mk+(p.mn-mk)*(y-k)/(5-k)}
+else{g=p.gr+(p.gT-p.gr)*(y-c)/(10-c);m=p.mn}
+const w=y<=5?w0:w0+(wT-w0)*(y-5)/5;
+const t=y<=5?p.tax:p.tax+(p.taxT-p.tax)*(y-5)/5;
+const prev=rev;bs=bs*(1+g/100);rev=bs*Fm;m+=mA;if(Fm!==1)g=(rev/prev-1)*100;
+const ebit=rev*m/100,nopat=ebit*(1-t/100),d=rev-prev,re=(cyc?Math.max(0,d):d)/p.s2c+(p['xre'+y]||0),f=nopat-re;
+df/=(1+w);const pvy=f*df;pv+=pvy;ic+=re;
+rows.push({y:s.meta.base_year+y,rev,g,m,t,ebit,nopat,re,f,w,pvy,df});
+}
+const L=rows[9],n11=L.rev*(1+gT)*(p.mn+mA)/100*(1-p.taxT/100),rr=Math.min(1,Math.max(0,gT/(p.roc/100)));
+const f11=n11*(1-rr),tv=f11/(wT-gT),pvtv=tv*L.df,opb=pv+pvtv;
+let pj=null;
+if(s.model.project){
+if(!(p.pj_start>=1)||!(p.pj_ramp>=1)||!(p.pj_roc>0))return null;
+let a=0,rv=0,cs=0;const pr=[],pfx=s.model.project_fx?fxr:1,ppx=s.model.project_fx?pxr:1;
+for(let y=1;y<=10;y++){
+const R=rows[y-1],cap=(p['pj_cap'+y]||0)*pfx,st=y-p.pj_start+1;
+let m=0;rv=0;
+if(st>=1){m=st>=p.pj_ramp?p.pj_m:p.pj_m0+(p.pj_m-p.pj_m0)*(st-1)/(p.pj_ramp-1);rv=p.pj_rev*pfx*ppx*Math.min(1,st/p.pj_ramp)*(st>p.pj_ramp?Math.pow(1+gT,st-p.pj_ramp):1);}
+const nop=rv*m/100*(1-R.t/100),f=nop-cap,x=f*R.df;a+=x;cs+=cap;
+pr.push({y:R.y,rev:rv,m,nop,cap,f,pv:x});
+}
+const n=rv*(1+gT)*p.pj_m/100*(1-p.taxT/100),tvp=n*(1-Math.min(1,Math.max(0,gT/(p.pj_roc/100))))/(wT-gT)*L.df;
+pj={pv:a,tv:tvp,val:(a+tvp)*p.pj_own/100,rows:pr,cap:cs,sret:cs>0?p.pj_rev*pfx*ppx*p.pj_m/100*(1-p.taxT/100)/cs:null};
+}
+const op=pj?opb+pj.val:opb;
+let adj=0;for(const b of brows(s))adj+=b[3]*p[b[0]];
+const hn=p.nci!==undefined,nci=hn?opb*p.nci/100:0;
+const eqY=hn?op+adj-nci:op+adj,stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub,vp=(p.vp||0)/100,den=p.sp>0?p.sc+p.sp/(1+vp):p.sc,u=UNIT[s.meta.unit]/1e6,vc=eq*u/den;
+const result={fm:Fm,fxr,pxr,madj:mA,px:hfx||p.pxs!==undefined||p.fixc!==undefined||p.mshock!==undefined,rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,nci,reinv:ic,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
+return modern(s)&&(!num(result.vc)||!num(result.eq)||!num(result.roic)||!rows.every(x=>Object.values(x).every(num)))?null:result;
+}
+function implied(s,p){
+const R=s.analysis.reverse_dcf,P=s.price_state?Object.assign({},p,s.price_state):p,f=x=>{const r=engine(s,Object.assign({},P,{[R.var]:x}));return r?r.vc-p.px:NaN;};
+let lo=R.lo,hi=R.hi;
+if(modern(s)&&![f(lo),f(hi),f((lo+hi)/2)].every(num))return {v:null,t:'N/A'};
+if(!(f(lo)<0))return {v:lo,t:F(lo,0)+'% 이하'};
+if(!(f(hi)>0))return {v:hi,t:F(hi,0)+'% 이상'};
+for(let i=0;i<50;i++){const md=(lo+hi)/2,v=f(md);if(modern(s)&&!num(v))return {v:null,t:'N/A'};if(v>0)hi=md;else lo=md;}
+const v=(lo+hi)/2;return {v,t:F(v,1)+'%'};
+}
+function impliedX(s,p,o){
+const R=s.analysis.reverse_dcf,k=o.var||R.var,q=Object.assign({},p,s.price_state||{},o.set||{}),f=x=>{const r=engine(s,Object.assign({},q,{[k]:x}));return r?r.vc-p.px:NaN;};
+let lo=o.var!==undefined?o.lo:R.lo,hi=o.var!==undefined?o.hi:R.hi;
+if(modern(s)&&![f(lo),f(hi),f((lo+hi)/2)].every(num))return {k,v:null,edge:0};
+if(!(f(lo)<0))return {k,v:lo,edge:-1};
+if(!(f(hi)>0))return {k,v:hi,edge:1};
+for(let i=0;i<50;i++){const md=(lo+hi)/2,v=f(md);if(modern(s)&&!num(v))return {k,v:null,edge:0};if(v>0)hi=md;else lo=md;}
+return {k,v:(lo+hi)/2,edge:0};
+}
+function scen(s,p){const o=Object.create(null);for(const x of s.scenarios){const r=engine(s,Object.assign({},p,x.set));o[x.id]=r?r.vc:NaN;}return o;}
+function wavg(s,sv,pr){if(modern(s)&&!validProb(s.scenarios.map(x=>pr?.[x.id])))return NaN;let a=0;for(const x of s.scenarios)a+=pr[x.id]*sv[x.id];return a/100;}
+function wfloor(s,sv,pr){if(modern(s)&&!validProb(s.scenarios.map(x=>pr?.[x.id])))return NaN;let a=0;for(const x of s.scenarios)a+=pr[x.id]*Math.max(0,sv[x.id]);return a/100;}
+// 1.6 이상이고 시나리오에 확률이 있으면 뽑을 때마다 시나리오를 확률대로 먼저 고르고(set 적용) 그 값 주변에서 흔든다.
+// 그 밖에는 계산기 값 주변에서만 흔든다 (1.5까지의 방식. 난수 호출 순서도 그대로다).
+function mcRun(s,p,seed,pr){
+const M=s.analysis.monte_carlo,u=rng(seed),vs=[],mix=mcMix(s),S=s.scenarios;
+if(!M)return null;
+const hasOmittedRisk=s.mos?.downside?.omitted_risk&&M.conditional!==true;
+if(modern(s)&&(hasOmittedRisk||mix&&!validProb(S.map(x=>pr?pr[x.id]:x.prob))))return null;
+let invalid=0;
+for(let i=0;i<M.n;i++){const q=Object.assign({},p);
+if(mix){let t=u()*100,x=S[S.length-1];for(const y of S){const w=pr?pr[y.id]:y.prob;if(t<w){x=y;break;}t-=w;}Object.assign(q,x.set||{});}
+for(const v of M.vars){const c=q[v[0]];q[v[0]]=tri(u(),c+v[1],c,c+v[2]);}
+const r=engine(s,q);if(r&&isFinite(r.vc))vs.push(r.vc);else invalid++;}
+if(modern(s)&&invalid)return {invalid};
+return vs.length?{...dist(vs,p.px),above:vs.filter(v=>v>p.px).length/vs.length}:null;
+}
+const validProb=values=>values.length>0&&values.every(v=>num(v)&&v>=0&&v<=100)&&same(values.reduce((a,b)=>a+b,0),100);
+const rangePair=x=>Array.isArray(x)&&x.length===2&&x.every(num)&&x[0]<x[1];
+const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
+const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_.*)$/;
+const CORE_KEYS=new Set('rev0 gr mn s2c tax taxT ic0 rf erp beta betaT gT roc sc px days T pay sp vp pp dw kd dwT nci dps fx0 fx pxs fixc mshock'.split(' '));
+const PROJECT_KEYS=new Set('pj_start pj_ramp pj_rev pj_m0 pj_m pj_own pj_roc'.split(' '));
+function engineKey(k,model){
+ const explicit=/^[gm]([1-9]|10)$/.exec(k);
+ return CORE_KEYS.has(k)||/^xre([1-9]|10)$/.test(k)||
+  !!explicit&&Number(explicit[1])<=model.explicit_years||
+  model.project&&(PROJECT_KEYS.has(k)||/^pj_cap([1-9]|10)$/.test(k));
+}
+// 범위를 생략할 수 없는 핵심 입력 (SCHEMA 6.3절)
+const CORE_RANGE=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|beta|betaT)$/;
+const BRIDGE_SIGNS={cash:1,nc:1,fin:1,q4:1,debt:-1,cb:-1,pension:-1,mi:-1,div:-1,opt:-1};
+const REPRESENTATIVE={low:15,medium:45,high:80};
+// 경로 안 변동의 근거 (가이드라인 11.3절). 같은 그룹의 12개월 실적이 5년 이상 빠짐없이 이어진 구간에서
+// 영업이익률 평균이 흔들리는 폭(표준편차 ÷ √n)을 구한다. 정상 이익률 변동의 상한으로 쓴다.
+function marginRows(s,group){
+ const h=s.analysis?.history;
+ if(!obj(h)||!Array.isArray(h.years))return [];
+ return h.years.map((year,i)=>({year,b:h.basis?.[i],rev:h.rev?.[i],op:h.op?.[i]}))
+  .filter(r=>obj(r.b)&&r.b.group===group&&r.b.months===12&&['actual','restated'].includes(r.b.status)&&num(r.rev)&&r.rev>0&&num(r.op))
+  .map(r=>({year:r.year,margin:r.op/r.rev*100}));
+}
+function marginError(s,group,from,to){
+ if(!Number.isInteger(from)||!Number.isInteger(to))return null;
+ const rows=marginRows(s,group).filter(r=>r.year>=from&&r.year<=to),n=rows.length;
+ if(n<5||n!==to-from+1)return null;
+ const mean=rows.reduce((a,r)=>a+r.margin,0)/n,sd=Math.sqrt(rows.reduce((a,r)=>a+(r.margin-mean)**2,0)/(n-1));
+ return {group,from,to,n,mean,sd,se:sd/Math.sqrt(n)};
+}
+function marginRuns(s){
+ const h=s.analysis?.history,out=[];
+ for(const g of Object.keys(obj(h?.groups)?h.groups:{})){
+  const ys=marginRows(s,g).map(r=>r.year);let best=null,a=0;
+  for(let i=1;i<=ys.length;i++)if(i===ys.length||ys[i]!==ys[i-1]+1){
+   if(i-a>=5&&(!best||i-a>best[1]-best[0]+1))best=[ys[a],ys[i-1]];
+   a=i;
+  }
+  if(best)out.push(marginError(s,g,best[0],best[1]));
+ }
+ return out;
+}
+function validateVariation(s,p,M,ref,issue){
+ const at='analysis.monte_carlo',vars=arr(M.vars).filter(v=>Array.isArray(v)&&own(p,v[0])&&num(v[1])&&num(v[2])),B=M.basis;
+ if(!vars.length){
+  const o=M.scenario_only;
+  if(B!==undefined)issue('MC_BASIS',at+'.basis','변동 입력이 없으면 basis를 지우세요.');
+  if(!obj(o)||!note(o.reason)||!note(o.searched)){
+   issue('MC_BASIS',at+'.scenario_only','경로 안 변동 없이 시나리오 값만 뽑을 때는 scenario_only에 사유(reason)와 찾아본 자료(searched)를 적으세요. 근거가 닿은 입력이 하나도 없을 때만 쓰는 예외입니다 (가이드라인 11.3절).');
+  }
+  const run=marginRuns(s).find(x=>x.se>=0.005);
+  if(run)issue('MC_BASIS',at+'.vars','비교 가능한 12개월 실적이 '+run.from+'~'+run.to+'년 '+run.n+'개 있어 과거 평균의 오차 ±'+F(run.se,2)+'%p를 정상 이익률의 변동으로 쓸 수 있습니다. 시나리오 값만 뽑는 예외를 쓰지 못합니다.');
+  return;
+ }
+ if(M.scenario_only!==undefined)issue('MC_BASIS',at+'.scenario_only','경로 안 변동을 넣었으면 scenario_only를 지우세요.');
+ if(!obj(B)||Object.keys(B).some(k=>!vars.some(v=>v[0]===k))){
+  issue('MC_BASIS',at+'.basis','변동 입력마다 범위의 근거를 basis.<입력>에 적으세요. 변동하지 않는 입력의 근거는 지웁니다.');
+  return;
+ }
+ for(const [k,lo,hi] of vars){
+  const b=B[k],path=at+'.basis.'+k;
+  if(!obj(b)||!ref(b.ref)){issue('MC_BASIS',path,'변동 범위의 근거 유형(type: mean_error 또는 observed)과 출처 ID를 적으세요.');continue;}
+  if(b.type==='mean_error'){
+   const e=k==='mn'&&Array.isArray(b.years)&&b.years.length===2?marginError(s,b.group,b.years[0],b.years[1]):null;
+   if(!e)issue('MC_BASIS',path,'과거 평균의 오차는 정상 이익률(mn)에만 씁니다. analysis.history에서 같은 그룹(group)의 12개월 실적이 5년 이상 빠짐없이 이어진 구간을 years: [시작, 끝]으로 적으세요.');
+   else if(b.share!==undefined&&(!num(b.share)||b.share<=0||b.share>1||!note(b.note)))issue('MC_BASIS',path+'.share','과거 실적이 정상 이익률의 일부 사업만 덮으면 그 사업의 매출 비중을 0~1로 적고(share), 어느 사업의 어느 해 비중인지 note에 적으세요.');
+   else{
+    const cap=e.se*(b.share??1);
+    if(-lo>cap+0.005||hi>cap+0.005)issue('MC_BASIS',path,'변동 폭이 과거 평균의 오차 ±'+F(cap,2)+'%p('+e.from+'~'+e.to+'년 '+e.n+'개, 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+(b.share!==undefined?' × 매출 비중 '+F(b.share*100,1)+'%':'')+')를 넘습니다.');
+   }
+  }else if(b.type==='observed'){
+   if(!Array.isArray(b.values)||b.values.length<2||!b.values.every(num)||!note(b.note)){
+    issue('MC_BASIS',path,'관측값을 둘 이상 숫자로 적고(values), 무엇의 값인지 note에 적으세요.');
+   }else if(hi-lo>Math.max(...b.values)-Math.min(...b.values)+1e-9){
+    issue('MC_BASIS',path,'변동 폭 '+F(hi-lo,2)+'이 관측값의 차이 '+F(Math.max(...b.values)-Math.min(...b.values),2)+'를 넘습니다. 관측값 없이 넓힌 폭은 근거로 인정하지 않습니다.');
+   }
+  }else issue('MC_BASIS',path,'근거 유형은 mean_error(과거 평균의 오차) 또는 observed(관측값 사이의 차이)입니다.');
+ }
+}
+// 직접 추정한 상태 확률을 과거 빈도와 견준다 (가이드라인 11.2절). 빈도와 이 폭(%p)을 넘게 다르면 이유를 요구한다.
+const REFERENCE_GAP=15;
+function probFrequency(s){
+ const R=s.analysis?.probability?.reference;
+ if(!obj(R)||!obj(R.counts)||!Number.isInteger(R.n)||R.n<1)return null;
+ return arr(s.scenarios).map(x=>{const count=R.counts[x.id],freq=count/R.n*100;
+  return {id:x.id,name:x.name,count,freq,prob:x.prob,gap:x.prob-freq,reason:R.adjust?.[x.id]};});
+}
+function validateReference(s,issue){
+ const at='analysis.probability.reference',R=s.analysis.probability.reference,S=s.scenarios;
+ if(!obj(R)){
+  issue('PROBABILITY_REFERENCE',at,'직접 추정한 확률을 과거 빈도와 견주세요. 표본 범위(scope), 표본 수(n), 상태별 해당 횟수(counts)와 출처(ref)를 적거나, 빈도를 구할 수 없으면 unavailable에 사유를, searched에 찾아본 자료를 적습니다 (가이드라인 11.2절).');
+  return;
+ }
+ if(R.unavailable!==undefined){
+  if(!note(R.unavailable)||!note(R.searched)||R.counts!==undefined||R.n!==undefined){
+   issue('PROBABILITY_REFERENCE',at,'빈도를 구할 수 없는 사유(unavailable)와 찾아본 자료(searched)를 적으세요. 빈도가 있으면 unavailable을 지우고 n과 counts를 적습니다.');
+  }
+  return;
+ }
+ const ids=S.map(x=>x.id),C=R.counts;
+ if(!note(R.scope)||!Number.isInteger(R.n)||R.n<1||!obj(C)||Object.keys(C).length!==ids.length||
+    ids.some(id=>!Number.isInteger(C[id])||C[id]<0)||ids.reduce((a,id)=>a+C[id],0)!==R.n||!note(R.ref)||
+    R.adjust!==undefined&&(!obj(R.adjust)||Object.entries(R.adjust).some(([k,v])=>!ids.includes(k)||!note(v)))){
+  issue('PROBABILITY_REFERENCE',at,'표본 범위, 표본 수 n, 모든 상태의 해당 횟수(0 이상의 정수, 합이 n)와 출처를 적으세요. adjust에는 상태 ID별 사유를 적습니다.');
+  return;
+ }
+ for(const r of probFrequency(s)){
+  if(Math.abs(r.gap)>REFERENCE_GAP+1e-9&&!note(r.reason)){
+   issue('PROBABILITY_REFERENCE',at+'.adjust.'+r.id,r.name+'의 확률 '+F(r.prob,1)+'%가 과거 빈도 '+F(r.freq,1)+'%('+r.count+'/'+R.n+')와 '+REFERENCE_GAP+'%p 넘게 다릅니다. 빈도에서 벗어난 이유를 적으세요.');
+  }
+ }
+}
+
+function validateFacts(s,p,ref,issue){
+ const facts=s.quality?.facts;
+ if(!obj(facts)){issue('FACTS','quality.facts','입력값과 브릿지의 상태 및 근거를 적으세요.');return [];}
+ const impacts=[], bridge=new Map(brows(s).map(row=>[row[0],row]));
+ const inputs=new Map(Object.values(s.inputs).flatMap(grows).map(row=>[row[0],row]));
+ for(const k of inputs.keys())if(!engineKey(k,s.model))issue('INPUT_UNUSED','inputs.'+k,'모형이 지원하는 입력값 key로 고치세요.');
+ for(const k of [...Object.keys(BRIDGE_SIGNS).filter(k=>k!=='cash'&&k!=='nc'),bridge.has('nc')?'nc':'cash']){
+  if(!bridge.has(k))issue('BRIDGE_MISSING','bridge.'+k,'표준 브릿지 행을 추가하고 금액 및 확인 상태를 적으세요.');
+ }
+ if(bridge.has('nc')&&(bridge.has('cash')||p.dw||p.dwT||p.debt!==0)){
+  issue('BRIDGE_NET','bridge.nc','순현금 행을 쓸 때 현금·이자부부채의 중복과 부채 가중치를 제거하세요.');
+ }
+ if(bridge.has('nc')&&facts.debt?.handled_by!=='nc'){
+  issue('BRIDGE_NET','quality.facts.debt','이자부부채가 순현금에 반영됐음을 기록하세요.');
+ }
+ if(bridge.has('cash')&&p.debt>0&&(!own(p,'dw')||!own(p,'kd'))){
+  issue('BRIDGE_DEBT','bridge.debt','이자부부채를 별도로 차감하는 구조의 dw와 kd를 적으세요.');
+ }
+ for(const [k,row] of bridge){
+  if(engineKey(k,{explicit_years:10,project:true}))issue('BRIDGE_RESERVED','bridge.'+k,'엔진 입력용 key와 구분되는 브릿지 이름을 사용하세요.');
+  if(own(BRIDGE_SIGNS,k)&&row[3]!==BRIDGE_SIGNS[k])issue('BRIDGE_SIGN','bridge.'+k,'표준 행의 부호를 바로잡으세요.');
+ }
+ for(const k of Object.keys(facts)){
+  if(!own(p,k))issue('FACT_KEY','quality.facts.'+k,'정의된 입력값 또는 브릿지 행을 참조하세요.');
+ }
+ for(const k of Object.keys(p)){
+  const f=facts[k], at='quality.facts.'+k;
+  const row=bridge.get(k);
+  const raw=(row||inputs.get(k))[2];
+  if(!obj(f)||!['verified','estimated','not_applicable','unknown'].includes(f.status)){
+   issue('FACT_STATUS',at,'verified, estimated, not_applicable, unknown 중 상태를 명시하세요.');continue;
+  }
+  if(!ref(f.ref)||!note(f.at))issue('FACT_REF',at,'출처 또는 가정표 ID와 원문 위치나 산식 위치를 적으세요.');
+  if(f.status==='verified'){
+   if(!num(raw)||FORECAST.test(k)&&!(k==='q4'&&raw===0)||raw===0&&!note(f.reason)){
+    issue('FACT_VERIFIED',at,'확인한 사실값을 적고 0의 근거를 밝히세요. 전망은 estimated로 기록하세요.');
+   }
+   continue;
+  }
+  if(f.status==='not_applicable'){
+   if(raw!==0||!note(f.reason)||!row)issue('FACT_NA',at,'비적용이 확인된 브릿지 0과 그 이유를 적으세요.');
+   if(f.handled_by!==undefined&&(!own(p,f.handled_by)||f.handled_by===k||k==='mi'&&f.handled_by!=='nci')){
+    issue('FACT_HANDLING',at,'금액을 대신 처리한 실제 입력값을 참조하세요.');
+   }
+   continue;
+  }
+  const unknown=f.status==='unknown';
+  if(unknown&&(raw!==null||!note(f.reason)||!num(f.anchor)||!note(f.anchor_reason))){
+   issue('FACT_UNKNOWN',at,'행의 금액은 null로 두고 탐색 결과, 조건부 기준점과 그 근거를 적으세요.');continue;
+  }
+  if(!unknown&&!num(raw)){issue('FACT_VALUE',at,'추정의 채택값을 유한한 숫자로 적으세요.');continue;}
+  if(!['immaterial','material','undetermined'].includes(f.importance)||!note(f.impact_reason)){
+   issue('FACT_IMPORTANCE',at,'지분·주당가치, 가격 대비 결론 또는 자본 부족에 대한 중요도와 이유를 적으세요.');continue;
+  }
+  if(!rangePair(f.range)){
+   if(unknown||f.range!==undefined||f.importance!=='immaterial'||!note(f.range_reason)){
+    issue('FACT_RANGE',at,'근거 있는 유한한 영향 범위를 제시하세요. 중요하지 않은 점 추정은 범위를 특정하기 어려운 이유를 적으세요.');
+   }else if(latest(s)&&CORE_RANGE.test(k)){
+    issue('FACT_CORE_RANGE',at,'성장률·이익률·투하자본·베타 등 핵심 입력은 범위를 생략할 수 없습니다. 근거 있는 유한한 영향 범위를 제시하세요.');
+   }else issue('FACT_ESTIMATE',at,f.range_reason+' 근거 '+f.ref+' · '+f.at,'WARN');
+   continue;
+  }
+  if(p[k]<f.range[0]||p[k]>f.range[1]){
+   issue('FACT_RANGE',at,'채택값이나 조건부 기준점이 영향 범위 안에 있어야 합니다.');continue;
+  }
+  impacts.push({key:k,status:f.status,range:f.range,anchor:p[k],reason:f.reason,anchor_reason:f.anchor_reason,ref:f.ref,at:f.at,importance:f.importance,declared:f.importance,impact_reason:f.impact_reason});
+ }
+ if(p.nci>0&&(p.mi!==0||facts.mi?.handled_by!=='nci')){
+  issue('BRIDGE_NCI','quality.facts.mi','mi는 0으로 두고 비지배지분을 nci에서 처리했다고 적으세요.');
+ }
+ return impacts;
+}
+
+function validateScenarios(s,p,ref,issue){
+ const S=s.scenarios,A=s.analysis, path='analysis.probability';
+ const M=A.probability;
+ const names=new Set(), ids=new Set(), whens=new Set();
+ const links=new Set(arr(s.sections).flatMap(x=>arr(x.link).flatMap(r=>String(r?.[1]??'').split(/[,\s]+/))));
+ const catalysts=new Map(arr(s.catalysts).map(c=>[c[0],c]));
+ if(catalysts.size!==arr(s.catalysts).length)issue('CATALYST_ID','catalysts','촉매 ID를 고유하게 적으세요.');
+ if(S.length<3)issue('SCENARIO_COUNT','scenarios','비관·기본·낙관 경로를 적으세요.');
+ if(S[0]?.id!=='bear'||S.at(-1)?.id!=='bull'||!S.some(x=>x.id==='base'))issue('SCENARIO_ORDER','scenarios','첫 경로는 bear, 마지막은 bull로 두고 기본 경로 base를 적으세요.');
+ for(const [i,x] of S.entries()){
+  const at='scenarios['+i+']';
+  if(!idOK(x.id)||ids.has(x.id)||!note(x.name)||names.has(x.name)||!note(x.when)||whens.has(x.when?.trim())||!note(x.story)||!obj(x.set)){
+   issue('SCENARIO_DEF',at,'고유 ID·이름·경제적 상태와 경로 설명, set 맵을 적으세요.');
+  }
+  ids.add(x.id);names.add(x.name);whens.add(x.when?.trim());
+  if(x.def!==undefined)issue('SCENARIO_LEGACY',at+'.def','1.8 이상에서는 경제적 경로 또는 analysis.probability의 사건 상태를 사용하세요.');
+  if(i===0&&!note(x.long_run))issue('SCENARIO_DOWNSIDE',at+'.long_run','장기 가치 결정 요인의 악화, 이미 반영한 효과 또는 영향이 작은 이유를 적으세요.');
+  for(const [k,v] of Object.entries(x.set||{})){
+   if(!own(p,k)||!num(v)){
+    issue('SCENARIO_NUMBER',at+'.set.'+k,'정의된 입력값과 유한한 숫자를 적으세요.');continue;
+   }
+   if(v===p[k])continue;
+   if(x.id==='base')issue('SCENARIO_BASE',at+'.set.'+k,'기본 경로는 입력 기본값과 같아야 합니다.');
+   const b=x.basis?.[k];
+   if(!ref(b?.ref)||!links.has(k))issue('SCENARIO_BASIS',at+'.basis.'+k,'변경값의 출처·가정표 ID와 해당 장의 입력값 연결을 적으세요.');
+   if(b?.catalyst!==undefined){
+    const c=catalysts.get(b.catalyst);
+    if(!c||/괴리/.test(c[1])||!(/가치\s*변화|역촉매/.test(c[1])))issue('SCENARIO_CATALYST',at+'.basis.'+k,'가치 변화형 촉매나 역촉매 ID를 연결하세요.');
+   }
+  }
+ }
+ const has=S.some(x=>own(x,'prob'));
+ if(s.template_version===VER&&(!has||M?.mode==='omitted')){
+  issue('PROBABILITY_REQUIRED',path,'전체 보고서의 모든 시나리오에 확률을 적고 direct 또는 events의 근거를 기록하세요.');
+  return;
+ }
+ if(!obj(M)){issue('PROBABILITY_BASIS',path,'확률의 모드와 판단 근거를 적으세요.');return;}
+ if(!has){
+  if(M.mode!=='omitted'||!note(M.reason))issue('PROBABILITY_OMIT',path,'모든 prob를 생략한 사유를 기록하세요.');
+  if(own(A,'prob_alt'))issue('PROBABILITY_ALT','analysis.prob_alt','확률을 생략할 때 대안 확률도 지우세요.');
+  issue('PROBABILITY_OMIT',path,'확률 생략. 가중값·확률 민감도·혼합 분포는 N/A입니다.','INFO');
+  return;
+ }
+ const v=S.map(x=>x.prob);
+ if(!validProb(v))issue('PROBABILITY_VECTOR','scenarios.*.prob','모든 상태에 0~100의 유한한 확률을 적고 합을 100으로 맞추세요.');
+ if(!note(M.horizon)||!note(M.reason)||!ref(M.ref))issue('PROBABILITY_BASIS',path,'시간 범위, 확률 판단과 대표값 검토 근거 및 출처를 적으세요.');
+ if(M.mode==='direct'){
+  if(!note(M.partition))issue('PROBABILITY_PARTITION',path+'.partition','상태가 서로 배타적이고 주요 경로를 포괄하는 이유를 적으세요.');
+  if(latest(s)){
+   validateReference(s,issue);
+   if(obj(M.reference)&&M.reference.unavailable===undefined&&!ref(M.reference.ref))issue('PROBABILITY_REFERENCE',path+'.reference.ref','출처 목록이나 가정표에 있는 ID를 적으세요.');
+  }
+ }else if(M.mode==='events'){
+  validateEvents(S,M,v,catalysts,ref,issue);
+  if(arr(M.events).some(e=>e?.band!==undefined)&&
+     (s.mos?.downside?.omitted_risk||Object.values(s.quality.facts??{}).some(f=>f?.status==='unknown'&&f.importance!=='immaterial'))){
+   issue('PROBABILITY_UNCOVERED_RISK',path,s.template_version===VER?
+    '중요한 미확인 위험이 있으면 사건별 대표값 대신 적용 조건을 밝힌 직접 상태 확률을 검토하세요.':
+    '대표값을 쓰기 전에 중요한 미확인 위험을 해소하세요. 경로와 범위는 확률을 생략하고 제시할 수 있습니다.');
+  }
+ }else issue('PROBABILITY_MODE',path+'.mode','확률을 사용하면 direct 또는 events를 고르세요.');
+ if(A.prob_alt===undefined){
+  if(!note(M.alternatives_reason))issue('PROBABILITY_ALT',path+'.alternatives_reason','대안 확률을 산출하지 않은 이유를 적으세요.');
+ }else if(!Array.isArray(A.prob_alt)||!A.prob_alt.length||!Array.isArray(M.alt_refs)||M.alt_refs.length!==A.prob_alt.length||A.prob_alt.some((w,i)=>!Array.isArray(w)||w.length!==S.length||!validProb(w)||!ref(M.alt_refs[i]))){
+  issue('PROBABILITY_ALT','analysis.prob_alt','동일 시나리오 순서의 완전한 확률 벡터(합 100)와 각각의 근거를 적으세요.');
+ }
+}
+
+function validateEvents(S,M,v,catalysts,ref,issue){
+ const at='analysis.probability';
+ if(!Array.isArray(M.events)||!M.events.length||!obj(M.states)||!['independent','joint'].includes(M.dependence)||!note(M.dependence_reason)){
+  issue('EVENT_MODEL',at,'사건, 상태 조합, 의존 모형과 그 근거를 적으세요.');return;
+ }
+ const events=new Map();
+ for(const e of M.events){
+  const p=e?.band!==undefined?REPRESENTATIVE[e.band]:e?.prob;
+  const c=catalysts.get(e?.id);
+  if(!c||!/가치\s*변화|역촉매/.test(c[1])||/판단\s*불가/.test(c[5])||events.has(e.id)||!num(p)||p<0||p>100||!ref(e.ref)||!note(e.reason)||e.band!==undefined&&(!own(REPRESENTATIVE,e.band)||e.prob!==undefined)){
+   issue('EVENT_PROBABILITY',at+'.events','가치 변화형 사건의 고유 ID, 근거 있는 구간 또는 확률과 출처를 적으세요.');return;
+  }
+  events.set(e.id,p);
+ }
+ const seen=new Set(), marginals=new Map([...events.keys()].map(k=>[k,0]));
+ for(const [i,x] of S.entries()){
+  const ids=M.states[x.id];
+  if(!Array.isArray(ids)||ids.some(k=>!events.has(k))||new Set(ids).size!==ids.length){
+   issue('EVENT_STATE',at+'.states.'+x.id,'실현되는 사건의 고유 ID 배열을 적으세요. 미실현만 있는 상태는 []입니다.');continue;
+  }
+  const mask=[...events.keys()].map(k=>ids.includes(k)?'1':'0').join('');
+  if(seen.has(mask))issue('EVENT_DUPLICATE',at+'.states.'+x.id,'동일한 사건 조합을 한 번만 사용하세요.');
+  seen.add(mask);
+  for(const k of ids)marginals.set(k,marginals.get(k)+v[i]);
+  if(M.dependence==='independent'){
+   const joint=[...events].reduce((a,[k,p])=>a*(ids.includes(k)?p/100:1-p/100),100);
+   if(!same(joint,v[i]))issue('EVENT_JOINT',at+'.states.'+x.id,'독립 사건의 실현·미실현 확률을 곱한 값 '+F(joint,6)+'%를 사용하세요.');
+  }
+ }
+ if(seen.size!==2**events.size||Object.keys(M.states).some(id=>!S.some(x=>x.id===id))){
+  issue('EVENT_COVERAGE',at+'.states','사건 조합 전체를 한 번씩 명시하세요. 불가능한 조합도 0%로 기록할 수 있습니다.');
+ }
+ for(const [k,p] of events)if(!same(marginals.get(k),p))issue('EVENT_MARGINAL',at+'.events.'+k,'이 사건이 실현되는 상태의 확률 합을 사건 확률과 맞추세요.');
+}
+
+function historyRows(h,at,ref,issue){
+ if(!obj(h)||!Array.isArray(h.years)||!h.years.length||!h.years.every((y,i)=>Number.isInteger(y)&&y>1900&&(i===0||y>h.years[i-1]))||
+    ![h.rev,h.op,h.basis].every(a=>Array.isArray(a)&&a.length===h.years.length)||!obj(h.groups)){
+  issue('HISTORY_SHAPE',at,'같은 길이의 years·rev·op·basis, 증가하는 연도 및 비교 그룹을 적으세요.');return [];
+ }
+ for(const [k,g] of Object.entries(h.groups)){
+  if(!obj(g)||!note(g.scope)||!note(g.definition)||!ref(g.ref))issue('HISTORY_GROUP',at+'.groups.'+k,'회계 및 사업 범위, 계정 정의와 출처를 적으세요.');
+ }
+ return h.years.map((year,i)=>{
+  const b=h.basis[i], rev=h.rev[i], op=h.op[i];
+  const validValue=b?.status==='unknown'?rev===null&&op===null&&note(b.reason):num(rev)&&rev>0&&num(op);
+  if(!obj(b)||!own(h.groups,b.group)||!['actual','restated','estimated','annualized','proxy','unknown'].includes(b.status)||
+     !Number.isInteger(b.months)||b.months<1||b.months>12||!ref(b.ref)||!validValue){
+   issue('HISTORY_ROW',at+'.basis['+i+']','기간(개월), 그룹, 자료 상태, 출처와 매출·영업이익을 적으세요. 미확인 연도는 null과 사유를 씁니다.');
+   return {year};
+  }
+  if(['restated','proxy','annualized','estimated'].includes(b.status)&&!note(b.reason)){
+   issue('HISTORY_ADJUSTMENT',at+'.basis['+i+'].reason','재작성·대용·연환산·추정의 산식과 원래 범위를 적으세요.');
+  }
+  return {...b,year,rev,op,groupDefinition:h.groups[b.group]};
+ });
+}
+const comparable=(r,group)=>r.group===group&&r.months===12&&['actual','restated'].includes(r.status)&&num(r.rev)&&num(r.op);
+function moatMetrics(rows,group,wacc){
+ if(!rows.length||!rows.every(r=>comparable(r,group)))return null;
+ const ratios=[];
+ for(const r of rows){
+  const def=r.groupDefinition?.roic;
+  if(!num(r.nopat)||!num(r.ic_close)||r.ic_close<=0||
+     (def==='average_operating'?(!num(r.ic_open)||r.ic_open<=0):def!=='ending_operating'))return null;
+  const capital=def==='average_operating'?(r.ic_open+r.ic_close)/2:r.ic_close;
+  ratios.push({year:r.year,margin:r.op/r.rev*100,roic:r.nopat/capital*100,capital,wacc,loss:r.op<0});
+ }
+ return {years:ratios.length,margin_avg:ratios.reduce((a,r)=>a+r.margin,0)/ratios.length,
+  roic_years:ratios.filter(r=>r.roic-wacc>1e-8).length,loss_years:ratios.filter(r=>r.loss).length,rows:ratios};
+}
+function validateHistory(s,ref,issue){
+ const A=s.analysis??{}, mo=A.moat, H=A.history;
+ const out={benchmarks:{}};
+ const rows=H===undefined?[]:historyRows(H,'analysis.history',ref,issue);
+ const at='analysis.moat';
+ const judgments=['none','narrow','wide','deferred'];
+ if(!obj(mo)||!judgments.includes(mo.judgment)||!['none','candidate','confirmed'].includes(mo.narrative)){
+  issue('MOAT_JUDGMENT',at,'해자 판단(none, narrow, wide, deferred)과 내러티브 근거 상태를 적으세요.');return out;
+ }
+ const proof=mo.evidence, deferred=mo.judgment==='deferred';
+ const validity=moatEvidence(proof,mo,rows,s,ref,issue);
+ Object.assign(out,validity);
+ if(deferred&&!note(mo.reason))issue('MOAT_DEFERRED',at+'.reason','해자 검증을 유보하는 이유를 적으세요.');
+ if(!out.recent){
+  if(!deferred||['years','margin_avg','roic_years','loss_years','confirm','peer'].some(k=>own(mo,k))){
+   issue('MOAT_UNVERIFIED',at,'비교 가능한 최근 5개년 증거를 보완하거나 판단을 유보하고 미검증 집계를 지우세요.');
+  }else{
+   issue('MOAT_DEFERRED',at,mo.reason||'해자 지표는 검증 유보입니다.','INFO');
+   const v=mo.scope_review;
+   if(latest(s)&&v===undefined){
+    issue('MOAT_DEFERRED_SCOPE',at+'.scope_review','유보하기 전에 해자가 있다고 볼 사업(법인·부문)만의 연속 자료를 찾았는지 기록하세요. 비교 가능한 자료가 있으면 evidence.history로 검증합니다.','WARN');
+   }else if(latest(s)&&(!obj(v)||!note(v.scope)||!['unavailable','not_comparable','none'].includes(v.result)||!note(v.reason)||v.result!=='none'&&!ref(v.ref))){
+    issue('MOAT_DEFERRED_SCOPE',at+'.scope_review','검토한 사업 범위(scope), 결과(unavailable, not_comparable, none), 이유(reason)와 확인한 자료의 출처(ref)를 적으세요.');
+   }
+  }
+ }else{
+  reconcileMetrics(out.recent,mo,at,issue);
+  if(mo.peer!==undefined&&(!num(out.peer)||!num(mo.peer)||Math.abs(mo.peer-out.peer)>0.005)){
+   issue('MOAT_PEERS',at+'.peer','비교 기간에 맞는 국내 동종 기업 두 곳의 평균과 대조하세요.');
+  }
+  const needPeer=mo.narrative!=='none'&&!num(out.peer)&&!note(proof?.peer_reason);
+  if(needPeer)issue('MOAT_PEERS',at+'.evidence.peers','같은 기간의 국내 동종 기업 자료 또는 대체 사유를 적으세요.');
+  const compareTo=out.peer??mo.industry;
+  if(!num(compareTo))issue('MOAT_REFERENCE',at,'동종 기업 평균이나 업종 이익률 기준값을 적으세요.');
+  const ten=mo.narrative!=='none'&&out.recent.roic_years>=4&&out.recent.loss_years===0&&out.recent.margin_avg>=compareTo;
+  const c=mo.confirm, young=obj(c)&&c.unavailable!==undefined;
+  let lifetime=null;
+  if(young){
+   const first=out.span?.first;
+   if(!latest(s)||!note(c.unavailable)||!Number.isInteger(c.since)||!ref(c.ref)||!out.span||out.long||c.since<proof.end-9||first>c.since+1){
+    issue('MOAT_CONFIRM',at+'.confirm','10년 확인을 하지 않으려면 법인이 설립(분할 신설 포함)된 연도(since)가 종료 연도에서 9년 이내이고, 설립 이후의 12개월 실적이 5년 이상 빠짐없이 증거에 있어야 합니다. 사유(unavailable)와 설립을 확인한 출처(ref)를 적으세요.');
+   }else{
+    lifetime=out.span;
+    if(lifetime.years>5)reconcileMetrics(lifetime,c,at+'.confirm',issue,false);
+    // 뺀 해를 넣으면 재검증의 요건이 깨지는 경우를 알린다. 판정은 뺀 값으로 하되 갈리는 지점임을 숨기지 않는다 (가이드라인 4.7절).
+    const A=out.allSpan;
+    if(A&&(A.roic_years<=A.years/2||A.loss_years>=2)&&!(lifetime.roic_years<=lifetime.years/2||lifetime.loss_years>=2)){
+     issue('MOAT_INCLUSION',at+'.excluded','외부 충격으로 뺀 해를 넣으면 설립 이후 '+A.years+'개년 가운데 자본비용을 넘은 해가 '+A.roic_years+'개, 영업적자가 '+A.loss_years+'개여서 재검증의 요건에 못 미칩니다. 뺀 해의 근거에 따라 판단이 갈리는 지점입니다.','WARN');
+    }
+   }
+  }else if(c!==undefined){
+   if(!out.long)issue('MOAT_CONFIRM',at+'.confirm','최근 10개년의 비교 가능한 확인 자료를 적으세요.');
+   else reconcileMetrics(out.long,c,at+'.confirm',issue,false);
+  }
+  const wide=lifetime||(out.long&&c&&!young?out.long:null);
+  if(ten&&!wide&&!deferred)issue('MOAT_CONFIRM',at,'세 지표가 모두 유리합니다. 10년 증거 및 집계를 제시하거나 판단을 유보하세요. 설립 10년이 안 된 법인은 confirm.unavailable로 설립 이후 전체 연도를 씁니다.');
+  if(mo.judgment==='wide'){
+   const {long,peer_years,peer_span}=out;
+   if(!long||long.roic_years<8||long.loss_years!==0||peer_span<5||peer_years<peer_span*0.8||mo.confirm?.peer_years!==peer_years||
+      mo.confirm?.peer_span!==peer_span||mo.narrative!=='confirmed'){
+    issue('MOAT_WIDE',at+'.confirm','넓음의 장기 실적, 동종 기업 대조 및 확인된 원천 요건을 확인하세요.');
+   }
+  }
+  if(mo.narrative==='none'&&!['none','deferred'].includes(mo.judgment))issue('MOAT_NARRATIVE',at,'해자의 작동 경로와 근거를 기록하거나 판단을 수정하세요.');
+  if(mo.judgment==='narrow'&&mo.narrative==='candidate'&&(!ten||!wide||wide.roic_years<=wide.years/2||wide.loss_years>=2)){
+   issue('MOAT_CANDIDATE',at,'후보만으로 좁음을 판단하려면 5년 지표와 10년 재검증의 요건을 충족해야 합니다.');
+  }
+ }
+ for(const [id,b] of Object.entries(H?.benchmarks??{})){
+  const value=historyBenchmark(b,rows,mo.excluded??[],ref);
+  if(!value)issue('HISTORY_BENCHMARK','analysis.history.benchmarks.'+id,'같은 그룹의 연속 전체연도(제외 연도 명시), 산식과 출처를 적으세요. 대용값은 범위와 이유가 필요합니다.');
+  else out.benchmarks[id]=value;
+ }
+ if(!isBrief(s)){
+  if(!rows.length&&!note(A.history_note))issue('HISTORY_REQUIRED','analysis.history','과거 재무 자료 또는 자료를 확인할 수 없는 이유를 적으세요.');
+  if(rows.length&&(!note(H.base_group)||!own(H.groups,H.base_group)))issue('HISTORY_BASE_GROUP','analysis.history.base_group','기준 사업 범위의 비교 그룹을 지정하세요.');
+  const R=A.reverse_dcf;
+  if(R?.judge!==false||R?.benchmark!==undefined){
+   const b=out.benchmarks[R?.benchmark_id];
+   const kind=/^m(?:n|\d+)$/.test(R?.var)?'margin':/^g(?:r|\d+)$/.test(R?.var)?'growth':null;
+   if(!b||!num(R.benchmark)||Math.abs(R.benchmark-b.value)>0.005||
+      b.group!==H?.base_group||kind&&b.kind!==kind){
+    issue('HISTORY_REVERSE','analysis.reverse_dcf.benchmark_id','역산의 비교 기준은 기준 사업 범위의 같은 지표와 맞추세요. 자료 부족 시 판정을 끄고 이유를 적으세요.');
+   }else if(b.proxy&&R.judge!==false)issue('HISTORY_PROXY','analysis.reverse_dcf.judge','대용 기준값의 자동 판정을 끄고 범위와 사유를 표시하세요.');
+  }
+  for(const [k,f] of Object.entries(s.quality?.facts??{})){
+   if(f?.history!==undefined&&(!own(out.benchmarks,f.history)||out.benchmarks[f.history].group!==H?.base_group)){
+    issue('HISTORY_INPUT','quality.facts.'+k+'.history','같은 사업·회계 범위에서 검증한 과거 기준값 ID를 사용하세요.');
+   }
+  }
+  for(const [k,kind] of [['mn','margin'],['gr','growth']]){
+   const f=s.quality?.facts?.[k];
+   if(f?.history===undefined?!note(f?.history_reason):out.benchmarks[f.history]?.kind!==kind){
+    issue('HISTORY_BASIS','quality.facts.'+k,'입력에 맞는 과거 기준값 ID 또는 그 기준값을 확인·적용할 수 없는 이유를 적으세요.');
+   }
+  }
+ }
+ return out;
+}
+
+function reconcileMetrics(metrics,claims,path,issue,margin=true){
+ for(const k of ['years','roic_years','loss_years',...(margin||claims?.margin_avg!==undefined?['margin_avg']:[])]){
+  if(!num(claims?.[k])||Math.abs(claims[k]-metrics[k])>(k==='margin_avg'?0.005:0)){
+   issue('MOAT_AGGREGATE',path+'.'+k,'연도별 증거에서 다시 계산한 값 '+F(metrics[k],k==='margin_avg'?4:0)+'과 맞추세요.');
+  }
+ }
+}
+
+function moatEvidence(proof,mo,rows,s,ref,issue){
+ const at='analysis.moat.evidence';
+ if(proof===undefined)return {};
+ if(!obj(proof)||!note(proof.group)||!Number.isInteger(proof.end)||!ref(proof.ref)||
+    ![proof.rf,proof.beta_u,proof.erp].every(num)||proof.beta_u<0){
+  issue('MOAT_EVIDENCE',at,'비교 그룹, 종료 연도, 무위험이자율·업종 비레버드 베타·ERP와 출처를 적으세요.');return {};
+ }
+ if(proof.history!==undefined)rows=historyRows(proof.history,at+'.history',ref,issue);
+ const years=mo.excluded??[], excluded=new Set(arr(years));
+ if(!Array.isArray(years)||years.length!==excluded.size||
+    [...excluded].some(y=>!Number.isInteger(y)||!rows.some(r=>r.year===y)||y>proof.end||!ref(proof.exclusions?.[y]?.ref)||!note(proof.exclusions?.[y]?.reason))){
+  issue('MOAT_EXCLUSION',at+'.exclusions','제외 연도마다 비교 자료, 외부 충격 사유와 출처를 적으세요.');
+ }
+ if(rows.some(r=>r.year>proof.end&&comparable(r,proof.group))&&!note(proof.end_reason)){
+  issue('MOAT_PERIOD',at+'.end','더 최근의 비교 가능 연도를 사용하거나 빠진 이유를 적으세요.');
+ }
+ const available=rows.filter(r=>r.year<=proof.end);
+ const wacc=proof.rf+proof.beta_u*proof.erp;
+ const continuous=(a,skip=new Set())=>a.length&&a.length+[...skip].filter(y=>y>=a[0].year&&y<=proof.end).length===proof.end-a[0].year+1;
+ const included=available.slice(-5);
+ const five=available.filter(r=>!excluded.has(r.year)).slice(-5);
+ const recent=five.length===5&&continuous(five,excluded)?moatMetrics(five,proof.group,wacc):null;
+ const unadjusted=included.length===5&&continuous(included)?moatMetrics(included,proof.group,wacc):null;
+ if(recent&&excluded.size&&!unadjusted)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 최근 5개년의 세 지표도 대조하세요.');
+ const decade=available.filter(r=>r.year>proof.end-10);
+ const long=decade.length===10&&continuous(decade)?moatMetrics(decade.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ const allLong=long&&excluded.size?moatMetrics(decade,proof.group,wacc):null;
+ // 설립(분할 신설 포함) 뒤 12개월 사업연도가 10개에 못 미치는 법인은 설립 이후의 연도 전부로 본다 (가이드라인 4.7절).
+ const since=obj(mo.confirm)&&mo.confirm.unavailable!==undefined?mo.confirm.since:undefined;
+ const lifetime=Number.isInteger(since)?available.filter(r=>r.year>=since&&comparable(r,proof.group)):[];
+ const span=lifetime.length>=5&&continuous(lifetime)?moatMetrics(lifetime.filter(r=>!excluded.has(r.year)),proof.group,wacc):null;
+ if(span){span.first=lifetime[0].year;span.total=lifetime.length;}
+ const allSpan=span&&span.total>span.years?moatMetrics(lifetime,proof.group,wacc):null;
+ if(span&&span.total>span.years&&!allSpan)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 설립 이후 전체 지표도 대조하세요.');
+ if(long&&excluded.size&&!allLong)issue('MOAT_INCLUSION',at,'외부 충격을 포함한 10개년 지표도 대조하세요.');
+ const peers=new Map();
+ const seen=new Set();
+ for(const peer of arr(proof.peers)){
+  const pAt=at+'.peers';
+  if(!obj(peer)||!note(peer.id)||seen.has(peer.id)||!ref(peer.ref)||!note(peer.scope)||!note(peer.reason)||
+     peer.months!==12||!['actual','restated'].includes(peer.status)||peer.definition!=='operating_margin'||
+     peer.status==='restated'&&!note(peer.adjustment)||
+     !Array.isArray(peer.years)||!Array.isArray(peer.margin)||peer.years.length!==peer.margin.length||
+     !peer.years.every((y,i)=>Number.isInteger(y)&&(i===0||y>peer.years[i-1]))||!peer.margin.every(num)){
+   issue('MOAT_PEER_SERIES',pAt,'동종 기업별 고유 ID, 같은 정의의 실제 연간 이익률과 범위, 근거를 적으세요.');continue;
+  }
+  seen.add(peer.id);
+  peers.set(peer.id,new Map(peer.years.map((y,i)=>[y,peer.margin[i]])));
+ }
+ const fullPeers=[...peers.values()].filter(series=>five.every(r=>series.has(r.year)));
+ const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const peer=recent&&(fullPeers.length>=2||fullPeers.length===1&&note(proof.peer_reason))?
+  av(fullPeers.map(series=>av(five.map(r=>series.get(r.year))))):null;
+ let peer_years=0,peer_span=0;
+ for(const row of long?.rows??[]){
+  const comparison=[...peers.values()].filter(series=>series.has(row.year)).map(series=>series.get(row.year));
+  if(comparison.length<2)continue;
+  peer_span++;
+  if(row.margin>av(comparison))peer_years++;
+ }
+ return {recent,unadjusted,long,allLong,span,allSpan,peer,peer_years,peer_span,wacc};
+}
+
+function historyBenchmark(b,rows,excluded,ref){
+ if(!obj(b)||!note(b.group)||!ref(b.ref)||!['margin','growth','other'].includes(b.kind))return null;
+ if(b.proxy===true){
+  if(!note(b.reason)||!rangePair(b.range)||!num(b.value)||b.value<b.range[0]||b.value>b.range[1])return null;
+  return {value:b.value,proxy:true,range:b.range,group:b.group,kind:b.kind,reason:b.reason};
+ }
+ if(!Array.isArray(b.years)||!b.years.length||!b.years.every((y,i)=>Number.isInteger(y)&&(i===0||y===b.years[i-1]+1)))return null;
+ const picked=b.years.map(y=>rows.find(r=>r.year===y));
+ if(!picked.every(r=>r&&comparable(r,b.group)))return null;
+ const kept=picked.filter(r=>!arr(excluded).includes(r.year));
+ if(b.kind==='margin'){
+  if(!kept.length)return null;
+  return {value:kept.reduce((a,r)=>a+r.op/r.rev*100,0)/kept.length,unadjusted:picked.reduce((a,r)=>a+r.op/r.rev*100,0)/picked.length,group:b.group,kind:b.kind,years:b.years};
+ }
+ if(b.kind==='growth'&&kept.length>=2){
+  const cagr=a=>((a.at(-1).rev/a[0].rev)**(1/(a.at(-1).year-a[0].year))-1)*100;
+  return {value:cagr(kept),unadjusted:cagr(picked),group:b.group,kind:b.kind,years:b.years};
+ }
+ return null;
+}
+
+function validate(s){
+ const issues=[];
+ const scope=isBrief(s)?'brief':'full';
+ const issue=(rule,path,message,severity='BLOCK')=>issues.push({rule,severity,path,message});
+ const finish=extra=>{
+  const e=issues.filter(x=>x.severity==='BLOCK').map(x=>x.path+' · '+x.message);
+  const w=issues.filter(x=>x.severity==='WARN').map(x=>x.path+' · '+x.message);
+  // 1.9: 중요한 미확인이 있거나 범위 안에서 결론이 달라질 때만 조건부다. 1.8은 작성자가 적은 중요도를 따른다.
+  const open=x=>latest(s)?x.conclusion_change||x.status==='unknown'&&x.importance!=='immaterial':x.importance!=='immaterial';
+  const status=e.length?'BLOCK':!modern(s)?'LEGACY':extra?.impacts?.some(open)?'CONDITIONAL':'PASS';
+  return {e,w,issues,status,scope,...extra};
+ };
+ if(!obj(s)){issue('SCHEMA','yaml','YAML 최상위에 보고서 맵을 적으세요.');return finish();}
+ if(!modern(s)){
+  const version=s.template_version;
+  if(!(version===undefined||['number','string'].includes(typeof version)&&/^1(?:\.[0-7])?$/.test(String(version)))){
+   issue('VERSION','template_version','지원하는 최신 스키마 '+VER+'을 사용하세요.');return finish();
+  }
+  try{
+   const c=validateShape(s);
+   for(const message of c.e)issue('LEGACY_SCHEMA','yaml',message);
+   for(const message of c.w)issue('LEGACY_WARNING','yaml',message,'WARN');
+  }catch{issue('LEGACY_SCHEMA','yaml','기존 형식의 맵, 배열 및 필수 항목을 확인하세요.');}
+  issue('LEGACY_VERSION','template_version','구버전·신규 검증 미적용','INFO');
+  return finish();
+ }
+ if(s.stage!==undefined&&scope!=='brief')issue('STAGE','stage','전체 보고서는 stage를 생략하고 간이 보고서에는 brief를 사용하세요.');
+ if(!obj(s.meta)||!note(s.meta.company)||!note(s.meta.written)||!/^\d{4}-\d{2}-\d{2}$/.test(s.meta.written)){
+  issue('META','meta','회사 이름과 YYYY-MM-DD 작성일을 적으세요.');
+ }
+ if(!Array.isArray(s.sections)||s.sections.length<(scope==='brief'?5:7)||scope==='brief'&&s.sections.length!==5||
+    s.sections.some((x,i)=>!obj(x)||!note(x.title)||!x.title.startsWith((i+1)+'.')||!Array.isArray(x.blocks)||!x.blocks.length||!x.blocks.every(obj))){
+  issue('SECTIONS','sections','순서대로 번호가 붙은 필수 장과 각 장의 본문 블록을 적으세요.');
+ }
+ if(!Array.isArray(s.sources)||!s.sources.length||!s.sources.every(note))issue('SOURCES','sources','확인한 원자료와 위치를 추적할 수 있도록 출처 목록을 적으세요.');
+ if(!arr(s.conclusion?.text).length||!arr(s.conclusion.text).every(note))issue('CONCLUSION','conclusion.text','분석 범위에 맞는 결론을 적으세요.');
+ if(s.summary!==undefined&&(!Array.isArray(s.summary)||!s.summary.every(note)))issue('SUMMARY','summary','핵심 요약을 문장 배열로 적으세요.');
+ if(s.headline!==undefined&&(!Array.isArray(s.headline)||!s.headline.every(x=>Array.isArray(x)&&x.length>=2&&note(x[0])&&note(x[1])))){
+  issue('HEADLINE','headline','표지 카드를 [이름, 값, 보조 설명]의 문자열 배열로 적으세요.');
+ }
+ if(s.assumptions!==undefined&&(!Array.isArray(s.assumptions)||!s.assumptions.every(a=>Array.isArray(a)&&a.length>=5&&idOK(a[0])&&note(a[3])))){
+  issue('ASSUMPTIONS','assumptions','가정표에 [ID, 이름, 값, 근거, 등급]을 적으세요.');
+ }
+ if(!obj(s.quality))issue('QUALITY','quality','현행 검증에 필요한 근거 맵을 적으세요.');
+ if(['pass','validation','verification'].some(k=>own(s,k))||['pass','status','result'].some(k=>obj(s.quality)&&own(s.quality,k))){
+  issue('SELF_CERTIFICATION','quality','YAML에는 근거만 적으세요. 발행 판정은 검사기가 생성합니다.');
+ }
+ if(!obj(s.analysis))issue('ANALYSIS','analysis','분석 근거 맵을 적으세요.');
+ if(issues.some(x=>x.severity==='BLOCK'))return finish();
+ const refs=new Set(s.sources.map((_,i)=>'S'+(i+1)));
+ for(const a of arr(s.assumptions))if(Array.isArray(a)&&idOK(a[0])&&note(a[3])){
+  if(refs.has(a[0]))issue('REFERENCE_ID','assumptions','출처와 가정표의 ID를 중복 없이 적으세요.');
+  refs.add(a[0]);
+ }
+ const ref=id=>refs.has(id);
+ const history=validateHistory(s,ref,issue);
+ if(scope==='brief'){
+  validateBriefPublication(s,issue);
+  return finish({history});
+ }
+ const judgment=s.analysis.moat?.judgment;
+ if(['none','deferred'].includes(judgment)&&!note(s.quality.full_request)){
+  issue('MOAT_GATE','quality.full_request','해자 없음 또는 판단 유보 상태의 전체 분석은 사용자의 명시 요청을 기록하세요.');
+ }
+ if(!obj(s.model)||Object.keys(s.model).some(k=>!['explicit_years','cyclical','project','project_fx'].includes(k))||
+    !Number.isInteger(s.model.explicit_years)||['cyclical','project','project_fx'].some(k=>s.model[k]!==undefined&&typeof s.model[k]!=='boolean')){
+  issue('MODEL','model','지원하는 FCFF 모형과 정수 예측 기간을 사용하세요. 부적합한 모형은 검증된 사업 분석의 간이 발행 사유에 기록하세요.');
+ }
+ if(!obj(s.inputs)||!Object.keys(s.inputs).length||!Object.values(s.inputs).every(g=>Array.isArray(g)||obj(g)&&Array.isArray(g.rows))||
+    !(Array.isArray(s.bridge)||obj(s.bridge)&&Array.isArray(s.bridge.rows)))issue('INPUTS','inputs / bridge','입력값 그룹과 브릿지에 기존 배열 형식의 행을 적으세요.');
+ if(!Array.isArray(s.scenarios)||!s.scenarios.every(x=>obj(x)&&obj(x.set)))issue('SCENARIOS','scenarios','시나리오 배열과 각 set 맵을 적으세요.');
+ if(issues.some(x=>x.severity==='BLOCK'))return finish({history});
+ let shape;
+ try{shape=validateShape(s);}catch{issue('SCHEMA','yaml','맵과 배열, 필수 계산 항목의 형식을 확인하세요.');return finish({history});}
+ const schemaPath=message=>message.match(/^[A-Za-z][A-Za-z._]*/)?.[0]??'yaml';
+ for(const message of shape.e)issue('SCHEMA',schemaPath(message),message);
+ for(const message of shape.w)issue('SCHEMA_NOTE',schemaPath(message),message,'WARN');
+ if(shape.e.length)return finish({history});
+ const p=flat(s);
+ if(!Number.isInteger(s.meta.base_year)||!Object.keys(p).every(idOK))issue('INPUT_KEYS','meta.base_year / inputs','정수 기준 연도와 올바른 입력값 ID를 적으세요.');
+ const impacts=validateFacts(s,p,ref,issue);
+ validateScenarios(s,p,ref,issue);
+ validateAnalysisSettings(s,p,ref,issue);
+ if(issues.some(x=>x.severity==='BLOCK'))return finish({history});
+ const branches=[['inputs',p],...s.scenarios.map(x=>['scenarios.'+x.id,{...p,...x.set}])];
+ if(s.price_state)branches.push(['price_state',{...p,...s.price_state}]);
+ for(const [path,params] of branches){
+  if(!engine(s,params))issue('DCF_INVALID',path,'유한한 계산 결과가 나오도록 자본비용, 성장률과 입력값의 유효 범위를 확인하세요.');
+ }
+ if(latest(s)&&['none','deferred'].includes(judgment)&&!issues.some(x=>x.severity==='BLOCK')){
+  const mo=s.analysis.moat, r0=engine(s,p), state=judgment==='none'?'확인된 해자 없음':'판단 유보';
+  const bar=Math.max(num(mo.industry)?mo.industry:-Infinity,num(mo.peer)?mo.peer:-Infinity);
+  if(!(bar>0))issue('MOAT_REFERENCE','analysis.moat','해자 없음 또는 판단 유보 상태의 전체 평가에는 정상 이익률과 견줄 업종 또는 동종 기업의 영업이익률을 적으세요.');
+  else if(num(p.mn)&&p.mn>bar*1.5+1e-9){
+   issue('MOAT_MARGIN','inputs.mn','해자 판단이 "'+state+'"인데 정상 이익률 '+p.mn+'%가 업종·동종 값 '+bar+'%의 '+F(p.mn/bar,2)+'배입니다(기준 1.5배). 정상 이익률을 낮추거나 해자를 검증해 판단을 바꾸세요.');
+  }else{
+   // 이익률 한도는 기본 경로만 막는다. 다른 경로가 넘으면 알리기만 한다.
+   const over=s.scenarios.filter(x=>num(x.set?.mn)&&x.set.mn>bar*1.5+1e-9);
+   if(over.length)issue('MOAT_MARGIN_PATH','scenarios','해자 판단이 "'+state+'"인데 '+over.map(x=>(x.name||x.id)+' 경로의 정상 이익률 '+x.set.mn+'%').join(', ')+'가 업종·동종 값 '+bar+'%의 1.5배('+F(bar*1.5,2)+'%)를 넘습니다. 확인되지 않은 해자의 초과 이익률이 이 경로의 가치와 확률가중 가치에 들어 있습니다.','WARN');
+  }
+  // 투하자본이익률은 경로마다 그 경로의 안정기 자본비용과 견준다. 확률가중 가치에 들어가는 경로 어디에도 초과 수익을 두지 못한다.
+  if(num(p.roc)&&p.roc-r0.wT*100>0.05){
+   issue('MOAT_ROIC','inputs.roc','해자 판단이 "'+state+'"인데 안정기 투하자본이익률 '+p.roc+'%가 안정기 자본비용 '+F(r0.wT*100,2)+'%보다 높습니다. 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
+  }else s.scenarios.forEach((x,i)=>{
+   const q={...p,...x.set}, r=engine(s,q);
+   if(r&&num(q.roc)&&q.roc-r.wT*100>0.05){
+    issue('MOAT_ROIC','scenarios['+i+'].set'+(num(x.set?.roc)?'.roc':''),'해자 판단이 "'+state+'"인데 '+(x.name||x.id)+' 경로의 안정기 투하자본이익률 '+q.roc+'%가 그 경로의 안정기 자본비용 '+F(r.wT*100,2)+'%보다 높습니다. 이 경로에서도 둘을 같게 두거나 해자를 검증해 판단을 바꾸세요.');
+   }
+  });
+  // 시뮬레이션의 표본도 같다. 투하자본이익률을 경로의 자본비용 위로 흔들지 못한다. 아래로만 움직이는 변동은 둔다.
+  // 할인율 입력의 변동으로 표본의 자본비용이 내려가는 경우는 보지 않는다 (가이드라인 11.3절의 한계).
+  const up=arr(s.analysis.monte_carlo?.vars).find(v=>Array.isArray(v)&&v[0]==='roc'&&num(v[2])&&v[2]>0);
+  if(up&&!issues.some(x=>x.rule==='MOAT_ROIC')){
+   const paths=mcMix(s)?s.scenarios.map(x=>[(x.name||x.id)+' 경로',{...p,...x.set}]):[['기본값',p]];
+   const over=paths.map(([name,q])=>[name,q,engine(s,q)]).find(([,q,r])=>r&&num(q.roc)&&q.roc+up[2]-r.wT*100>0.05);
+   if(over)issue('MOAT_ROIC','analysis.monte_carlo.vars','해자 판단이 "'+state+'"인데 시뮬레이션이 '+over[0]+'의 안정기 투하자본이익률을 '+F(over[1].roc+up[2],2)+'%까지 올려 안정기 자본비용 '+F(over[2].wT*100,2)+'%를 넘는 표본이 분포에 들어갑니다. 위쪽 편차를 없애거나 해자를 검증해 판단을 바꾸세요.');
+  }
+ }
+ for(const impact of impacts){
+  impact.results=[];
+  for(const [path,params] of branches){
+   if(path.startsWith('scenarios.')&&params[impact.key]!==p[impact.key]){
+    issue('FACT_SCENARIO_OVERRIDE',path+'.set.'+impact.key,'조건부 항목의 시나리오 값은 같은 영향 범위 안에 두세요.',
+     params[impact.key]<impact.range[0]||params[impact.key]>impact.range[1]?'BLOCK':'INFO');
+   }
+   const chosen=engine(s,params);
+   const ends=impact.range.map(v=>engine(s,{...params,[impact.key]:v}));
+   if(!chosen||ends.some(r=>!r)){
+    issue('FACT_IMPACT',path+'.'+impact.key,'유효하게 계산할 수 있는 범위를 정하고 한계와 근거를 설명하세요.');continue;
+   }
+   const outcomes=[chosen,...ends];
+   const changesSign=k=>new Set(outcomes.map(r=>r[k]>0)).size>1;
+   const priceConclusion=new Set(outcomes.map((r,i)=>r.vc>(impact.key==='px'?[params.px,...impact.range][i]:params.px))).size>1;
+   impact.results.push({path,amounts:[params[impact.key],...impact.range],
+    equity:outcomes.map(r=>r.eq),per_share:outcomes.map(r=>r.vc),price:params.px,
+    capital_shortfall_change:changesSign('eq'),price_conclusion_change:priceConclusion});
+  }
+  impact.conclusion_change=impact.results.some(x=>x.capital_shortfall_change||x.price_conclusion_change);
+  const own0=impact.results.find(x=>x.path==='inputs')?.per_share;
+  impact.width=own0?Math.max(...own0)-Math.min(...own0):null;
+  impact.width_ratio=own0&&own0[0]>0?impact.width/own0[0]:null;
+  if(impact.importance==='immaterial'&&impact.conclusion_change){
+   impact.importance='material';
+   if(!latest(s))issue('FACT_MATERIAL','quality.facts.'+impact.key,'범위 안에서 자본 부족 또는 가격 대비 결론이 달라져 조건부 가치로 표시합니다.','WARN');
+  }
+  issue('FACT_RANGE','quality.facts.'+impact.key,'채택값과 범위 양 끝에서 지분·주당가치 영향을 계산했습니다. 다른 가정은 경로별로 고정합니다.','WARN');
+ }
+ if(latest(s)&&!issues.some(x=>x.severity==='BLOCK'))conditionNotes(s,impacts,issue);
+ if(issues.some(x=>x.severity==='BLOCK'))return finish({history});
+ for(const message of warnings(s,p,engine(s,p)))issue('DCF_WARNING','inputs',message,'WARN');
+ const scenarioValues=scen(s,p);
+ if(s.template_version===VER&&!num(wavg(s,scenarioValues,Object.fromEntries(s.scenarios.map(x=>[x.id,x.prob]))))){
+  issue('PROBABILITY_VALUE','scenarios','확률가중 주당가치가 유한하도록 시나리오의 값과 단위를 확인하세요.');
+  return finish({history});
+ }
+ const distribution=mcRun(s,p,s.analysis.monte_carlo?.seed);
+ if(distribution?.invalid)issue('MC_SAMPLES','analysis.monte_carlo','무효 표본 '+distribution.invalid+'개가 생겨 분포를 산출하지 않습니다. 입력 범위를 확인하세요.',latest(s)?'BLOCK':'WARN');
+ else if(!distribution)issue('MC_OMIT','analysis.monte_carlo',s.mos?.downside?.omitted_risk||s.analysis.mc_note||'분포를 산출하지 않습니다.','INFO');
+ return finish({history,impacts,distribution:distribution?.invalid?null:distribution,
+  downside:downside(s,p,distribution,scenarioValues)});
+}
+
+// 1.9의 조건부 사유와 중요도 대조. 중요도는 작성자가 적은 값(declared)과 기본 경로의 주당가치 폭을 견준다.
+function conditionNotes(s,impacts,issue){
+ const names=lab(s), name=k=>names[k]?.[1]??k;
+ const route=id=>id==='inputs'?'기본값':id==='price_state'?'가격 반영 상태':s.scenarios.find(x=>'scenarios.'+x.id===id)?.name??id;
+ const flips=impacts.filter(x=>x.conclusion_change).map(x=>name(x.key)+'('+
+  [...new Set(x.results.filter(r=>r.capital_shortfall_change||r.price_conclusion_change).map(r=>route(r.path)))].join('·')+')');
+ if(flips.length)issue('FACT_CONDITIONAL','quality.facts','범위 안에서 가격 대비 결론이나 자본 부족 여부가 달라지는 입력이 있어 조건부 가치로 표시합니다: '+flips.join(', '),'WARN');
+ const unknowns=impacts.filter(x=>x.status==='unknown'&&x.declared!=='immaterial').map(x=>name(x.key));
+ if(unknowns.length)issue('FACT_CONDITIONAL','quality.facts','중요한 미확인 항목이 있어 조건부 가치로 표시합니다: '+unknowns.join(', '),'WARN');
+ const sized=impacts.filter(x=>num(x.width)), pct=x=>num(x.width_ratio)?F(x.width_ratio*100,1)+'%':W(x.width);
+ const heavy=sized.filter(x=>x.declared!=='immaterial').map(x=>x.width).sort((a,b)=>a-b);
+ const light=sized.filter(x=>x.declared==='immaterial').sort((a,b)=>b.width-a.width);
+ if(heavy.length){
+  const mid=(heavy[Math.floor((heavy.length-1)/2)]+heavy[Math.ceil((heavy.length-1)/2)])/2;
+  const odd=light.filter(x=>x.width>mid*(1+1e-9));
+  if(odd.length)issue('FACT_IMPORTANCE_ORDER','quality.facts','중요하지 않다고 적은 입력의 주당가치 폭이 중요하다고 적은 입력들의 중앙값보다 큽니다: '+
+   odd.map(x=>name(x.key)+' '+pct(x)).join(', ')+'. 중요도와 이유를 다시 확인하세요.','WARN');
+ }else if(light[0]?.width>0){
+  issue('FACT_IMPORTANCE_ORDER','quality.facts','범위를 적은 입력을 모두 중요하지 않다고 적었습니다. 주당가치 폭이 가장 큰 입력은 '+name(light[0].key)+' '+pct(light[0])+'입니다. 중요도와 이유를 다시 확인하세요.','WARN');
+ }
+}
+
+function validateBriefPublication(s,issue){
+ const {judgment}=s.analysis.moat??{};
+ const reason=s.quality.brief_reason;
+ if(!['moat_gate','model_unsupported','valuation_blocked'].includes(reason)||!note(s.quality.brief_note)||
+    reason==='moat_gate'&&!['none','deferred'].includes(judgment)){
+  issue('BRIEF_REASON','quality.brief_reason','간이 발행 사유(moat_gate, model_unsupported, valuation_blocked)와 설명을 적으세요.');
+ }
+ if(['model','inputs','bridge','scenarios','valuation','mos','price_state'].some(k=>own(s,k))||
+    ['reverse_dcf','oneway','sensitivity','monte_carlo','probability','prob_alt','segments'].some(k=>own(s.analysis,k))||
+    arr(s.sections).some(x=>own(x,'link'))||/\{\{/.test(JSON.stringify(s))){
+  issue('BRIEF_CALC','stage','간이 보고서에서 계산 항목, 연결표 및 계산 자리표시자를 지우세요.');
+ }
+ const pc=s.price_check;
+ if(!obj(pc)||['pbr','net_cash_pct'].some(k=>!num(pc[k])&&(pc[k]!==null||!note(pc.reasons?.[k])))){
+  issue('BRIEF_PRICE','price_check','각 지표의 확인값을 적으세요. 확인할 수 없으면 null과 지표별 사유를 적으세요.');
+ }
+}
+
+function validateAnalysisSettings(s,p,ref,issue){
+ const A=s.analysis, M=A.monte_carlo, R=A.reverse_dcf;
+ const sets=[['price_state',s.price_state],...arr(R.alt).map((a,i)=>['analysis.reverse_dcf.alt['+i+'].set',a.set])];
+ if(!num(R.lo)||!num(R.hi)||R.lo>=R.hi||!note(R.name)||R.judge===false&&!note(R.note)){
+  issue('DCF_REVERSE','analysis.reverse_dcf','유효한 탐색 구간·입력값 이름과, 자동 판정을 끈 경우 사유를 적으세요.');
+ }
+ if(arr(R.alt).some(a=>a.var!==undefined&&(!num(a.lo)||!num(a.hi))))issue('DCF_REVERSE','analysis.reverse_dcf.alt','별도 역산에는 유한한 구간을 적으세요.');
+ for(const [path,set] of sets)if(set!==undefined&&(!obj(set)||Object.entries(set).some(([k,v])=>!own(p,k)||!num(v)))){
+  issue('DCF_OVERRIDE',path,'정의된 입력값과 유한한 숫자로 조건을 지정하세요.');
+ }
+ if(![A.sensitivity.row,A.sensitivity.col].every(axis=>Array.isArray(axis)&&axis.length===2&&Array.isArray(axis[1])&&axis[1].length&&axis[1].every(num))||
+    arr(A.oneway).some(x=>!num(x[1])||!num(x[2]))){
+  issue('SENSITIVITY','analysis.sensitivity','정의된 입력값과 유한한 민감도 편차를 적으세요.');
+ }
+ if(M!==undefined){
+  const path='analysis.monte_carlo';
+  if(!obj(M)||!['mixed','base'].includes(M.mode)||M.mode==='mixed'&&noProb(s)||M.mode==='base'&&!noProb(s)||
+     !Number.isSafeInteger(M.n)||M.n<(M.mode==='mixed'?5000:1)||!Number.isInteger(M.seed)||
+     !Array.isArray(M.vars)||M.mode==='base'&&!M.vars.length||M.vars.some(v=>!Array.isArray(v)||v.length!==3||!own(p,v[0])||!num(v[1])||!num(v[2])||v[1]>0||v[2]<0||v[1]===v[2])||
+     new Set(M.vars.map(v=>v[0])).size!==M.vars.length||!note(M.note)||!ref(M.ref)){
+   issue('MC_SETTINGS',path,'확률 혼합 또는 무확률 기본 경로 모드, 시행 수(혼합 최소 5,000), 시드, 변수 배열 및 근거와 한계를 적으세요. 시나리오만 추출할 때는 혼합 모드에서 빈 변수 배열을 씁니다.');
+  }
+  if(M?.conditional!==undefined&&(M.conditional!==true||M.mode!=='mixed'||!note(s.mos?.downside?.omitted_risk))){
+   issue('MC_SETTINGS',path+'.conditional','조건부 혼합 분포는 conditional: true와 빠진 중요 하방 위험을 함께 적으세요.');
+  }
+  // 1.9: 빠진 위험이 있으면 조건부라고 밝혀야 분포를 낸다. 경로 안 변동은 적어 둔 추정 범위 안에 둔다.
+  if(latest(s)&&obj(M)){
+   if(note(s.mos?.downside?.omitted_risk)&&M.conditional!==true){
+    issue('MC_SETTINGS',path+'.conditional','빠진 중요 하방 위험을 적었으면 conditional: true로 조건부 분포임을 밝히세요.');
+   }
+   for(const v of arr(M.vars)){
+    if(!Array.isArray(v)||!own(p,v[0])||!num(v[1])||!num(v[2]))continue;
+    const range=s.quality?.facts?.[v[0]]?.range;
+    if(!Array.isArray(range)||range.length!==2||!range.every(num)){
+     issue('MC_RANGE',path+'.vars','시뮬레이션에서 움직이는 '+v[0]+'의 추정 범위를 quality.facts.'+v[0]+'.range에 적으세요.');
+     continue;
+    }
+    const out=arr(s.scenarios).find(x=>{const c=num(x?.set?.[v[0]])?x.set[v[0]]:p[v[0]];return c+v[1]<range[0]-1e-9||c+v[2]>range[1]+1e-9;});
+    if(out)issue('MC_RANGE',path+'.vars',(out.name||out.id)+' 경로에서 '+v[0]+'의 변동이 quality.facts에 적은 범위 '+range[0]+'~'+range[1]+'를 벗어납니다. 편차를 줄이거나 범위의 근거를 다시 확인하세요.');
+   }
+   if(Array.isArray(M.vars))validateVariation(s,p,M,ref,issue);
+  }
+ }else if(latest(s)){
+  issue('MC_REQUIRED','analysis.monte_carlo','전체 보고서에는 상태 확률을 섞은 시뮬레이션을 넣으세요 (mode: mixed, 5,000회 이상). 경로 안에서 움직이는 입력(vars)마다 범위의 근거(basis)를 적습니다 (가이드라인 11.3절).');
+ }
+ const d=s.mos?.downside;
+ if(d!==undefined&&(!obj(d)||d.scenario_ref!==undefined&&!ref(d.scenario_ref)||d.omitted_risk!==undefined&&!note(d.omitted_risk))){
+  issue('MOS_BASIS','mos.downside','시나리오 기준에 쓸 하방 경로의 근거와, 빠진 중요 위험이 있으면 그 내용을 적으세요.');
+ }
+ if(latest(s)&&obj(d)){
+  if(d.omitted_ref!==undefined&&(!note(d.omitted_risk)||!ref(d.omitted_ref))){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험과 함께, 그 노출을 확인한 출처 또는 가정표의 ID를 적으세요.');
+  }else if(note(d.omitted_risk)&&d.omitted_ref===undefined){
+   issue('MOS_OMITTED_BASIS','mos.downside.omitted_ref','빠진 하방 위험이 이 회사의 공시에서 확인되는 노출이면 그 출처 ID를 적으세요. 어느 회사에나 해당하는 극단은 빠진 위험이 아니라 모형 한계입니다 (가이드라인 12.3절).','WARN');
+  }
+ }
+}
+
+// 빠진 하방 위험이 있으면 1.8은 기준을 내지 않는다. 1.9는 같은 공식으로 구하고 조건부라고 표시한다 (가이드라인 12.3절).
+function downside(s,p,m,sv){
+ const d=s.mos?.downside,omitted=d?.omitted_risk;
+ if(omitted&&!latest(s))return {reason:omitted};
+ const out=x=>!omitted?x:x.type?Object.assign(x,{conditional:true,omitted}):{reason:omitted+' '+x.reason};
+ if(mcMix(s)&&m&&!m.invalid){
+  if(!(m.p50>0))return out({reason:'분포 중앙값이 0 이하입니다.'});
+  return out({type:'model',criterion:1-m.low/m.p50,mos:1-p.px/m.p50,reference:m.p50});
+ }
+ if(d?.scenario_ref){
+  const B=s.scenarios.find(x=>x.id==='base');
+  const base=sv[B.id],bear=sv.bear;
+  if(!(base>0)||!num(bear)||bear>base)return out({reason:'비관 경로 또는 양의 기본 가치를 확인할 수 없습니다.'});
+  return out({type:'scenario',criterion:1-Math.max(0,bear)/base,mos:1-p.px/base,reference:base,capital_shortfall:Math.max(0,-bear)});
+ }
+ return out({reason:m?.invalid?'무효 표본이 생겨 분포를 산출하지 않았습니다.':'유효한 혼합 분포 또는 하방 시나리오 근거가 없습니다.'});
+}
+
+function summary(s,p){
+const r=engine(s,p),sv=scen(s,p),pr={},S=s.scenarios;S.forEach(x=>pr[x.id]=x.prob);
+const wv=wavg(s,sv,pr),im=implied(s,p),m=mcRun(s,p,s.analysis.monte_carlo?.seed)||{};
+const req=modern(s)?downside(s,p,m.p50===undefined&&!m.invalid?null:m,sv).criterion:1-m.p10/m.p50;
+return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv[S[0].id],bull:sv[S[S.length-1].id],wv,m1:1-p.px/r.vc,m2:1-p.px/wv,imv:im.v,p10:m.p10,p50:m.p50,p90:m.p90,pct:m.pct,req,ret:(1+r.coe)*Math.pow(r.vc/p.px,1/p.T)-1,carry:p.pay/100*r.f1*r.u/r.den/p.px};
+}
+function warnings(s,p,r){
+const ws=[],by=s.meta.base_year;
+if(p.gT>p.rf)ws.push('영구성장률이 무위험이자율보다 높습니다.');
+if(r.pvtv/r.opb>0.75)ws.push('터미널 가치 비중이 75%를 넘습니다.');
+if(r.roic>0.5)ws.push((by+10)+'년 투하자본이익률이 50%를 넘습니다.');
+if(r.pj&&p.pj_start+p.pj_ramp-1>10)ws.push('신규 사업이 10년 안에 정상 가동에 이르지 못합니다.');
+if(r.eq<=0)ws.push('자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0입니다.');
+return ws;
+}
+function selfCheck(){
+const D=REF.D,S=REF.S,bk=[['nc',1],['q4',1],['div',-1],['assoc',1],['fvfa',1],['ltf',1],['mi',-1]],skip={pB:1,pM:1,pU:1};
+bk.forEach(x=>skip[x[0]]=1);
+const spec={meta:{unit:'조원',base_year:2026},model:{explicit_years:3,cyclical:true},
+inputs:{a:Object.keys(D).filter(k=>!skip[k]).map(k=>[k,k,D[k],'',1,''])},
+bridge:bk.map(x=>[x[0],x[0],D[x[0]],x[1],'']),
+scenarios:[{id:'bear',name:'비관',prob:D.pB,set:S.bear},{id:'base',name:'기본',prob:D.pM,set:S.base},{id:'bull',name:'낙관',prob:D.pU,set:S.bull}],
+analysis:{reverse_dcf:{var:'mn',lo:-20,hi:80},monte_carlo:{n:2000,seed:20261119,vars:[['g1',-20,10],['m1',-12,5],['g2',-20,12],['m2',-15,10],['g3',-15,20],['m3',-10,10],['mn',-7,8],['beta',-0.25,0.25]]}}};
+const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
+for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
+return {tot,n,bad,ref:a,tpl:b};
+}
+return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,defProb,isBrief,validateBrief,validate,validProb,comparable,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,REFERENCE_GAP,marginError,marginRuns,summary,warnings,selfCheck};
+})();
+</script>
+<!-- 화면. 위 블록의 VE를 쓴다. -->
+<script id="ui">
+function TPL(){
+const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,isBrief,validate,validProb,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,marginError,warnings}=VE;
+const NA='해당 없음',NV='가치 0 이하';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg=x=>(x>0?'+':'')+x;
+function inline(t,D){
+let s=esc(t===undefined||t===null?'':t);
+s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
+s=s.replace(/\{\{in\.(\w+)\}\}/g,(m,k)=>D&&k in D?String(D[k]):m);
+return s.replace(/\{\{(\w+)\}\}/g,'<span data-k="$1">-</span>');
+}
+const isDark=document.documentElement.dataset.mode?document.documentElement.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const tick=(getComputedStyle(document.documentElement).getPropertyValue('--text-muted')||'').trim()||'#898781';
+const grid=isDark?'#2c2c2a':'#e1e0d9',BLUE=isDark?'#3987e5':'#2a78d6',ORG=isDark?'#d95926':'#eb6834',GRAY=isDark?'#5F5E5A':'#B4B2A9';
+const ORGF='rgba(235,104,52,0.12)';
+if(window.Chart){Chart.defaults.color=tick;Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;}
+const OPT=f=>({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:tick,autoSkip:true,maxRotation:0}},y:{grid:{color:grid},ticks:{color:tick,callback:f}}}});
+let SPEC=null,NP=false,SEED=0,MCR=null,CUR=null,CH=[],PEND=[],VALS={},cP=null,cM=null;
+const mc=(l,v,sh)=>'<div class="mc"><div class="ml">'+esc(l)+'</div><div class="mv">'+v+'</div>'+(sh?'<div class="sm">'+sh+'</div>':'')+'</div>';
+const row=(id,l,v,u,st)=>'<label class="ir"><span>'+esc(l)+'</span><input id="'+id+'" type="number" step="'+st+'" value="'+v+'"><em>'+esc(u)+'</em></label>';
+const ul=(l,D)=>'<ul class="b" style="font-size:var(--fs-sm)">'+arr(l).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul>';
+// 1.9에서 경로 안 변동 없이 세 상태의 값만 뽑은 경우. 차트를 그리지 않는다.
+const scenarioOnly=s=>s.template_version===VER&&mcMix(s)&&Array.isArray(s.analysis?.monte_carlo?.vars)&&!s.analysis.monte_carlo.vars.length;
+// 경로 안 변동의 범위를 어디서 얻었는지 보인다.
+function variationBasis(s,D){
+ const M=s.analysis.monte_carlo;
+ if(s.template_version!==VER)return '';
+ if(scenarioOnly(s)){
+  const o=M.scenario_only||{};
+  return '<p class="sm" id="mcBasis">경로 안 변동을 넣지 않아 분포는 시나리오 '+s.scenarios.length+'개의 값뿐입니다. 그래서 분포 차트를 그리지 않습니다. 사유 · '+inline(o.reason||'',D)+' 찾아본 자료 · '+inline(o.searched||'',D)+'</p>';
+ }
+ if(!M.basis)return '';
+ const L=lab(s),sign=x=>(x>0?'+':'')+F(x,2);
+ const rows=M.vars.map(([k,lo,hi])=>{
+  const b=M.basis[k]||{},e=b.type==='mean_error'&&Array.isArray(b.years)?marginError(s,b.group,b.years[0],b.years[1]):null;
+  const text=e?'과거 평균의 오차. '+e.from+'~'+e.to+'년 영업이익률 '+e.n+'개의 표준편차 '+F(e.sd,2)+'%p ÷ √'+e.n+' = ±'+F(e.se,2)+'%p'+
+    (typeof b.share==='number'?' · 이 실적이 덮는 사업의 매출 비중 '+F(b.share*100,1)+'%를 곱해 ±'+F(e.se*b.share,2)+'%p':'')+(b.note?'. '+b.note:''):
+   b.type==='observed'?'관측값 사이의 차이. '+(b.note||'')+' (관측값 '+arr(b.values).map(x=>F(x,2)).join(', ')+')':'';
+  return [L[k]?.[1]||k,sign(lo)+' ~ '+sign(hi),text];
+ });
+ return '<div id="mcBasis">'+tbl({text:true,head:['움직인 입력','경로 중심에서의 폭','범위의 근거'],rows},D)+
+  '<p class="sm" style="margin:.4rem 0 .6rem">범위에만 근거를 댔습니다. 삼각분포라는 모양과 입력끼리 따로 움직인다는 가정은 관례이며 자료로 확인한 것이 아닙니다.</p></div>';
+}
+// 직접 추정한 확률을 과거 빈도와 나란히 보인다. 빈도가 없으면 그 사실과 사유를 적는다.
+function probReference(s,D){
+ const R=s.analysis?.probability?.reference;
+ if(s.template_version!==VER||!R)return '';
+ if(R.unavailable!==undefined)return '<p class="sm" id="probRef" style="margin:.5rem 0 0">과거 빈도와 대조하지 않은 작성자 판단 · '+inline(R.unavailable,D)+' 찾아본 자료 · '+inline(R.searched||'',D)+'</p>';
+ const rows=probFrequency(s);
+ if(!rows)return '';
+ return '<div id="probRef">'+tbl({text:true,mt:true,head:['상태','과거 빈도','채택 확률','빈도와 다르게 본 이유'],
+  rows:rows.map(r=>[r.name,F(r.freq,0)+'% ('+r.count+'/'+R.n+')',F(r.prob,0)+'%',r.reason||'–'])},D)+
+  '<p class="sm" style="margin:.4rem 0 0">과거 빈도 · '+inline(R.scope,D)+' 표본 '+R.n+'개를 여기 적은 기준으로 나눠 센 횟수입니다. 채택 확률은 YAML에 적은 값이며 위 칸에서 바꿔도 이 표는 그대로입니다.</p></div>';
+}
+function tbl(v,D){return '<div class="cd tw"'+(v.mt?' style="margin-top:12px"':'')+'><table class="t'+(v.text?' l':'')+'">'+(v.head?'<tr class="hd">'+v.head.map(x=>'<th>'+inline(x,D)+'</th>').join('')+'</tr>':'')+arr(v.rows).map(r=>'<tr>'+r.map((x,i)=>'<td'+(v.text?(i&&v.head&&v.head.length>2&&v.head[i]!==undefined&&v.head[i]!==''?' data-l="'+inline(v.head[i],D).replace(/<[^>]+>/g,'')+'"':''):String(x).length>16?' class="w"':'')+'>'+inline(x,D)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
+function chartBox(v){
+const id='ch'+PEND.length,L=v.legend||[];PEND.push([id,v]);
+const lg=v.kind==='bar_line'?'<span><span class="sw" style="background:'+GRAY+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[1]||'')+'</span><span><span style="width:16px;border-top:2px dashed '+ORG+';display:inline-block"></span>'+esc(L[2]||'')+'</span>':'<span><span class="sw" style="background:'+BLUE+'"></span>'+esc(L[0]||'')+'</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>'+esc(L[1]||'')+'</span>';
+return '<div class="lg">'+lg+'</div><div style="position:relative;width:100%;height:'+(v.height||240)+'px"><canvas id="'+id+'" role="img" aria-label="'+esc(v.alt||'')+'">'+esc(v.alt||'')+'</canvas></div>';
+}
+function mkChart(id,v){
+const f=x=>x+(v.unit||'');
+if(v.kind==='bar_line'){const n=v.bars.length;return new Chart($(id),{type:'bar',data:{labels:v.labels,datasets:[{type:'bar',data:v.bars,backgroundColor:v.bars.map((_,i)=>v.highlight_last&&i===n-1?BLUE:GRAY),borderRadius:4,maxBarThickness:24},{type:'line',data:Array(n).fill(v.line),borderColor:ORG,borderDash:[5,4],borderWidth:2,pointRadius:0}]},options:OPT(f)});}
+return new Chart($(id),{type:'bar',data:{labels:v.labels,datasets:[{data:v.a,backgroundColor:BLUE,borderRadius:4,maxBarThickness:22},{data:v.b,backgroundColor:ORGF,borderColor:ORG,borderWidth:2,borderRadius:4,maxBarThickness:22}]},options:OPT(f)});
+}
+function blocks(bs,D){
+let h='';
+for(const b of arr(bs)){
+const k=Object.keys(b)[0],v=b[k];
+if(k==='p')h+='<p>'+inline(v,D)+'</p>';
+else if(k==='note')h+='<p class="sm" style="margin-top:.75rem">'+inline(v,D)+'</p>';
+else if(k==='h')h+='<h3>'+inline(v,D)+'</h3>';
+else if(k==='callout')h+='<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0">'+inline(v,D)+'</p></div>';
+else if(k==='table')h+=tbl(v,D);
+else if(k==='cards')h+='<div class="g2" style="margin-top:12px">'+v.map(c=>'<div class="cd"><h3 style="margin:0 0 .4rem">'+inline(c.t,D)+'</h3>'+(c.text?'<p class="sm" style="margin:0">'+inline(c.text,D)+'</p>':'')+(c.list?ul(c.list,D):'')+'</div>').join('')+'</div>';
+else if(k==='cols')h+='<div class="g3">'+v.map(c=>'<div class="cd"'+(c.accent?' style="border:2px solid var(--border-accent)"':'')+'><div class="ml" style="margin-bottom:.4rem">'+(c.icon?'<i class="ti ti-'+esc(c.icon)+'" aria-hidden="true"></i> ':'')+inline(c.t,D)+'</div>'+ul(c.list,D)+'</div>').join('')+'</div>';
+else if(k==='metrics')h+='<div class="gr" style="margin-top:12px">'+v.map(x=>mc(x[0],esc(x[1]),x[2]?inline(x[2],D):'')).join('')+'</div>';
+else if(k==='list')h+=ul(v,D);
+else if(k==='chart')h+=chartBox(v);
+}
+return h;
+}
+function caseOf(p){
+const d=flat(SPEC),eq=(a,b)=>Math.abs(a-b)<1e-9;
+let same=true;for(const k in d)if(!eq(p[k],d[k])){same=false;break;}
+if(same)return {name:'기본 시나리오',short:'기본',base:true};
+for(const x of SPEC.scenarios){const t=Object.assign({},d,x.set);let ok=true;for(const k in d)if(!eq(p[k],t[k])){ok=false;break;}if(ok)return {name:x.name+' 시나리오',short:x.name,base:false};}
+return {name:'현재 가정',short:'현재 가정',base:false};
+}
+// 간이 보고서의 화면: 표지, 핵심 요약, 해자 판단과 가격 점검, 1~5장, 결론, 출처. 계산기와 주당가치가 없다 (SCHEMA.md 11장).
+const STATUS_LABEL={LEGACY:'구버전·신규 검증 미적용',PASS:'필수 검사 통과',CONDITIONAL:'조건부 가치',BLOCK:'발행 차단'};
+function statusNote(s,c){
+ const built=document.querySelector('meta[name="kvalue-publication"]')?.content;
+ const source=built===VER+':'+c.status&&$('ya').value===$('ya').defaultValue?'빌드 검사':'화면 검사';
+ return '<p class="sm" id="publicationStatus">'+esc((s.template_version??'미기재')+' · '+STATUS_LABEL[c.status]+
+  (c.status==='LEGACY'?'':' ('+source+' · '+(isBrief(s)?'기업분석':'가치평가')+' 범위)'))+'</p>';
+}
+function historyNote(s,c){
+ if(!modern(s))return '';
+ const H=c.history??{},mo=s.analysis.moat;
+ const review=mo.scope_review, found={unavailable:'자료 미공시',not_comparable:'비교 불가',none:'별도 범위 없음'}[review?.result];
+ const message=mo.judgment==='deferred'?'<p class="sm">해자 판단 유보 · '+esc(mo.reason)+'</p>'+
+  (found?'<p class="sm">해자 대상 사업 검토 · '+esc(review.scope+' · '+found+' · '+review.reason)+'</p>':''):'';
+ const entries=[['최근 5개년',H.recent],['외부 충격 포함 최근 5개년',mo.excluded?.length&&H.unadjusted],
+  ['10개년 확인',mo.confirm&&mo.confirm.unavailable===undefined&&H.long],['외부 충격 포함 10개년',mo.confirm&&mo.excluded?.length&&H.allLong],
+  ['설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.span&&H.span.years>5&&H.span],
+  ['외부 충격 포함 설립 이후 전체',mo.confirm?.unavailable!==undefined&&H.allSpan]].filter(x=>x[1]);
+ const all=H.span?.total??0;
+ const young=mo.confirm?.unavailable!==undefined&&H.span?'<p class="sm">10년 확인 대신 설립 이후 전체 · '+esc(mo.confirm.since+'년 설립 뒤의 12개월 실적 '+(all>H.span.years?all+'개 가운데 외부 충격으로 뺀 해를 제외한 '+H.span.years+'개로':H.span.years+'개 전부로')+' 판정했습니다. '+mo.confirm.unavailable)+'</p>':'';
+ const refs=Object.entries(H.benchmarks??{}).filter(([,b])=>b.proxy).map(([k,b])=>
+  '<p class="sm">'+esc(k+' 대용 기준 '+F(b.value,2)+' (범위 '+b.range.join('~')+') · '+b.reason)+'</p>').join('');
+ const proof=mo.evidence, scope=(proof?.history??s.analysis.history)?.groups?.[proof?.group]?.scope;
+ if(!entries.length)return message+refs;
+ return message+tbl({text:true,head:['해자 지표 확인 기간','표본 수','평균 영업이익률','자본비용 초과','영업적자'],
+  rows:entries.map(([name,m])=>[name+' ('+m.rows[0].year+'~'+m.rows.at(-1).year+')',String(m.years),F(m.margin_avg,2)+'%',String(m.roic_years),String(m.loss_years)])},{})+
+  (scope?'<p class="sm">확인 범위 · '+esc(scope)+'</p>':'')+young+
+  '<p class="sm">차입 효과를 뺀 비교 자본비용 '+F(H.wacc,2)+'%</p>'+refs;
+}
+function impactNote(s,c){
+ if(!c.impacts?.length)return '';
+ const names=lab(s);
+ const rows=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>{
+  const amount=(values,fmt)=>values.map(fmt).join(' / ');
+  return [names[f.key][1],f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amount(r.amounts,v=>F(v,2)),
+   amount(r.equity,v=>F(v,2)),amount(r.per_share,W),[f.ref,f.at,f.reason,f.anchor_reason,f.impact_reason].filter(Boolean).join(' · ')];
+ }));
+ return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">기본 경로의 채택값 / 하한 입력 / 상한 입력입니다. 다른 가정은 고정합니다.</p>'+
+  tbl({text:true,head:['입력','상태','입력값 ('+s.meta.unit+' 또는 입력 단위)','지분가치 ('+s.meta.unit+')','주당가치','근거와 한계'],rows},{})+'</div>';
+}
+function renderBrief(s,c){
+SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
+const m=s.meta,D={},mo=s.analysis.moat,pc=s.price_check,cl=s.changelog||{},n0=arr(s.sections).length,num=v=>typeof v==='number'&&isFinite(v),yrs=num(mo.years)?mo.years:10;
+const JG={none:'확인된 해자 없음',narrow:'해자 있음 (좁음)',wide:'해자 있음 (넓음)',deferred:'판단 유보'};
+let n=1;
+let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+['간이 보고서',m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,m.unit&&'단위 '+m.unit+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 간이 보고서: 사업과 해자')+'</h1>';
+h+=statusNote(s,c)+'<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 판단에 기반한 분석이며, 특정 증권의 매수·매도를 권유하지 않습니다. 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' 기업분석을 담은 간이 보고서입니다. '+esc(s.quality?.brief_note??'')+'</p>';
+if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
+if(arr(s.headline).length)h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'</div>';
+if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+arr(s.summary).map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
+if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
+h+='<h3>해자 판단과 가격 점검</h3><div class="gr">'+mc('해자 판단',esc(JG[mo.judgment]||mo.judgment),'근거는 '+n0+'장')
++mc('자본비용을 넘은 햇수',num(mo.roic_years)?esc(mo.roic_years)+'년':'N/A',num(mo.roic_years)?'과거 '+yrs+'년 가운데. 투하자본이익률 기준':'검증 유보')
++mc((num(mo.years)||!modern(s)?yrs+'년 ':'')+'평균 영업이익률',num(mo.margin_avg)?esc(mo.margin_avg)+'%':'N/A',esc([num(mo.industry)&&'업종 '+mo.industry+'%',num(mo.peer)&&'동종 기업 '+mo.peer+'%'].filter(Boolean).join(' · ')))
++mc('영업적자 햇수',num(mo.loss_years)?esc(mo.loss_years)+'년':'N/A',num(mo.loss_years)?'과거 '+yrs+'년 가운데':'검증 유보')
++mc('주가순자산비율',num(pc.pbr)?esc(pc.pbr)+'배':'N/A',num(pc.pbr)?'1배 미만이면 전체 보고서 검토':esc(pc.reasons?.pbr??''))
++mc('순현금·금융자산 ÷ 시가총액',num(pc.net_cash_pct)?esc(pc.net_cash_pct)+'%':'N/A',num(pc.net_cash_pct)?'50% 이상이면 전체 보고서 검토':esc(pc.reasons?.net_cash_pct??''))+'</div>'+historyNote(s,c);
+for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D);
+h+='<h2>'+(n0+n++)+'. 결론</h2>'+arr(s.conclusion.text).map(x=>'<p>'+inline(x,D)+'</p>').join('')+(s.conclusion.limits?'<p class="sm">'+inline(s.conclusion.limits,D)+'</p>':'');
+if(s.sources||arr(cl.log).length)h+='<h2>'+(n0+n++)+'. 출처</h2>'+(s.sources?ul(s.sources,D):'')+(arr(cl.log).length?'<h3>변경 기록</h3>'+tbl({text:true,head:['버전','날짜','변경 내용','사유'],rows:cl.log},D):'');
+$('rep').innerHTML=h;
+if(window.Chart)for(const x of PEND)try{CH.push(mkChart(x[0],x[1]));}catch(e){}
+}
+function render(s,check){
+if(isBrief(s))return renderBrief(s,check);
+SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
+const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
+SEED=M?.seed;NP=noProb(s);const cl=s.changelog||{},omitted=modern(s)&&NP;
+let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(m.valuation_date?'평가 시점 '+m.valuation_date+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 가치평가 보고서: 다모다란 방식')+'</h1>';
+h+=statusNote(s,check);
+if(check.impacts?.length)h+='<p class="sm">'+F(check.impacts.length)+'개 입력의 범위별 가치 영향을 계산했습니다. <a href="#factImpacts">입력별 영향 보기</a></p>';
+h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 가정에 기반한 내재가치 추정이며, 특정 증권의 매수·매도를 권유하지 않습니다. 가정이 달라지면 결과도 크게 달라질 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' '+(n0+3)+'장의 계산기에서 모든 가정을 바꿀 수 있고 보고서 곳곳의 수치가 함께 다시 계산됩니다.</p>';
+if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
+h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
+h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'<div class="mc"><div class="ml"><span data-k="case_label">-</span></div><div class="mv"><span data-k="base_value">-</span></div><div class="sm"><span data-k="base_up">-</span></div></div>'+(omitted?mc('확률가중 주당가치','미산출','<a href="#probabilityReason">시나리오 확률을 생략한 이유</a>'):mc('확률가중 주당가치','<span data-k="weighted">-</span>','<span data-k="w_mos">-</span>'))+'</div>';
+if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+s.summary.map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
+const lead=x=>x?'<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0"><b>이 장에서 볼 것</b> '+inline(x,D)+'</p></div>':'';
+if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
+for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D)+(arr(x.link).length?'<h3>가치평가와의 연결</h3>'+tbl({text:true,head:['이 장에서 확인한 것','영향받는 입력값·촉매','방향'],rows:x.link.map(r=>[String(r[0]),String(r[1]).split(/[,\s]+/).filter(Boolean).map(q=>Lb[q]?Lb[q][1]:q).join(' · '),String(r[2])])},D):'');
+h+=historyNote(s,check)+'<h2>'+N(1)+'촉매 진단</h2><p>'+(modern(s)?'가치 변화형 사건과 구조적 불확실성은 시나리오의 경제적 경로에 반영합니다. 괴리 해소형 사건은 가격의 수렴 기간에 반영합니다.':'촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로 반영합니다.')+'</p>'+lead(cn.lead);
+h+=tbl({text:true,head:['ID','유형','촉매','작용 대상','확인 시점','확률','근거 (등급)'].slice(0,Math.max(6,...arr(s.catalysts).map(c=>c.length))),rows:arr(s.catalysts)},D);
+if(cn.excluded||cn.to_scenarios)h+='<div class="g2" style="margin-top:12px">'+(cn.excluded?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매로 보지 않은 항목</h3>'+ul(cn.excluded,D)+'</div>':'')+(cn.to_scenarios?'<div class="cd"><h3 style="margin:0 0 .4rem">촉매에서 시나리오 확률로</h3><p class="sm" style="margin:0">'+inline(cn.to_scenarios,D)+'</p></div>':'')+'</div>';
+h+='<h2>'+N(2)+'스토리에서 숫자로</h2>'+(st.text?'<p>'+inline(st.text,D)+'</p>':'')+(st.map?tbl({text:true,head:['이야기','숫자 (기본 가정)','근거 (1·2등급)','촉매'],rows:st.map},D):'')+(st.check?'<p class="sm" style="margin-top:.75rem">'+inline(st.check,D)+'</p>':'');
+h+='<h2>'+N(3)+'가치평가 계산기</h2>'+lead(va.lead)+(va.intro?'<p class="sm">'+inline(va.intro,D)+'</p>':'')+impactNote(s,check);
+h+='<div id="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0 1rem">'+S.map(x=>'<button data-s="'+esc(x.id)+'">'+esc(x.name)+' 시나리오</button>').join('')+'<button data-s=""><i class="ti ti-refresh" aria-hidden="true"></i> 처음 값으로</button></div>';
+h+='<div class="cd" style="margin-top:1rem"><div class="ml" id="vLbl">보통주 1주당 내재가치 (주가 기준일 기준)</div><div id="vC" style="font-family:var(--font-voice);font-size:var(--fs-big);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums lining-nums">-</div><div class="sm" id="vMsg" style="margin-top:.25rem">-</div><div class="gr" id="vG" style="margin-top:12px"></div></div>';
+h+='<div class="g2" style="margin-top:1rem">';
+let mosIn='';
+const inputName=(k,name)=>modern(s)&&s.quality.facts[k]?.status==='unknown'?name+' (조건부 기준점)':name;
+for(const g in s.inputs){const G=s.inputs[g],body=grows(G).map(r=>row('in_'+r[0],inputName(r[0],r[1]),D[r[0]],r[3],r[4])).join('');
+if(!Array.isArray(G)&&G.place==='mos'){mosIn+=body;continue;}
+h+='<div class="cd"><div class="ml" style="margin-bottom:4px">'+esc(g)+'</div>'+body+(Array.isArray(G)?'':arr(G.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div>';}
+h+='<div class="cd"><div class="ml" style="margin-bottom:4px">주주 몫으로 넘어가기 (자본 브릿지)</div>'+brows(s).map(b=>row('in_'+b[0],(b[3]<0?'− ':'+ ')+inputName(b[0],b[1]),D[b[0]],U,'any')).join('')+(Array.isArray(s.bridge)?'':arr(s.bridge.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div></div>';
+h+='<p id="err" class="er"></p><p id="warn" style="font-size:var(--fs-sm);color:var(--text-warning);margin:.25rem 0 0"></p>';
+h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></div><h3>연도별 추정 ('+U+')</h3><div class="tw"><table class="t" id="ptb"></table></div><div id="pjw"></div>';
+h+='<div id="forecastChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div></div>';
+h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p>'+(arr(R.alt).length?'<ul class="b" id="impA" style="font-size:var(--fs-sm);margin-top:.5rem"></ul>':'')+'</div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
+h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2>'+lead(A.lead)+'<h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">'+(V16(s)?'세로는 '+esc(Lb[A.sensitivity.row[0]][1])+', 가로는 '+esc(Lb[A.sensitivity.col[0]][1])+'을(를) 바꾼 값이고 칸의 숫자는 그때의 1주당 가치입니다. ':'')+'위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
+if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
+h+='<h3>시나리오</h3>'+ul(S.map(x=>x.name+': '+(x.story||'')+(x.when?' ('+x.when+')':'')),D)+'<div class="tw"><table class="t" id="scn"></table></div>';
+if(NP)h+='<h3 id="probabilityReason">확률가중 가치</h3><div class="cd"><p class="sm" style="margin:0">'+(omitted?'시나리오 확률을 생략해 가중 가치와 확률 민감도를 산출하지 않았습니다. ':'확률가중 가치와 확률 민감도는 N/A입니다. ')+inline(A.probability?.reason||A.prob_note||'',D)+'</p></div>';
+else h+='<h3>확률가중 가치</h3><div class="g2"><div class="cd"><div class="ml" style="margin-bottom:4px">시나리오 확률'+(modern(s)?' (기록한 모형에 조건부)':' (촉매 등록부에서 도출)')+'</div>'+S.map(x=>row('pr_'+x.id,x.name,x.prob,'%',5)).join('')+'<p id="perr" class="er"></p><p id="probState" class="sm"></p>'+((A.prob_note||A.probability?.reason)?'<p class="sm" style="margin:.4rem 0 0">'+inline(A.prob_note||A.probability.reason,D)+'</p>':'')+'</div><div class="cd"><div class="ml">확률가중 주당가치</div><div class="mv" id="wV">-</div><div class="sm" id="wU" style="margin-bottom:.5rem">-</div><div class="tw"><table class="t" id="palt"></table></div></div></div>'+probReference(s,D);
+h+='<h3>몬테카를로 시뮬레이션</h3>';
+if(M){
+const ranges=M.vars.map(v=>Lb[v[0]][1]+' '+sg(v[1])+'~'+sg(v[2])+(Lb[v[0]][3]==='%'?'%p':Lb[v[0]][3])).join(', ');
+const method=M.vars.length||!mcMix(s)
+ ?(mcMix(s)?'시나리오를 확률대로 고른 뒤 각 경로 안에서 변수를 바꿉니다.':modern(s)?'기본 경로 조건부 분포입니다. 기본 경로 안에서 변수를 바꿉니다.':'계산기 값을 중심으로 변수를 바꿉니다.')+' 삼각분포 '+F(M.n)+'회 · '+esc(ranges)+'.'
+ :'시나리오를 확률대로 '+F(M.n)+'회 뽑아 해당 경로의 주당가치를 사용합니다.';
+h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조건부 분포입니다. ':'')+method+
+ ' '+inline(M.note||'',D)+' 같은 입력과 시드의 결과는 같습니다.</p>'+variationBasis(s,D)+
+ '<button id="mcBtn"'+(scenarioOnly(s)?' hidden':'')+' style="margin:.25rem 0 .75rem"><i class="ti ti-player-play" aria-hidden="true"></i> 다른 시드로 다시 실행</button>'+
+ '<div class="gr" id="mcG"></div><div id="mcChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+GRAY+
+ '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+
+ '"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="시뮬레이션 가치 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div></div>';
+}else h+='<p class="sm" id="mcG">N/A · '+esc(A.mc_note||s.mos?.downside?.omitted_risk||'분포 미산출')+'</p>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 양의 가치입니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
+let n=7;
+if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
+if(s.views){h+='<h2>'+N(n++)+'다른 시각 (외부 의견)</h2><p class="sm">이 장의 수치는 제3자의 전망이며 계산기 입력값으로 쓰지 않았습니다.</p>'+(s.views.table?tbl({text:true,head:['출처 (작성일)','전망 항목','외부 전망','본 보고서 가정','차이의 원인'],rows:s.views.table},D):'')+'<div class="g2" style="margin-top:12px">'+(s.views.bull?'<div class="cd"><h3 style="margin:0 0 .4rem">강세 논거</h3><p class="sm" style="margin:0">'+inline(s.views.bull,D)+'</p></div>':'')+(s.views.bear?'<div class="cd"><h3 style="margin:0 0 .4rem">약세 논거</h3><p class="sm" style="margin:0">'+inline(s.views.bear,D)+'</p></div>':'')+'</div>';}
+if(s.conclusion){h+='<h2>'+N(n++)+'결론</h2>'+arr(s.conclusion.text).map(x=>'<p>'+inline(x,D)+'</p>').join('')+(s.conclusion.limits?'<p class="sm">'+inline(s.conclusion.limits,D)+'</p>':'');}
+if(s.sources||s.assumptions||arr(cl.log).length){h+='<h2>'+N(n++)+'출처와 가정표</h2>'+(s.sources?'<h3>출처</h3>'+ul(s.sources,D):'')+(s.assumptions?'<h3>가정표</h3>'+tbl({text:true,head:['ID','입력값','기본값','근거와 산출 방식','등급'],rows:s.assumptions},D):'')+(arr(cl.log).length?'<h3>변경 기록</h3>'+tbl({text:true,head:['버전','날짜','변경 내용','사유'],rows:cl.log},D):'');}
+$('rep').innerHTML=h;
+$('rep').querySelectorAll('input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',()=>runMc());});
+$('btns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+const id=b.dataset.s,d=flat(SPEC);
+for(const k in d)$('in_'+k).value=d[k];
+if(id){const x=SPEC.scenarios.find(z=>z.id===id);for(const k in x.set)$('in_'+k).value=x.set[k];}
+else if(!NP)SPEC.scenarios.forEach(z=>$('pr_'+z.id).value=z.prob);
+calc();runMc();}));
+if(M)$('mcBtn').addEventListener('click',()=>{SEED++;runMc();});
+cP=cM=null;
+if(window.Chart){
+for(const x of PEND)try{CH.push(mkChart(x[0],x[1]));}catch(e){}
+cP=new Chart($('cP'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:BLUE,borderRadius:4,maxBarThickness:20},{data:[],backgroundColor:ORGF,borderColor:ORG,borderWidth:2,borderRadius:4,maxBarThickness:20}]},options:OPT(v=>v+U.charAt(0))});
+if(M)cM=new Chart($('cM'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:3,barPercentage:0.95,categoryPercentage:1}]},options:OPT(v=>v)});
+CH.push(cP);if(cM)CH.push(cM);
+}
+calc();runMc(check.distribution);
+}
+function fill(){$('rep').querySelectorAll('[data-k]').forEach(e=>{e.textContent=VALS[e.dataset.k]??'N/A';});}
+function read(){const p=Object.create(null),d=flat(SPEC);for(const k in d){const v=$('in_'+k).valueAsNumber;if(!Number.isFinite(v))return null;p[k]=v;}return p;}
+function probs(){
+ if(NP)return {o:{},v:[],ok:false};
+ const v=SPEC.scenarios.map(x=>$('pr_'+x.id).valueAsNumber);
+ return {o:Object.fromEntries(SPEC.scenarios.map((x,i)=>[x.id,v[i]])),v,ok:validProb(v),changed:SPEC.scenarios.some((x,i)=>v[i]!==x.prob)};
+}
+function clearMc(message){
+ MCR=null;
+ if($('mcChart'))$('mcChart').hidden=true;
+ $('mcG').textContent=message;
+}
+function invalidCalculation(message){
+ $('err').textContent=message;
+ CUR=null;VALS={};fill();
+ clearMc('N/A · 계산 입력 오류');
+ for(const id of ['warn','stateNote','vG','bG','ptb','pjw','impA','sens','onew','scn','palt','wU','mosG','mosD','terr']){
+  if($(id))$(id).textContent='';
+ }
+ for(const id of ['vC','vMsg','impS','wV','mosS'])if($(id))$(id).textContent='N/A';
+ $('forecastChart').hidden=true;
+}
+function calc(){
+const s=SPEC,p=read(),E=$('err');
+if(!p){invalidCalculation('모든 칸에 유한한 숫자를 입력하세요.');return;}
+const r=engine(s,p);
+if(!r){invalidCalculation('계산할 수 없는 입력입니다. 자본비용과 영구성장률, 주식 수, 현재가 및 브릿지 상태를 확인하세요.');return;}
+E.textContent='';
+if(s.analysis.monte_carlo)clearMc('N/A · 새 입력으로 분포 계산 대기');
+$('forecastChart').hidden=false;
+const U=s.meta.unit,dd=U==='조원'?1:0,A=v=>F(v,dd),Lb=lab(s),ws=warnings(s,p,r),by=s.meta.base_year,S=s.scenarios,c=caseOf(p);
+$('warn').textContent=ws.length?'참고: '+ws.join(' '):'';
+$('stateNote').textContent=c.base?'':'계산기가 기본 가정과 다릅니다 ('+c.name+' 적용 중). 요약, 안전마진, 결론의 수치는 지금 계산기 값으로 다시 계산된 것입니다. 기본 가정으로 돌아가려면 계산기의 "처음 값으로"를 누르세요.';
+const up=r.vc/p.px-1,ratio=p.px/r.vc;
+$('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) · '+c.name;
+$('vC').textContent=W(r.vc);
+const pos=r.vc>0;
+$('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
+let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
+for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
+h+='<tr><td>터미널</td><td colspan="6" style="text-align:left;color:var(--text-secondary)">'+(by+11)+'년 세후영업이익 '+A(r.n11)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+A(r.f11)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+A(r.pvtv)+'</td></tr>';
+$('ptb').innerHTML=h;
+if(r.pj){h='<h3>신규 사업 블록 ('+U+')</h3><div class="tw"><table class="t"><tr><th>연도</th><th>매출</th><th>이익률</th><th>세후 영업이익</th><th>투자</th><th>FCFF</th><th>현재가치</th></tr>';
+for(const x of r.pj.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.m,1)+'%</td><td>'+A(x.nop)+'</td><td>'+A(x.cap)+'</td><td>'+A(x.f)+'</td><td>'+A(x.pv)+'</td></tr>';
+$('pjw').innerHTML=h+'<tr><td>터미널</td><td colspan="5" style="text-align:left;color:var(--text-secondary)">지분율 적용 전</td><td>'+A(r.pj.tv)+'</td></tr></table></div>';}else $('pjw').innerHTML='';
+if(cP){cP.data.labels=r.rows.map(x=>String(x.y));cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*10)/10);cP.update('none');}
+const im=implied(s,p),R=s.analysis.reverse_dcf,base=p[R.var],B=R.benchmark,nm=R.name||Lb[R.var][1],bl=R.benchmark_label||'비교 기준';
+$('impS').textContent='다른 가정을 그대로 두면 현재 주가가 정당화되는 값은 '+nm+' '+im.t+'입니다. '+(s.price_state?'현재 주가를 기준으로 한 상태('+Object.keys(s.price_state).map(k=>Lb[k][1]+' '+F(s.price_state[k],Math.abs(s.price_state[k])<100?2:0)+Lb[k][3]).join(', ')+')에서 계산했습니다. ':'')+(R.context||'');
+const fmtX=x=>{if(x.v===null)return 'N/A';const u=Lb[x.k][3],t=u==='%'?F(x.v,x.edge?0:1)+'%':F(x.v,Math.abs(x.v)<100?1:0)+esc(u);return t+(x.edge<0?' 이하':x.edge>0?' 이상':'');};
+if($('impA')){let ha='';arr(R.alt).forEach((a,i)=>{const x=impliedX(s,p,a),t=fmtX(x);VALS['implied_alt'+(i+1)]=t;ha+='<li>'+inline(a.label,flat(SPEC))+': '+esc(a.name||(a.var?Lb[a.var][1]:nm))+' '+t+'</li>';});$('impA').innerHTML=ha;}
+let jv;
+if(im.v===null)jv='N/A · 유효한 범위에서 역산할 수 없습니다.';
+else if(R.judge===false)jv=R.note||'자동 판정을 하지 않습니다.';
+else if(base>B){
+if(im.v<B)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'%보다 낮습니다. 관련 촉매는 가격에 반영되지 않은 것으로 판정합니다.';
+else if(im.v<base)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'%와 계산기 가정 '+F(base,1)+'% 사이입니다. 부분 반영으로 판정합니다.';
+else jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'% 이상입니다. 이미 반영된 것으로 판정합니다.';
+}else{
+if(im.v>=B)jv='내재 '+nm+' '+im.t+'는 '+bl+' '+F(B,1)+'% 이상입니다. 가격은 과거 수준이 유지된다고 보고 있어, 하락 요인은 반영되지 않은 것으로 판정합니다.';
+else if(im.v>=base)jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'%와 '+bl+' '+F(B,1)+'% 사이입니다. 하락 요인이 부분 반영된 것으로 판정합니다.';
+else jv='내재 '+nm+' '+im.t+'는 계산기 가정 '+F(base,1)+'%보다 낮습니다. 가격은 이 보고서보다 큰 하락을 반영하고 있는 것으로 판정합니다.';
+}
+const SN=s.analysis.sensitivity,rk=SN.row[0],ck=SN.col[0],SU=p.px<20000?100:1000;
+h='<tr><th>'+esc(Lb[rk][1])+' / '+esc(Lb[ck][1])+'</th>'+SN.col[1].map(x=>'<th>'+F(p[ck]+x,2)+'</th>').join('')+'</tr>';
+for(const a of SN.row[1]){h+='<tr><td>'+F(p[rk]+a,1)+esc(Lb[rk][3])+'</td>';for(const b of SN.col[1]){const x=engine(s,Object.assign({},p,{[rk]:p[rk]+a,[ck]:p[ck]+b})),v=x?x.vc:NaN,u2=v>=p.px;h+='<td class="'+(u2?'up':'dn')+'">'+(u2?'▲ ':'▼ ')+(isFinite(v)?F(Math.round(v/SU)*SU):'-')+'</td>';}h+='</tr>';}
+$('sens').innerHTML=h;
+if($('onew')){const nv=x=>String(Math.round(x*1000)/1000),vc1=(k,d)=>{const x=engine(s,Object.assign({},p,{[k]:p[k]+d}));return x?x.vc:NaN;},td=v=>{const u2=v>=p.px;return '<td class="'+(u2?'up':'dn')+'">'+(isFinite(v)?(u2?'▲ ':'▼ ')+F(Math.round(v/1000)*1000):'-')+'</td>';};
+h='<tr><th>입력값</th><th>계산기 값</th><th>낮춘 값</th><th>1주당 가치</th><th>높인 값</th><th>1주당 가치</th><th>차이</th></tr>';
+for(const o of arr(s.analysis.oneway)){const k=o[0],a=vc1(k,o[1]),b=vc1(k,o[2]),un=esc(Lb[k][3]),z=V16(s),E='<td>—</td><td>—</td>';h+='<tr><td>'+esc(Lb[k][1])+'</td><td>'+nv(p[k])+un+'</td>'+(z&&o[1]===0?E:'<td>'+nv(p[k]+o[1])+un+'</td>'+td(a))+(z&&o[2]===0?E:'<td>'+nv(p[k]+o[2])+un+'</td>'+td(b))+'<td>'+(isFinite(a)&&isFinite(b)?F(Math.round((b-a)/1000)*1000):'-')+'</td></tr>';}
+$('onew').innerHTML=h;}
+const sv=scen(s,p),P=probs(),keys=[];
+S.forEach(x=>Object.keys(x.set).forEach(k=>{if(!keys.includes(k))keys.push(k);}));
+h='<tr><th>입력값</th>'+S.map(x=>'<th>'+esc(x.name)+'</th>').join('')+'</tr>';
+for(const k of keys)h+='<tr><td>'+esc(Lb[k][1])+'</td>'+S.map(x=>'<td>'+(k in x.set?x.set[k]:Lb[k][2])+esc(Lb[k][3])+'</td>').join('')+'</tr>';
+h+='<tr><td>보통주 1주당 가치</td>'+S.map(x=>'<td>'+(Number.isFinite(sv[x.id])?W(sv[x.id]):'N/A')+'</td>').join('')+'</tr><tr><td>현재가 대비</td>'+S.map(x=>'<td>'+(sv[x.id]>0?PC(sv[x.id]/p.px-1):Number.isFinite(sv[x.id])?NV:'N/A')+'</td>').join('')+'</tr>';
+$('scn').innerHTML=h;
+const scenarioOK=Object.values(sv).every(Number.isFinite),weightedOK=P.ok&&scenarioOK;
+if(!NP){
+ $('perr').textContent=!P.ok?'확률을 모두 0~100으로 적고 합을 100%로 맞추세요.':!scenarioOK?'계산 불가 시나리오가 있어 가중값을 산출하지 않습니다.':'';
+ $('probState').textContent=P.ok&&P.changed?'사용자 확률 가정 · 원래 사건 모형의 검증 범위 밖입니다.':'';
+}
+const wv=weightedOK?wavg(s,sv,P.o):NaN,wf=weightedOK?wfloor(s,sv,P.o):NaN,anyNeg=S.some(x=>!(sv[x.id]>0)),wpos=wv>0;
+if(!NP){$('wV').textContent=weightedOK?W(wv):'N/A';
+$('wU').textContent=weightedOK?(wpos?'현재가 대비 '+PC(wv/p.px-1)+', 가격은 이 가치의 '+F(p.px/wv*100,0)+'%':'확률가중 가치가 0 이하입니다')+(anyNeg?'. 0 이하로 계산된 시나리오를 0으로 두면 '+W(wf)+'입니다':''):'';
+h='<tr><th>확률 ('+S.map(x=>esc(x.name)).join('·')+')</th><th>가중 가치</th><th>안전마진</th></tr>';
+const combos=arr(s.analysis.prob_alt).slice();combos.splice(1,0,P.v);
+for(const w of combos){let v=0;S.forEach((x,i)=>v+=w[i]*sv[x.id]);v/=100;h+='<tr><td>'+w.join(' · ')+'</td><td>'+W(v)+'</td><td>'+(v>0?F((1-p.px/v)*100,1)+'%':NA)+'</td></tr>';}
+$('palt').innerHTML=weightedOK?h:'';}
+Object.assign(VALS,{case:c.name,case_short:c.short,case_label:c.name+' 주당가치',base_value:W(r.vc),base_up:pos?'현재가 대비 '+PC(up):NV,ratio:pos?F(ratio*100,0)+'%':NA+'('+NV+')',range:S[0].name+' '+W(sv[S[0].id])+'에서 '+S[S.length-1].name+' '+W(sv[S[S.length-1].id]),weighted:NP?'산출하지 않음':W(wv),weighted_floor:NP?'산출하지 않음':P.ok?W(wf):'-',w_ratio:P.ok?(wpos?F(p.px/wv*100,0)+'%':NA+'('+NV+')'):'-',w_mos:NP?'확률을 부여하지 않음':P.ok?(wpos?'안전마진 '+F((1-p.px/wv)*100,1)+'%':'안전마진 '+NA):'-',implied:im.t,judgment:jv,op_y1:A(r.rows[0].ebit)+U,rev_y1:F(r.rows[0].rev,0)+U,op_value:A(r.opb)+U,ev_ebit:r.opb>0&&r.rows[0].ebit>0?F(r.opb/r.rows[0].ebit,1)+'배':NA,ev_nopat:r.opb>0&&r.rows[0].nopat>0?F(r.opb/r.rows[0].nopat,1)+'배':NA,reinv10:A(r.reinv)+U,roic10:F(r.roic*100,1)+'%',nci_value:A(r.nci)+U});
+if(!weightedOK)Object.assign(VALS,{weighted:'N/A',weighted_floor:'N/A',w_ratio:'N/A',w_mos:'N/A'});
+if(!scenarioOK)VALS.range='N/A';
+CUR={p,r,sv,wv,ok:weightedOK,c};
+mos();
+}
+function mos(){
+if(!CUR)return;
+const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
+const bt=!Number.isFinite(bear)?'비관 경로 가치 N/A · 계산 입력을 확인하세요.':!bpos?S0.name+' 시나리오에서 주주 몫이 남지 않습니다. 계산상 주당 자본 부족액은 '+W(Math.max(0,-bear))+'입니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높습니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(-bd*100,1)+'% 낮습니다.';
+VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+(modern(SPEC)?'':bt);
+let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV),v=bt;
+if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok&&!wpos?NV:'');
+if(modern(SPEC)){
+ const d=downside(SPEC,p,MCR,CUR.sv);
+ const percent=x=>F(x*100,1)+'%';
+ const label=(d.conditional?'조건부 ':'')+(d.type==='scenario'?'시나리오 기반 안전마진 기준 (분포 미산출)':'모형 기반 안전마진 기준');
+ const ref=d.type==='model'?'분포 중앙값':'기본 시나리오 가치';
+ VALS.mos_basis=d.type?label+' '+percent(d.criterion):'N/A';
+ VALS.mos_comparison=d.type?ref+' 대비 현재 안전마진 '+percent(d.mos):'N/A';
+ if(d.type){
+  h+=mc(label,percent(d.criterion),d.conditional?'빠진 위험 제외':'')+mc(ref+' 대비 현재 안전마진',percent(d.mos));
+  if(d.conditional)h+=mc('전체 위험 기준','미산출','빠진 위험의 크기를 알 수 없음');
+  v=ref+' 대비 현재 안전마진 '+percent(d.mos)+'는 '+label+' '+percent(d.criterion)+'보다 '+
+   (d.mos===d.criterion?'같습니다.':d.mos>d.criterion?'큽니다.':'작습니다.')+
+   (d.type==='model'&&scenarioOnly(SPEC)?' 경로 안 변동을 넣지 않아 기준의 하방 폭이 실제보다 좁게 잡혔습니다.':'')+
+   (d.conditional?' 이 비교는 아래 위험이 일어나지 않는 경우에 한정됩니다. 그 위험까지 넣은 전체 기준은 산출하지 않았습니다. 빠진 위험: '+d.omitted+' ':' 비교는 모형과 가정에 한정됩니다. ')+bt;
+  if(d.type==='scenario'&&d.capital_shortfall>0)v+=' 시나리오 기준은 주주 몫의 하한 0을 사용합니다.';
+ }else{
+  h+=mc('안전마진 기준 비교','미산출');
+  v='안전마진 기준을 산출하지 않았습니다. '+d.reason+' '+bt;
+ }
+ if(MCR&&!mcMix(SPEC)&&MCR.p50>0)h+=mc('기본 경로 조건부 분포의 하방 거리',percent(1-MCR.low/MCR.p50),'기본 경로에 한정');
+ VALS.mos_summary+=' '+v;
+}else if(MCR&&!(MCR.p50>0)){h+=mc('분포 중앙값 대비',NA,'중앙값 0 이하')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');v='분포 중앙값이 0 이하여서 안전마진 기준을 계산할 수 없습니다. '+bt;}
+else if(MCR){const z=V16(SPEC),lo0=z?MCR.p01<0:MCR.p10<0,req=z?1-MCR.low/MCR.p50:1-Math.max(0,MCR.p10)/MCR.p50,cur=1-p.px/MCR.p50;
+h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
+v=(z?'요구 안전마진은 분포의 중앙값에서 아래 절반의 평균까지의 거리로 정했고 현재 ':'요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 ')+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?(z?'0 이하로 계산된 값은 0으로 두고 평균했습니다. ':'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. '):'')+(z&&mcMix(SPEC)?'이 분포에는 시나리오의 확률이 들어 있습니다. ':'')+bt;}
+$('mosG').innerHTML=h;$('mosS').textContent=v;
+$('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
+const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
+h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
+if(tok){const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
+if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc((by+1)+'년 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+(by+1)+'년 FCFF의 '+F(p.pay,0)+'%');}
+else h+=mc((by+1)+'년 환원 수익률 (가정)','해당 없음',(by+1)+'년 FCFF가 음수 (투자기)');
+if('dps' in p)h+=mc('환원 수익률 (주당 환원액 기준)',F(p.dps/p.px*100,1)+'%','연간 주당 '+F(p.dps)+'원 ÷ 현재가');
+h+=pos?mc('수렴 시 기대 연수익률',PC(ret(p.T)),F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0)):mc('수렴 시 기대 연수익률',NA,NV);}
+$('mosD').innerHTML=h;
+fill();
+}
+function runMc(initial){
+const p=read();if(!CUR||!p||!engine(SPEC,p)||!SPEC.analysis.monte_carlo)return;
+const P=probs(),mixed=mcMix(SPEC);
+if(mixed&&(!P.ok||!CUR.ok)){clearMc('N/A · 유효한 시나리오와 확률이 필요합니다.');mos();return;}
+MCR=initial??mcRun(SPEC,p,SEED,P.ok?P.o:null);
+if(!MCR||MCR.invalid){
+ const reason=MCR?.invalid?'무효 표본 '+MCR.invalid+'개 · 분포 미산출':SPEC.mos?.downside?.omitted_risk||'분포 미산출';
+ clearMc('N/A · '+reason);mos();return;
+}
+$('mcChart').hidden=scenarioOnly(SPEC);
+$('mcG').innerHTML=mc('하위 10%',W(MCR.p10))+mc('중앙값',W(MCR.p50))+mc('상위 10%',W(MCR.p90))+
+ mc('설정한 모형에서 가치가 가격을 초과한 표본 비율',F(MCR.above*100,1)+'%','100%여도 실제 무손실이나 저평가 확률을 뜻하지 않습니다.');
+if(cM){const lo=MCR.p01,hi=MCR.p99,B=24,stp=(hi-lo)/B||1,cnt=new Array(B).fill(0);
+for(const v of MCR.vs){if(v<lo||v>hi)continue;let k=Math.floor((v-lo)/stp);if(k>=B)k=B-1;if(k<0)k=0;cnt[k]++;}
+const mids=cnt.map((_,k)=>lo+stp*(k+0.5));
+cM.data.labels=mids.map(x=>F(x/10000,1)+'만');cM.data.datasets[0].data=cnt;cM.data.datasets[0].backgroundColor=mids.map(x=>x<p.px?GRAY:BLUE);cM.update('none');}
+mos();
+}
+function show(text){
+const V=$('verr');V.innerHTML='';
+$('rep').innerHTML='';CUR=null;VALS={};
+if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습니다.</p>';return false;}
+let s;
+try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
+const c=validate(s);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS'].includes(x.rule)).map(x=>x.path+' · '+x.message);
+if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
+if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
+try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
+return true;
+}
+return {show,$,esc,VER};
+}
+// 떠 있는 이동 버튼: 목차(장 제목 목록을 펼친다), 맨 위로, 맨 아래로. docs/DESIGN.md 11장
+(function(){
+const g=id=>document.getElementById(id),tb=g('fbT'),tc=g('fbC'),up=g('fbU'),dn=g('fbD');
+if(!tb||!tc||!up||!dn)return;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const calm=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function shut(){tc.hidden=true;tb.setAttribute('aria-expanded','false');}
+function open(){
+tc.textContent='';tc.appendChild(el('div','ml','목차'));
+const hs=Array.from(document.querySelectorAll('#rep h2'));
+if(!hs.length)tc.appendChild(el('p','sm','보고서를 그리면 장 제목이 여기에 나옵니다.'));
+hs.forEach(h=>{const a=el('a','',h.textContent);a.href='#';a.addEventListener('click',e=>{e.preventDefault();shut();h.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});});tc.appendChild(a);});
+tc.hidden=false;tb.setAttribute('aria-expanded','true');
+}
+tb.addEventListener('click',()=>{if(tc.hidden)open();else shut();});
+up.addEventListener('click',()=>{shut();window.scrollTo(0,0);});
+dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentElement.scrollHeight);});
+document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
+})();
+(function(){
+const boot=document.getElementById('boot');
+if(!window.jsyaml||!window.Chart){boot.textContent='필요한 라이브러리(js-yaml, Chart.js)를 불러오지 못했습니다. 새로고침해 보세요.';if(!window.jsyaml)return;}
+else boot.textContent='';
+const T=TPL(),$=T.$;
+$('reb').addEventListener('click',()=>{T.show($('ya').value);});
+try{
+const c=VE.selfCheck();
+// 자체 점검의 결과는 어긋난 항목이 있거나 실행하지 못했을 때만 보여 준다
+if(c.n!==c.tot||c.bad.length){
+const kb=(Array.from(document.querySelectorAll('script:not([src])')).reduce((a,x)=>a+new TextEncoder().encode(x.textContent).length,0)/1024).toFixed(1);
+$('chk').innerHTML='<div class="cd" style="margin-bottom:1rem"><div class="ml">템플릿 '+T.VER+' 자체 점검</div><p class="er" style="margin:.25rem 0 0">삼성전자 원본 계산 코드와 대조: '+c.tot+'개 항목 중 '+c.n+'개 일치'+(c.bad.length?'. 어긋난 항목: '+T.esc(c.bad.join(', ')):'')+'. 템플릿 코드 '+kb+'KB.</p></div>';
+}
+}catch(e){$('chk').textContent='자체 점검을 실행하지 못했습니다: '+e.message;}
+if($('ya').value.trim())T.show($('ya').value);
+})();
+</script>
+</body></html>
