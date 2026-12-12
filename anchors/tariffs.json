@@ -5,6 +5,58 @@
   "entries": [
     {
       "importer": "미국",
+      "hs": "9022.12.00",
+      "item": "엑스레이 방식 단층촬영 장치",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "HTSUS 2026 Rev.24 일반세율 0%. 한국산 비예외 품목에 9903.05.71 추가 12.5%p. 관보 47363쪽 장비 면제 표는 영국산에 적용됩니다.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "확정된 다음 변화 미확인. 2026-12-03 추가 제안의 의견 접수 2027-01-05, 공청회 2027-01-25.",
+      "law": "HTSUS 제90류 해당 세번과 9903.05.71·미국 주 52, 91 FR 47318",
+      "source": "미국 국제무역위원회 Rev.24 (https://www.usitc.gov/sites/default/files/tata/hts/hts_2026_revision_24_csv.csv), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/pdf/2026-15181.pdf), CBP (https://content.govdelivery.com/accounts/USDHSCBP/bulletins/421d887), 추가 제안 (https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24555.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-12",
+      "note": "바텍의 품목별 신고 세번, 원산지, 과세가격, 예외, 계약상 부담분은 미확인. 완제품 분류 비교용.",
+      "used_by": [
+        "바텍 2026Q3 2026-12-12"
+      ],
+      "history": [
+        [
+          "2026-02-24~2026-07-23",
+          "예외가 없으면 무역법 122조 추가 10%",
+          "91 FR 9339 (https://www.govinfo.gov/content/pkg/FR-2026-02-25/pdf/2026-03824.pdf)"
+        ]
+      ]
+    },
+    {
+      "importer": "미국",
+      "hs": "9022.13.00",
+      "item": "단층촬영 장치를 제외한 치과용 엑스레이 장치",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "HTSUS 2026 Rev.24 일반세율 0%. 한국산 비예외 품목에 9903.05.71 추가 12.5%p. 관보 47363쪽 장비 면제 표는 영국산에 적용됩니다.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "확정된 다음 변화 미확인. 2026-12-03 추가 제안의 의견 접수 2027-01-05, 공청회 2027-01-25.",
+      "law": "HTSUS 제90류 해당 세번과 9903.05.71·미국 주 52, 91 FR 47318",
+      "source": "미국 국제무역위원회 Rev.24 (https://www.usitc.gov/sites/default/files/tata/hts/hts_2026_revision_24_csv.csv), 미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/pdf/2026-15181.pdf), CBP (https://content.govdelivery.com/accounts/USDHSCBP/bulletins/421d887), 추가 제안 (https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24555.htm)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-12",
+      "note": "바텍의 품목별 신고 세번, 원산지, 과세가격, 예외, 계약상 부담분은 미확인. 완제품 분류 비교용.",
+      "used_by": [
+        "바텍 2026Q3 2026-12-12"
+      ],
+      "history": [
+        [
+          "2026-02-24~2026-07-23",
+          "예외가 없으면 무역법 122조 추가 10%",
+          "91 FR 9339 (https://www.govinfo.gov/content/pkg/FR-2026-02-25/pdf/2026-03824.pdf)"
+        ]
+      ]
+    },
+    {
+      "importer": "미국",
       "hs": "3402.41.90",
       "item": "양이온 유기계면활성제(기타) 분류 대조용 세번",
       "origin": "한국",
