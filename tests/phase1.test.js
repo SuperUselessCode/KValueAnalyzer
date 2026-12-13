@@ -165,6 +165,27 @@ test('T01–T03: 미확인 금액, 검증한 0, 추정의 가치 영향', t => {
   assert.ok(!fs.existsSync(out));
 });
 
+test('신규 사업 블록의 귀속 지분율은 확인한 사실로 적을 수 있고 나머지 블록 입력은 전망이다', () => {
+  const project = edit => fresh(s => {
+    s.model.project = true;
+    s.inputs.계산.push(['pj_cap1', '신규 사업 투자', 10, '억원', 1, 'A02'], ['pj_start', '가동 시작 연차', 2, '년', 1, 'A02'],
+      ['pj_ramp', '정상 가동까지', 2, '년', 1, 'A02'], ['pj_rev', '정상 가동 매출', 20, '억원', 1, 'A02'],
+      ['pj_m0', '가동 첫해 이익률', 5, '%', 0.1, 'A02'], ['pj_m', '정상 가동 이익률', 10, '%', 0.1, 'A02'],
+      ['pj_own', '귀속 지분율', 100, '%', 1, 'A01'], ['pj_roc', '안정기 투하자본이익률', 10, '%', 0.1, 'A02']);
+    for (const k of ['pj_cap1', 'pj_start', 'pj_ramp', 'pj_rev', 'pj_m0', 'pj_m', 'pj_roc']) s.quality.facts[k] = { ...s.quality.facts.T };
+    s.quality.facts.pj_own = { status: 'verified', ref: 'A01', at: '가상 투자 공시의 투자 주체' };
+    edit?.(s);
+  });
+  const fact = evaluate(VE, project());
+  assert.equal(fact.status, 'PASS', JSON.stringify(fact.issues));
+  assert.ok(!fact.issues.some(i => i.path === 'quality.facts.pj_own'));
+  const point = evaluate(VE, project(s => { s.quality.facts.pj_own = { ...s.quality.facts.T }; }));
+  assert.ok(point.issues.some(i => i.rule === 'FACT_ESTIMATE' && i.severity === 'WARN' && i.path === 'quality.facts.pj_own'));
+  for (const k of ['pj_cap1', 'pj_start', 'pj_rev', 'pj_m', 'pj_roc']) {
+    blocked(project(s => { s.quality.facts[k] = { status: 'verified', ref: 'A01', at: '가상 투자 공시' }; }), 'FACT_VERIFIED');
+  }
+});
+
 test('T04–T06: 동일 분모, 연도와 범위의 검증, 재작성 및 외부 충격', () => {
   const c = evaluate(VE, original);
   const { recent, wacc } = c.history;

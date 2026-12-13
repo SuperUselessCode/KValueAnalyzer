@@ -322,7 +322,7 @@ bridge:
 
 | `status` | 행의 값 | 상태별 근거 |
 |---|---|---|
-| `verified` | 확인한 수치 | 0이면 `reason`. 미래 전망은 `estimated` |
+| `verified` | 확인한 수치 | 0이면 `reason`. 미래 전망은 `estimated`. 신규 사업 블록의 입력(`pj_*`)은 전망으로 보되, 귀속 지분율 `pj_own`은 계약이나 공시로 확인했으면 `verified`로 적는다 |
 | `not_applicable` | 브릿지 0 | `reason`. 다른 입력에서 처리하면 `handled_by: <key>` (예: `mi`는 `nci`) |
 | `estimated` | 추정 채택값 | 유한한 `range: [하한, 상한]`. 중요하지 않은 점 추정은 범위 대신 `range_reason`. 1.9에서 핵심 입력(연도별 성장률·이익률 `g1`…·`m1`…, `gr`, `mn`, `s2c`, `roc`, `gT`, `beta`, `betaT`)은 범위를 생략할 수 없다 |
 | `unknown` | `null` | 탐색 결과 `reason`, 근거 있는 `range`, 범위에 든 조건부 기준점 `anchor`와 `anchor_reason` |

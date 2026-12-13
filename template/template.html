@@ -421,7 +421,7 @@ return vs.length?{...dist(vs,p.px),above:vs.filter(v=>v>p.px).length/vs.length}:
 const validProb=values=>values.length>0&&values.every(v=>num(v)&&v>=0&&v<=100)&&same(values.reduce((a,b)=>a+b,0),100);
 const rangePair=x=>Array.isArray(x)&&x.length===2&&x.every(num)&&x[0]<x[1];
 const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
-const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_.*)$/;
+const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_(?!own$).*)$/;
 const CORE_KEYS=new Set('rev0 gr mn s2c tax taxT ic0 rf erp beta betaT gT roc sc px days T pay sp vp pp dw kd dwT nci dps fx0 fx pxs fixc mshock'.split(' '));
 const PROJECT_KEYS=new Set('pj_start pj_ramp pj_rev pj_m0 pj_m pj_own pj_roc'.split(' '));
 function engineKey(k,model){

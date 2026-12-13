@@ -727,12 +727,12 @@ quality:
     roc: {status: estimated, ref: A10, at: "안정기 자본비용", range: [5.47, 5.89], importance: immaterial, impact_reason: "영구성장률이 낮아 안정기 재투자율의 차이가 작습니다."}
     pj_cap1: {status: estimated, ref: A11, at: "신규시설투자 공시, 건설중인자산, 유형자산 취득 약정", range: [613.94, 680.58], importance: immaterial, impact_reason: "약정 잔액 기준과 공사비 증액 전례 기준의 차이가 주당 수백원입니다."}
     pj_cap2: {status: estimated, ref: A11, at: "신규시설투자 공시의 투자기간", range: [460.45, 488.84], importance: immaterial, impact_reason: "약정 잔액 기준과의 차이가 작습니다."}
-    pj_start: {status: estimated, ref: A12, at: "신규시설투자 공시의 투자기간 종료일 2028-09-30", range_reason: "공시된 종료일 다음 해를 가동 첫해로 봤습니다. 공사가 늦어지는 경우는 한 변수 민감도의 가동 기간으로 가늠합니다.", importance: immaterial, impact_reason: "한 해의 차이가 주당가치에 주는 영향이 작습니다."}
+    pj_start: {status: estimated, ref: A12, at: "신규시설투자 공시의 투자기간 종료일 2028-09-30. 그다음 해(2029년)를 가동 첫해로 보고, 공사가 한 해 늦어지는 경우를 상한으로 둠", range: [3, 4], importance: immaterial, impact_reason: "한 해의 차이가 주당가치에 주는 영향이 작습니다."}
     pj_ramp: {status: estimated, ref: A12, at: "작성자 추정", range: [3, 7], importance: immaterial, impact_reason: "이익률이 낮아 가동 속도가 가치를 조금만 바꿉니다."}
     pj_rev: {status: estimated, ref: A12, at: "투자협약의 고용 인원, 2025년 1인당 매출, 설비 취득원가 대비 제품 매출", range: [226, 1585], importance: material, impact_reason: "3공장이 투자금을 버는지가 이 값에 달렸습니다."}
     pj_m0: {status: estimated, ref: A13, at: "추정 감가상각비와 가동 첫해 매출", range: [-39.00, 0], importance: immaterial, impact_reason: "가동 초기 몇 해에만 쓰입니다."}
     pj_m: {status: estimated, ref: A13, at: "추정 감가상각비와 지금 사업의 상각 전 이익률", range: [0, 12.30], importance: material, impact_reason: "3공장의 가치를 정합니다."}
-    pj_own: {status: estimated, ref: A13, at: "신규시설투자 공시. 회사가 직접 짓는 공장", range_reason: "공시의 투자 주체가 회사 자신이고 합작 상대가 없어 100%로 두었습니다. 다른 값을 둘 근거가 없습니다.", importance: immaterial, impact_reason: "합작이나 지분 매각 계획이 공시되지 않았습니다."}
+    pj_own: {status: verified, ref: A13, at: "신규시설투자 공시. 투자 주체가 회사 자신이고 합작 상대가 없음"}
     pj_roc: {status: estimated, ref: A10, at: "안정기 자본비용", range: [5.47, 5.89], importance: immaterial, impact_reason: "영구성장률이 낮아 차이가 작습니다."}
     sc: {status: verified, ref: A14, at: "2026-12-11 KRX 상장주식 수와 3분기보고서"}
     px: {status: verified, ref: A14, at: "2026-12-11 KRX 시가총액 ÷ 상장주식 수"}
@@ -1115,7 +1115,7 @@ return vs.length?{...dist(vs,p.px),above:vs.filter(v=>v>p.px).length/vs.length}:
 const validProb=values=>values.length>0&&values.every(v=>num(v)&&v>=0&&v<=100)&&same(values.reduce((a,b)=>a+b,0),100);
 const rangePair=x=>Array.isArray(x)&&x.length===2&&x.every(num)&&x[0]<x[1];
 const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
-const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_.*)$/;
+const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_(?!own$).*)$/;
 const CORE_KEYS=new Set('rev0 gr mn s2c tax taxT ic0 rf erp beta betaT gT roc sc px days T pay sp vp pp dw kd dwT nci dps fx0 fx pxs fixc mshock'.split(' '));
 const PROJECT_KEYS=new Set('pj_start pj_ramp pj_rev pj_m0 pj_m pj_own pj_roc'.split(' '));
 function engineKey(k,model){
