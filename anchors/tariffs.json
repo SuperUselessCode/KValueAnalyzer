@@ -531,6 +531,37 @@
           "포고문 10908 FR 2025-05930"
         ]
       ]
+    },
+    {
+      "importer": "미국",
+      "hs": "8443.32.10",
+      "item": "프린터 (컴퓨터나 네트워크에 연결하는 것. 탁상형 카드프린터)",
+      "origin": "한국",
+      "rate": 12.5,
+      "basis": "HTSUS 8443.32.10 일반세율 무세(Free). 무역법 301조 조치로 한국산은 일반세율과 합쳐 12.5%가 되도록 추가 관세. 미국 주 52(b)의 일반 예외 목록(8471, 8473.30, 8517.13 등)에 8443.32는 없고, 8443.32.10은 민간항공기 부품 예외(52(d)) 목록에만 있습니다.",
+      "from": "2026-07-24",
+      "to": "",
+      "then": "확정된 다음 변화 없음. 2026-12-03 제안(한국산에 일반세율과 기존 301조를 합쳐 최대 15%, 대안 최대 25%)의 서면 의견 마감 2027-01-05, 공청회 2027-01-25. 발효일 미정.",
+      "law": "HTSUS 8443.32.10, 미국 주 52, 91 FR 47318 (2026-07-28, 문서 2026-15181) 항목 49 South Korea",
+      "source": "미국 관보 (https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm), USTR 최종 조치 고시 (https://ustr.gov/sites/default/files/files/Press/Releases/2026/FLIP%20301%20Investigation%20Final%20Action%20FRN%207-23-26%20FINAL.pdf), 추가 제안 (https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24555.htm), USITC HTS 조회 (https://hts.usitc.gov/)",
+      "level": "원문 확인",
+      "retrieved": "2026-12-13",
+      "note": "조사 하위 에이전트가 관보와 USTR 고시, HTS를 열람했습니다. 리본 등 소모품의 품목번호와 세율, 아이디피의 신고 세번과 과세가격(본사가 미국 법인에 넘기는 가격), 2025년 국제비상경제권한법 관세의 환급 여부는 미확인.",
+      "used_by": [
+        "아이디피 2026Q3 2026-12-13"
+      ],
+      "history": [
+        [
+          "2026-02-24~2026-07-23",
+          "예외가 없으면 무역법 122조 추가 10%",
+          "91 FR 9339 (https://www.govinfo.gov/content/pkg/FR-2026-02-25/pdf/2026-03824.pdf)"
+        ],
+        [
+          "~2026-02-20",
+          "국제비상경제권한법에 따른 추가 관세. 2026-02-20 대법원 판결로 무효. 세율은 확인하지 못한 값",
+          "2차 자료 (https://www.cov.com/news-and-insights/insights/2026/02/ieepa-tariffs-terminated-replacement-section-122-tariffs-take-effect)"
+        ]
+      ]
     }
   ]
 }
