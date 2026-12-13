@@ -210,13 +210,16 @@ function classifyBS(rows) {
     const asset = sec === 'CA' || sec === 'NCA' || sec === 'A', liab = sec === 'CL' || sec === 'NCL' || sec === 'L';
     if (asset || sec === null) {
       if (/CashAndCashEquivalents/.test(id) || nm.includes('현금및현금성자산')) { add('cash', r); continue; }
-      const fin = /FinancialAssets?|Deposits|FairValueFinancialAsset/.test(id) || /금융자산|금융상품|금융기관예치금|단기투자/.test(nm);
+      // '비금융자산'(선급금, 선급비용 등)은 이름에 금융자산이 들어 있어도 금융자산이 아니다.
+      const fin = !nm.includes('비금융') && (/FinancialAssets?|Deposits|FairValueFinancialAsset/.test(id) || /금융자산|금융상품|금융기관예치금|단기투자/.test(nm));
       const hold = /InvestmentProperty|InvestmentsIn(Associates|Subsidiaries)|InvestmentAccountedForUsingEquityMethod/.test(id) || /투자부동산|관계기업|공동기업|지분법/.test(nm);
       if (hold && asset) { add('longterm', r); continue; }
       if (fin && asset) { add(sec === 'NCA' || (sec !== 'CA' && idNon) ? 'longterm' : (sec === 'CA' || idCur ? 'cash' : 'longterm'), r); continue; }
     }
     if (liab) {
       if (/Borrowings|LoansReceived|Bonds|LeaseLiabilit|Debenture/.test(id) || /차입금|차입부채|사채|리스부채/.test(nm)) { add('debt', r); continue; }
+      // 차입금을 따로 적지 않고 '유동금융부채'·'비유동금융부채'로만 적는 회사가 있다 (한국가스공사). 아래에서 차입금 계정이 하나도 없을 때만 쓴다.
+      if (/^(유동|비유동|단기|장기)?금융부채$/.test(nm)) { add('fdebt', r); continue; }
       // 확정급여채무의 현재가치(사외적립자산을 빼기 전)는 내역이어서 세지 않는다.
       if (/PresentValueOfDefinedBenefitObligation/.test(id) || /확정급여채무/.test(nm)) continue;
       if (/DefinedBenefit|PostemploymentBenefitObligations/.test(id) || /확정급여부채|퇴직급여(충당)?부채|퇴직급여채무/.test(nm)) { add('pension', r); continue; }
@@ -224,6 +227,7 @@ function classifyBS(rows) {
   }
   const kept = [];
   for (const kind of ['cash', 'longterm', 'debt', 'pension', 'nci']) for (const u of dropTotals(o.used.filter(x => x[0] === kind))) { o[kind] += u[2]; kept.push(u); }
+  if (!kept.some(u => u[0] === 'debt')) for (const u of dropTotals(o.used.filter(x => x[0] === 'fdebt'))) { o.debt += u[2]; kept.push(['debt', u[1], u[2], u[3]]); }
   o.used = kept;
   return o;
 }

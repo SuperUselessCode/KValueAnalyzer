@@ -166,6 +166,28 @@ test('2단계: 재무상태표 분류에서 합계 행과 채무의 현재가치
   near(d.debt, 170 * EOK);       // 단기차입금 50 + 장기차입금 50 + 사채 70
 });
 
+test('2단계: 비금융자산은 금융자산이 아니고, 차입금 계정이 없으면 금융부채를 이자부부채로 본다', () => {
+  const row = (id, nm, v, i) => ({ ord: i, account_id: id, account_nm: nm, amount: v * EOK });
+  // 한국가스공사 모양: 차입금을 '유동금융부채'·'비유동금융부채'로만 적고, 선급금을 '비금융자산'으로 적는다
+  const g = S.classifyBS([row('ifrs-full_CurrentAssets', '유동자산', 600, 1), row('ifrs-full_CashAndCashEquivalents', '현금및현금성자산', 90, 2),
+    row('ifrs-full_OtherCurrentAssets', '유동비금융자산', 400, 3), row('ifrs-full_OtherCurrentFinancialAssets', '유동금융자산', 50, 4),
+    row('ifrs-full_NoncurrentAssets', '비유동자산', 2000, 5), row('ifrs-full_OtherNoncurrentAssets', '기타 비유동 비금융자산', 1200, 6),
+    row('ifrs-full_OtherNoncurrentFinancialAssets', '비유동금융자산', 70, 7),
+    row('ifrs-full_CurrentLiabilities', '유동부채', 2100, 8), row('ifrs-full_OtherCurrentFinancialLiabilities', '유동금융부채', 1700, 9),
+    row('ifrs-full_OtherCurrentLiabilities', '유동비금융부채', 20, 10),
+    row('ifrs-full_NoncurrentLiabilities', '비유동부채', 2500, 11), row('ifrs-full_OtherNoncurrentFinancialLiabilities', '비유동금융부채', 2100, 12)]);
+  near(g.cash, 140 * EOK);       // 현금 90 + 유동금융자산 50. 유동비금융자산 400은 세지 않는다
+  near(g.longterm, 70 * EOK);    // 비유동금융자산 70. 비금융자산 1,200은 세지 않는다
+  near(g.debt, 3800 * EOK);      // 유동금융부채 1,700 + 비유동금융부채 2,100
+  // 차입금 계정이 따로 있으면 금융부채는 세지 않는다 (차입금을 묶은 합계일 수 있고, 기타금융부채는 미지급금·보증금이 섞인다)
+  const h = S.classifyBS([row('ifrs-full_CurrentLiabilities', '유동부채', 500, 1), row('ifrs-full_ShorttermBorrowings', '단기차입금', 50, 2),
+    row('ifrs-full_OtherCurrentFinancialLiabilities', '유동금융부채', 300, 3), row('ifrs-full_OtherCurrentFinancialLiabilities', '기타유동금융부채', 40, 4)]);
+  near(h.debt, 50 * EOK);
+  // 금융부채가 '기타'뿐이면 이자부부채로 보지 않는다
+  const k = S.classifyBS([row('ifrs-full_CurrentLiabilities', '유동부채', 500, 1), row('ifrs-full_OtherCurrentFinancialLiabilities', '기타유동금융부채', 40, 2)]);
+  near(k.debt, 0);
+});
+
 test('2단계: 비관·기본 가치가 엔진 밖에서 다시 계산한 값과 같다', () => {
   const a = result().pass[0], w = (OPT.rf + OPT.erp) / 100, t = OPT.tax / 100, shares = 10_000_000;
   // 비관: 성장이 0이면 세후영업이익이 해마다 같아 영업가치는 세후영업이익 ÷ 자본비용이다
