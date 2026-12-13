@@ -3,14 +3,18 @@
 //   node tools/screen.js                 1단계(전 종목)와 2단계(재무제표 본문이 있는 통과 종목)를 돌려 tmp/에 CSV를 쓴다
 //   node tools/screen.js --codes         1단계는 통과했지만 본문이 없어 2단계를 못 돌린 종목 코드만 한 줄씩 낸다
 //   node tools/screen.js --known         기존 전체 보고서의 비관 ÷ 주가와 기계적 값을 나란히 낸다
+//   node tools/screen.js --moat          해자 세 지표(가이드라인 4.7절)로 추린다. --codes, --known과 함께 쓸 수 있다 (아래 "해자 지표 선별")
 // 옵션: --db <파일> --date <YYYY-MM-DD> --min-yield <%> --rf <%> --erp <%> --tax <%> --worst-years <n> --top <n> --out <파일>
 //       --exclude <정규식>            업종 이름이나 주요 제품이 맞는 회사를 뺀다 (예: --exclude "자동차|타이어")
 //       --exclude-industry <정규식>   업종 이름이 맞는 회사만 뺀다 (예: --exclude-industry "건설업|공사업")
+//       --peer-pct <0~100>            --moat에서 5년 평균 이익률을 견줄 같은 업종 안의 분위 (기본 75 = 상위 25%)
+//       --rough-years <n>             --moat에서 본문이 없는 회사를 본문 계산 대상으로 올리는 어림 햇수 (기본 3)
 //       기본값은 수익률 8%, 무위험이자율 3.5%, 한국 주식위험프리미엄(anchors/), 세율 27.5%, 최저 이익률 구간 5년이다
 //
 // 1단계는 주요계정(key_financials)과 KRX 시세만 쓴다. 2단계는 재무제표 본문(financials)의 재무상태표로 브릿지를 만들고
 // template/template.html의 엔진으로 계산한다. 계산 코드를 여기에 따로 두지 않는다.
 // 결과는 후보를 추린 것이다. 해자, 일회성 이익, 업종 위험은 보지 않는다 (AGENTS.md "후보 선별").
+// --moat도 숫자만 본다. 해자의 원천과 증거, 계열사 거래, 외부 충격의 해는 보지 못한다.
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -39,7 +43,7 @@ const num = x => typeof x === 'number' && Number.isFinite(x);
 const UNIT = 1e8; // 엔진에는 억원으로 넣는다
 
 // 무위험이자율은 저장소에 원자료가 없어 기본값을 둔다. 주가 기준일의 10년 국고채 수익률로 바꿔 넣는다.
-const DEFAULTS = { rf: 3.5, tax: 27.5, minYield: 8, worstYears: 5, top: 40 };
+const DEFAULTS = { rf: 3.5, tax: 27.5, minYield: 8, worstYears: 5, top: 40, peerPct: 75, roughYears: 3 };
 
 function koreaErp() {
   const files = (fs.existsSync(ANCHORS) ? fs.readdirSync(ANCHORS) : []).filter(f => /^country_risk_\d{4}-\d{2}\.json$/.test(f)).sort();
@@ -314,6 +318,174 @@ function compareKnown(db, VE, opt) {
   return { date, opt: o, rows: rows.sort((a, b) => b.ratio - a.ratio) };
 }
 
+// ── 해자 지표 선별 (--moat) ──────────────────────────────────────────────────────────────
+// 가이드라인 4.7절의 세 지표(자본비용을 넘은 햇수, 평균 영업이익률, 영업적자 햇수)를 기계적으로 센다.
+//   1단계(주요계정): 최근 5년과 최근 12개월에 영업적자가 없고 10년에 1년 이하,
+//                    5년 평균 영업이익률이 같은 업종의 기준 분위(--peer-pct) 이상.
+//                    최근 5년 가운데 사업연도 말 본문이 4년에 못 미치는 회사는 어림 투하자본으로 넘은 해가 --rough-years 이상일 때만 본문 계산 대상에 올린다.
+//   2단계(재무제표 본문): 영업 투하자본 = 자본 + 이자부부채 − 현금·금융자산 − 장기 금융자산·투자자산 (classifyBS의 분류 그대로).
+//                    그해 평균 투하자본으로 나눠 넘은 해를 다시 세고(5년 가운데 4년 이상), 있는 연도 전부(최대 10년)로 넓혀 확인한다.
+//                    본문이 없는 해는 어림값으로 센다. 최근 5년 가운데 본문이 4년 이상 있어야 등급을 매긴다(상장 전 연도는 본문을 받을 수 없다).
+//                    손익은 연결인데 그해 본문이 별도뿐이면(연결을 처음 낸 해의 앞 연도) 별도 본문을 쓴다.
+// 가이드라인과 다른 점: 자본비용은 전 종목이 같고(베타 1), 동종 기업은 수집기의 업종 분류로 갈음하며, 외부 충격의 해를 빼지 않는다.
+const MIN_PEERS = 5;
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+// 분위수. 작은 순서로 세운 값의 (n − 1) × p 자리를 직선으로 잇는다.
+function quantile(values, p) {
+  const s = [...values].sort((a, b) => a - b), pos = (s.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+// 투하자본이 0 이하면(금융자산이 자본과 차입을 넘는다) 이익이 나는 해를 넘은 해로 센다.
+const exceeds = (nopat, ic, coc) => ic > 0 ? nopat / ic * 100 > coc : nopat > 0;
+// 주요계정으로 어림한 투하자본. 1단계의 기업가치와 같은 규칙이다: 부채총계가 유동자산보다 많으면 그 차이를 더하고, 유동자산이 더 많으면 초과분의 절반만 뺀다.
+function roughIc(x) {
+  if (!x || !num(x.eq) || !num(x.tl) || !num(x.ca)) return null;
+  const net = x.tl - x.ca;
+  return x.eq + (net > 0 ? net : net / 2);
+}
+const average = (end, start) => end === null ? null : (start === null ? end : (end + start) / 2);
+
+function moat1(company, kf, price, opt) {
+  const s = stage1(company, kf, price, opt);
+  if (s.skip) return s;
+  // 1단계와 같은 방법으로 최근 10개 사업연도를 모은다
+  const Y = Math.max(...[...kf.values()].filter(x => x.rep === '11011' && income(x)).map(x => x.year)), hist = [];
+  for (let y = Y - 9; y <= Y; y++) { const a = annual(kf, y); if (a) hist.push(a); }
+  if (hist.length < 5) return { ...company, skip: '사업보고서 5개 미만' };
+  const keep = 1 - opt.tax / 100, coc = opt.rf + opt.erp;
+  const yearly = hist.map(x => {
+    const prev = at(kf, x.year - 1, '11011', x.fs), nopat = x.op * keep, ic = average(roughIc(x), roughIc(prev));
+    return { year: x.year, fs: x.fs, op: x.op, margin: x.op / x.rev, nopat, roughIc: ic, rough: ic === null ? null : exceeds(nopat, ic, coc), ic: null, over: null };
+  });
+  const last5 = yearly.slice(-5);
+  const m = { yearly, margin5: mean(last5.map(x => x.margin)), roughYears: last5.filter(x => x.rough).length, loss5: s.losses,
+    loss10: yearly.filter(x => x.op < 0).length + (s.ttmMargin < 0 ? 1 : 0), peer: null, peerN: 0 };
+  const notes = s.notes.filter(n => n !== '이력 5년 미만');
+  if (yearly.length < 10) notes.push('이력 10년 미만');
+  if (new Set(last5.map(x => x.fs)).size > 1) notes.push('연결·별도 섞임');
+  if (last5[4].year - last5[0].year > 4) notes.push('빠진 사업연도 있음');
+  if (s.ttmMargin < m.margin5 * 0.7) notes.push('이익률 하락');
+  if (s.cagr < 0) notes.push('매출 역성장');
+  return { ...s, notes, moat: m };
+}
+
+// 본문으로 넘은 해를 다시 센다. icOf(연도, 연결구분)은 그해 말의 투하자본이며 본문이 없으면 null이다.
+function moat2(r, icOf, opt) {
+  const m = r.moat, coc = opt.rf + opt.erp;
+  for (const x of m.yearly) {
+    x.ic = average(icOf(x.year, x.fs), icOf(x.year - 1, x.fs));
+    x.over = x.ic === null ? null : exceeds(x.nopat, x.ic, coc);
+  }
+  const last5 = m.yearly.slice(-5);
+  m.bodyYears = last5.filter(x => x.over !== null).length;
+  return m.bodyYears >= 4;
+}
+function grade(r, opt) {
+  const m = r.moat, coc = opt.rf + opt.erp, last5 = m.yearly.slice(-5), n = m.yearly.length;
+  // 본문이 없는 해는 어림값으로 센다
+  const over = x => x.over === null ? x.rough : x.over, ic = x => x.ic === null ? x.roughIc : x.ic;
+  m.years5 = last5.filter(over).length;
+  m.excess5 = last5.reduce((a, x) => ic(x) === null ? a : a + x.nopat - coc / 100 * ic(x), 0);
+  const last = last5[4];
+  m.roicLast = ic(last) === null ? null : ic(last) > 0 ? last.nopat / ic(last) * 100 : (last.nopat > 0 ? Infinity : -Infinity);
+  m.confirmRough = m.yearly.filter(x => x.over === null).length;
+  m.confirmYears = m.yearly.filter(over).length;
+  m.confirmN = n;
+  if (last5.some(x => x.ic !== null && x.ic <= 0)) r.notes.push('투하자본 0 이하');
+  if (m.years5 < 4) return '탈락(5년)';
+  if (!(m.confirmYears > n / 2 && m.loss10 < 2)) return '탈락(넓혀 확인)';
+  return m.confirmRough === 0 ? 'A' : 'B';
+}
+
+const GRADE_ORDER = { A: 0, B: 1, '본문 필요': 2, '탈락(넓혀 확인)': 3, '탈락(5년)': 4 };
+function moatScreen(db, VE, opt) {
+  const date = snapshotDate(db, opt.date), o = { ...opt, year: +date.slice(0, 4) };
+  const { prices, companies, flags } = loadUniverse(db, date), key = loadKey(db);
+  const rows = [], excluded = { 금융업: 0, 지주회사: 0, 광고업: 0, '지정 업종': 0, 관리종목: 0 };
+  const dropped = new Map(); // 표에 오르지 못한 종목과 그 사유
+  for (const c of companies.values()) {
+    const f = flags.get(c.code), why = exclusion(c, f, o);
+    if (why) { excluded[why]++; dropped.set(c.code, '제외(' + why + ')'); continue; }
+    const r = moat1(c, key.get(c.code), prices.get(c.code), o);
+    if (r.skip) dropped.set(c.code, r.skip);
+    else for (const t of ['거래정지', '투자주의환기', '불성실공시']) if (f?.has(t)) r.notes.push(t);
+    rows.push(r);
+  }
+  const done = rows.filter(r => !r.skip), byIndustry = new Map();
+  for (const r of done) { if (!byIndustry.has(r.industry)) byIndustry.set(r.industry, []); byIndustry.get(r.industry).push(r.moat.margin5); }
+  const body = db.prepare("select ord,account_id,account_nm,cast(amount as real) amount from financials where stock_code=? and bsns_year=? and reprt_code='11011' and fs_div=? and sj_div='BS'");
+  const basic = [];
+  for (const r of done) {
+    const m = r.moat, peers = r.industry ? byIndustry.get(r.industry) : [];
+    m.peerN = peers.length;
+    if (peers.length >= MIN_PEERS) m.peer = quantile(peers, o.peerPct / 100); else r.notes.push('업종 비교 생략');
+    if (!(m.loss5 === 0 && m.loss10 <= 1)) { dropped.set(r.code, '영업적자'); continue; }
+    if (m.peer !== null && m.margin5 < m.peer) { dropped.set(r.code, '업종 기준 미달'); continue; }
+    basic.push(r);
+  }
+  const pass = [];
+  for (const r of basic) {
+    const kf = key.get(r.code), cache = new Map();
+    let mixed = false;
+    const read = (y, fsd) => {
+      const lines = body.all(r.code, y, fsd), b = lines.length ? classifyBS(lines) : null, eq = b && num(b.equity) ? b.equity : at(kf, y, '11011', fsd)?.eq;
+      return b && num(eq) ? eq + b.debt - b.cash - b.longterm : null;
+    };
+    const icOf = (y, fsd) => {
+      const k = y + fsd;
+      if (!cache.has(k)) {
+        let v = read(y, fsd);
+        if (v === null && (v = read(y, fsd === 'CFS' ? 'OFS' : 'CFS')) !== null) mixed = true;
+        cache.set(k, v);
+      }
+      return cache.get(k);
+    };
+    const enough = moat2(r, icOf, o);
+    if (mixed) r.notes.push('본문 연결·별도 섞임');
+    if (enough) r.grade = grade(r, o);
+    else if (r.moat.roughYears >= o.roughYears) { r.grade = '본문 필요'; r.need = '사업연도 말 본문 ' + r.moat.bodyYears + '/5년'; }
+    else { dropped.set(r.code, '본문 없음, 어림 ' + r.moat.roughYears + '/5'); continue; } // 어림으로도 넘은 해가 모자라 본문 계산 대상에 올리지 않는다
+    pass.push(r);
+    const bs = latestBS(db, r.code); // 가격 칸. 기존 2단계를 그대로 쓴다
+    if (bs && !older(bs.period, r.period)) { r.v = stage2(VE, r, bs, o); r.notes.push(...r.v.notes); }
+  }
+  pass.sort((a, b) => GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade] || b.yield - a.yield);
+  return { date, opt: o, total: companies.size, excluded, skipped: rows.filter(r => r.skip), computed: done.length, basic: basic.length, pass, dropped };
+}
+
+// 기존 보고서의 해자 판단. 회사마다 가장 최근에 쓴 보고서를 쓰고, 같은 날 쓴 보고서의 판단이 다르면 함께 적는다.
+function knownMoats() {
+  const dir = path.join(ROOT, 'reports'), out = new Map();
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.yaml'))) {
+    let s; try { s = loadSpec(path.join(dir, f)).spec; } catch (e) { continue; }
+    const code = /[0-9][0-9A-Z]{5}/.exec(String(s?.meta?.code || ''))?.[0], m = s?.analysis?.moat;
+    if (!code || !m || !m.judgment) continue;
+    const written = String(s.meta?.written || ''), k = out.get(code), j = String(m.judgment);
+    const five = !m.years || m.years === 5, e = { code, name: s.meta?.company, written, judgments: [j], roicYears: five && num(m.roic_years) ? m.roic_years : null, excluded: !!m.excluded, file: f };
+    if (!k || written > k.written) out.set(code, e);
+    else if (written === k.written) { if (!k.judgments.includes(j)) k.judgments.push(j); if (k.roicYears === null) k.roicYears = e.roicYears; }
+  }
+  return out;
+}
+function compareKnownMoats(db, VE, opt) {
+  const r = moatScreen(db, VE, opt), by = new Map(r.pass.map(x => [x.code, x]));
+  const rows = [...knownMoats().values()].map(k => ({ ...k, r: by.get(k.code) || null, why: r.dropped.get(k.code) || '수집기에 없음' })).sort((a, b) => a.name < b.name ? -1 : 1);
+  return { ...r, rows };
+}
+
+function moatCsv(result) {
+  const head = ['순위', '등급', '코드', '종목명', '시장', '업종', '시가총액(억원)', '주가(원)', '손익 기준', '넘은 해(5년)', '넘은 해(어림, 5년)', '넓혀 확인(넘은 해/연수)',
+    '그중 어림(년)', '5년 평균 이익률(%)', '업종 기준 이익률(%)', '업종 회사 수', '최근 12개월 이익률(%)', '최저 이익률(%)', '10년 영업적자(년)', '최근 연도 투하자본이익률(%)',
+    '5년 누적 초과이익(억원)', '1단계 수익률(%)', '비관÷주가', '기본÷주가', '상태', 'Warning Flag'];
+  const lines = result.pass.map((r, i) => {
+    const m = r.moat, graded = num(m.years5);
+    return [i + 1, r.grade, r.code, r.name, r.market, r.industry, f1(r.cap / UNIT, 0), f1(r.px, 0), r.asof, graded ? m.years5 : '', m.roughYears,
+      graded ? m.confirmYears + '/' + m.confirmN : '', graded ? m.confirmRough : '', f1(m.margin5 * 100), m.peer === null ? '' : f1(m.peer * 100), m.peerN, f1(r.ttmMargin * 100), f1(r.worst * 100),
+      m.loss10, graded ? f1(m.roicLast) : '', graded ? f1(m.excess5 / UNIT, 0) : '', f1(r.yield), f1(r.v?.bearPx, 2), f1(r.v?.basePx, 2), r.need || '평가함', r.notes.join(' · ')];
+  });
+  return [head, ...lines].map(l => l.map(csvCell).join(',')).join('\n') + '\n';
+}
+
 const f1 = (x, d = 1) => num(x) ? x.toFixed(d) : (x === Infinity ? '∞' : '');
 const csvCell = x => /[",\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
 function toCsv(result) {
@@ -326,7 +498,8 @@ function toCsv(result) {
 }
 
 function parseArgs(argv) {
-  const o = { ...DEFAULTS, db: DEFAULT_DB }, flag = new Set(), NUM = { '--min-yield': 'minYield', '--rf': 'rf', '--erp': 'erp', '--tax': 'tax', '--worst-years': 'worstYears', '--top': 'top' };
+  const o = { ...DEFAULTS, db: DEFAULT_DB }, flag = new Set(), NUM = { '--min-yield': 'minYield', '--rf': 'rf', '--erp': 'erp', '--tax': 'tax', '--worst-years': 'worstYears', '--top': 'top',
+    '--peer-pct': 'peerPct', '--rough-years': 'roughYears' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a in NUM) { const v = Number(argv[++i]); if (!num(v)) throw new Error(a + ' 뒤에 숫자를 적으세요.'); o[NUM[a]] = v; }
@@ -335,9 +508,10 @@ function parseArgs(argv) {
       if (!argv[i + 1]) throw new Error(a + ' 뒤에 정규식을 적으세요.');
       o[a === '--exclude' ? 'exclude' : 'excludeIndustry'] = new RegExp(argv[++i]);
     }
-    else if (a === '--codes' || a === '--known') flag.add(a.slice(2));
+    else if (a === '--codes' || a === '--known' || a === '--moat') flag.add(a.slice(2));
     else throw new Error('모르는 인자: ' + a);
   }
+  if (!(o.peerPct >= 0 && o.peerPct <= 100)) throw new Error('--peer-pct는 0과 100 사이로 적으세요.');
   if (!num(o.erp)) {
     const e = koreaErp();
     if (!e) throw new Error('anchors/에서 한국 주식위험프리미엄을 찾지 못했습니다. --erp로 주세요.');
@@ -350,6 +524,7 @@ function main() {
   const { o, flag } = parseArgs(process.argv.slice(2));
   const { VE } = loadEngine(), db = openDb(o.db);
   const head = d => `주가 기준일 ${d} · 무위험이자율 ${o.rf}% · 주식위험프리미엄 ${o.erp}%${o.erpSource ? ' (' + o.erpSource + ')' : ''} · 자본비용 ${f1(o.rf + o.erp, 2)}% · 세율 ${o.tax}% · 최저 이익률 구간 ${o.worstYears}년`;
+  if (flag.has('moat')) return moatMain(db, VE, o, flag);
   if (flag.has('known')) {
     const k = compareKnown(db, VE, o);
     console.log(head(k.date));
@@ -377,8 +552,44 @@ function main() {
   if (need.length) console.log(`본문이 필요한 ${need.length}개사의 코드는 --codes로 냅니다. 수집기에서 종목마다 collect quarterly <코드>를 돌린 뒤 다시 실행하세요.`);
 }
 
+const JUDGMENT = { narrow: '있음(좁음)', wide: '있음(넓음)', none: '없음', deferred: '유보' };
+function moatMain(db, VE, o, flag) {
+  const head = d => `주가 기준일 ${d} · 자본비용 ${f1(o.rf + o.erp, 2)}% (무위험이자율 ${o.rf}% + 주식위험프리미엄 ${o.erp}%${o.erpSource ? ', ' + o.erpSource : ''}, 베타 1) · 세율 ${o.tax}% · 업종 기준 상위 ${f1(100 - o.peerPct, 0)}%`;
+  const cell = x => x.r ? [x.r.grade, num(x.r.moat.years5) ? x.r.moat.years5 + '/5' : '-', x.r.moat.roughYears + '/5'] : [x.why, '-', '-'];
+  if (flag.has('known')) {
+    const k = compareKnownMoats(db, VE, o), kept = x => x.r && (x.r.grade === 'A' || x.r.grade === 'B');
+    console.log(head(k.date));
+    console.log('보고서의 넘은 해는 그 보고서의 자본비용(업종 베타)과 제외 연도로 센 값이고, 기계 값은 전 종목 같은 자본비용으로 센 값입니다.\n');
+    console.log(['판단', '보고서 넘은 해', '등급', '본문', '어림', '종목 (보고서 작성일)'].join('\t'));
+    for (const x of k.rows) console.log([x.judgments.map(j => JUDGMENT[j] || j).join('/'), x.roicYears === null ? '-' : x.roicYears + '/5' + (x.excluded ? '*' : ''), ...cell(x), x.name + ' (' + x.written + ')'].join('\t'));
+    console.log('\n* 외부 충격의 해를 빼고 센 보고서');
+    for (const [j, label] of [['narrow', '해자 있음'], ['wide', '해자 있음(넓음)'], ['none', '확인된 해자 없음'], ['deferred', '판단 유보']]) {
+      const g = k.rows.filter(x => x.judgments.length === 1 && x.judgments[0] === j);
+      if (g.length) console.log(`${label} ${g.length}개사: A·B ${g.filter(kept).length}, 본문 필요 ${g.filter(x => x.r?.grade === '본문 필요').length}, 탈락·대상 밖 ${g.filter(x => !x.r || /^탈락/.test(x.r.grade)).length}`);
+    }
+    const both = k.rows.filter(x => x.roicYears !== null && !x.excluded && x.r && num(x.r.moat.years5));
+    console.log(`넘은 해를 둘 다 센 ${both.length}개사: 같음 ${both.filter(x => x.r.moat.years5 === x.roicYears).length}, 1년 이내 ${both.filter(x => Math.abs(x.r.moat.years5 - x.roicYears) <= 1).length}`);
+    return;
+  }
+  const r = moatScreen(db, VE, o), need = r.pass.filter(x => x.grade === '본문 필요'), count = g => r.pass.filter(x => x.grade === g).length;
+  if (flag.has('codes')) { for (const x of need) console.log(x.code); return; }
+  const out = o.out || path.join(ROOT, 'tmp', 'moat_' + r.date.replace(/-/g, '') + '.csv');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, moatCsv(r));
+  console.log(head(r.date));
+  console.log(`전체 ${r.total}개사 · 제외 ${Object.entries(r.excluded).filter(([k, v]) => v || k !== '지정 업종').map(([k, v]) => k + ' ' + v).join(', ')} · 계산 ${r.computed} · 계산 못 함 ${r.skipped.length}`);
+  console.log(`영업적자와 업종 기준 통과 ${r.basic}개사 · 그중 본문으로 셌거나 본문 계산 대상 ${r.pass.length}개사`);
+  console.log(`A ${count('A')} · B ${count('B')} (어림값 섞임) · 본문 필요 ${need.length} · 탈락(넓혀 확인) ${count('탈락(넓혀 확인)')} · 탈락(5년) ${count('탈락(5년)')}\n`);
+  console.log(['순위', '등급', '넘은 해', '넓혀 확인', '5년 이익률%', '업종 기준%', '1단계%', '비관÷주가', '시총(억)', '종목', 'Warning Flag'].join('\t'));
+  r.pass.filter(x => x.grade === 'A' || x.grade === 'B').slice(0, o.top).forEach((x, i) => console.log([i + 1, x.grade, x.moat.years5 + '/5', x.moat.confirmYears + '/' + x.moat.confirmN,
+    f1(x.moat.margin5 * 100), x.moat.peer === null ? '-' : f1(x.moat.peer * 100), f1(x.yield), f1(x.v?.bearPx, 2), f1(x.cap / UNIT, 0), x.name, x.notes.join(' · ')].join('\t')));
+  console.log('\n전체 표: ' + path.relative(process.cwd(), out));
+  if (need.length) console.log(`본문이 필요한 ${need.length}개사의 코드는 --moat --codes로 냅니다. 수집기에서 종목마다 collect financials <코드> --years-back 6을 돌린 뒤 다시 실행하세요.`);
+}
+
 if (require.main === module) {
   try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 
-module.exports = { stage1, stage2, classifyBS, loadKey, loadUniverse, snapshotDate, latestBS, screen, compareKnown, knownReports, toCsv, parseArgs, koreaErp, DEFAULTS };
+module.exports = { stage1, stage2, classifyBS, loadKey, loadUniverse, snapshotDate, latestBS, screen, compareKnown, knownReports, toCsv, parseArgs, koreaErp, DEFAULTS,
+  moat1, moat2, grade, moatScreen, knownMoats, compareKnownMoats, moatCsv, quantile, roughIc };
