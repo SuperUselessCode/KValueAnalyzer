@@ -1,5 +1,6 @@
 // 선별 도구(tools/screen.js) 검사. 가짜 회사를 담은 임시 DB로 1단계 지표와 2단계 가치를 손계산과 대조한다.
 // 해자 지표 선별(--moat)은 따로 만든 임시 DB로 넘은 해, 업종 기준, 등급을 손계산과 대조한다.
+// 넓음의 기록 요건(--moat --wide)도 따로 만든 임시 DB로 기록 판정과 방향 신호를 손계산과 대조한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -228,10 +229,11 @@ test('명령줄: CSV를 쓰고, 본문이 필요한 종목 코드를 낸다', ()
 // 자본비용 8.3%, 세율 27.5%. 매출은 따로 적지 않으면 해마다 1,000억원이다.
 // 주요계정의 재무상태(K)는 자본 1,000, 부채총계 300, 유동자산 500 → 어림 투하자본 1,000 − (500 − 300) ÷ 2 = 900.
 // 본문(B)은 자본 1,000 + 차입금 100 − 현금 300 − 장기금융상품 50 = 750.
-function makeMoatDb(file) {
-  const { db, company, fy, bs } = open(file);
-  const K = { 유동자산: 500, 부채총계: 300, 자산총계: 1300, 자본총계: 1000 }, B = { eq: 1000, debt: 100, cash: 300, lt: 50 };
-  const add = (code, name, industry, ops, o = {}) => {
+const K = { 유동자산: 500, 부채총계: 300, 자산총계: 1300, 자본총계: 1000 }, B = { eq: 1000, debt: 100, cash: 300, lt: 50 };
+const six = b => Object.fromEntries([2020, 2021, 2022, 2023, 2024, 2025].map(y => [y, typeof b === 'function' ? b(y) : b]));
+// 2025년에 끝나는 사업연도들의 영업이익(억원)으로 회사를 넣는 함수를 만든다.
+function adder({ company, fy, bs }) {
+  return (code, name, industry, ops, o = {}) => {
     company(code, name, industry, 1000, 10_000_000);
     const first = 2025 - ops.length + 1;
     ops.forEach((op, i) => fy(code, first + i, o.revs ? o.revs[i] : 1000, op, o.key || K));
@@ -242,7 +244,9 @@ function makeMoatDb(file) {
         .forEach(([id, nm, v], i) => bs.run(code, +y, '11011', b.fs || 'CFS', 'BS', id, nm, v * EOK, i + 1));
     }
   };
-  const six = b => Object.fromEntries([2020, 2021, 2022, 2023, 2024, 2025].map(y => [y, typeof b === 'function' ? b(y) : b]));
+}
+function makeMoatDb(file) {
+  const h = open(file), { db } = h, add = adder(h);
   // 가상업 6개사의 5년 평균 이익률 2, 3, 4, 5, 8, 20% → 상위 25% 자리는 5 + (8 − 5) × 0.75 = 7.25%
   add('100001', '가상해자', '가상업', [200, 200, 200, 200, 200], { bodies: six(B) });           // 145 ÷ 750 = 19.3% → 5/5, A
   add('100002', '가상저마진', '가상업', [50, 50, 50, 50, 50]);                                   // 5% < 7.25% → 업종 기준 미달
@@ -373,4 +377,112 @@ test('해자 선별 명령줄: CSV, 본문이 필요한 코드, 기존 보고서
   assert.match(k.stdout, /수집기에 없음/);
   assert.match(k.stdout, /해자 있음 \d+개사: A·B 0/);
   assert.throws(() => S.parseArgs(['--moat', '--peer-pct', '120', '--erp', '4.8']), /0과 100 사이/);
+});
+
+// ── 넓음의 기록 요건 ────────────────────────────────────────────────────────────────────
+// 가상넓음업 17개사. 필러 12곳의 이익률은 해마다 1~12%이고 시험할 다섯 곳은 모두 13% 이상이다.
+// 본문은 2020~2025년 말에만 있어 2016~2019년은 어림으로 센다.
+// 그해 다른 회사들과 견준 자리 (자기를 뺀 16곳. 가상구년이 없는 2016년은 15곳):
+//   중앙값      2016년 8%, 2017년부터 (8 + 9) ÷ 2 = 8.5%
+//   상위 25%    2016년 (11 + 12) ÷ 2 = 11.5%, 2017년부터 12 + (다른 네 곳 가운데 가장 낮은 이익률 − 12) × 0.25
+function makeWideDb(file) {
+  const h = open(file), { db } = h, add = adder(h), ten = v => Array(10).fill(v);
+  // 가상넓음: 이익률 25%를 지키며 2021년부터 매출이 2,000이다. 10년 모두 넘는다(본문 181.25 ÷ 750, 어림 181.25 ÷ 900 = 20.1%)
+  add('200001', '가상넓음', '가상넓음업', [250, 250, 250, 250, 250, 500, 500, 500, 500, 500], { revs: [1000, 1000, 1000, 1000, 1000, 2000, 2000, 2000, 2000, 2000], bodies: six(B) });
+  // 가상어림: 이익률 22%. 부채총계가 많아 어림 투하자본이 1,000 + (3,500 − 500) = 4,000이다. 본문이 없는 2016~2019년은 159.5 ÷ 4,000 = 4.0%로 못 넘어 6/10.
+  // 어림으로 센 네 해가 넘은 해가 되면 10년이므로 본문을 받아 볼 회사다
+  add('200002', '가상어림', '가상넓음업', ten(220), { key: { 유동자산: 500, 부채총계: 3500, 자산총계: 4500, 자본총계: 1000 }, bodies: six(B) });
+  // 가상구년: 사업연도가 9개뿐이다 (이익률 20%)
+  add('200003', '가상구년', '가상넓음업', Array(9).fill(200), { bodies: six(B) });
+  // 가상약화: 이익률이 40%에서 최근 3년 30%로 내려갔다
+  add('200004', '가상약화', '가상넓음업', [400, 400, 400, 400, 400, 400, 400, 300, 300, 300], { bodies: six(B) });
+  // 가상뒤늦게: 2016~2020년 이익률 13%, 그 뒤 24%. 투하자본이 작아(어림 400 − 100 = 300, 본문 150) 10년 모두 넘지만 상위 자리는 6년만 웃돈다
+  add('200005', '가상뒤늦게', '가상넓음업', [130, 130, 130, 130, 130, 240, 240, 240, 240, 240],
+    { key: { 유동자산: 500, 부채총계: 300, 자산총계: 700, 자본총계: 400 }, bodies: six({ eq: 400, debt: 100, cash: 300, lt: 50 }) });
+  for (let i = 1; i <= 12; i++) add('2001' + String(i).padStart(2, '0'), '가상넓음필러' + i, '가상넓음업', ten(i * 10));
+  // 가상외톨이: 업종에 한 곳뿐이어서 견줄 회사가 없다
+  add('200021', '가상외톨이', '가상소업', ten(200), { bodies: six(B) });
+  db.close();
+}
+const wideFile = path.join(tmp, 'wide.db');
+makeWideDb(wideFile);
+const wide = () => { const db = new DatabaseSync(wideFile, { readOnly: true }); try { return S.moatScreen(db, VE, OPT); } finally { db.close(); } };
+
+test('넓음 기록: 최근 평균에서 앞 연도 평균을 뺀다', () => {
+  near(S.recentChange([1, 1, 1, 4, 4, 4]), 3);
+  near(S.recentChange([null, 1, 2, 3, 4, 5, 6]), 5 - 2);       // 앞 연도의 빈 값은 건너뛴다
+  assert.equal(S.recentChange([1, 1, 4, 4, 4]), null);          // 앞 연도가 3개에 못 미친다
+  assert.equal(S.recentChange([1, 1, 1, 4, null, 4]), null);    // 최근 값이 비었다
+});
+
+test('넓음 기록: 판정이 손계산과 같다', () => {
+  const r = wide(), by = Object.fromEntries(r.pass.map(x => [x.code, x])), codes = ['200001', '200002', '200003', '200004', '200005', '200021'];
+  // 5년 평균 이익률의 상위 25% 자리는 17곳 가운데 13번째인 가상구년의 20%다. 필러 12곳은 업종 기준 미달이다
+  assert.deepEqual(Object.keys(by).sort(), codes);
+  assert.deepEqual(codes.map(c => by[c].moat.wide.record), ['충족', '미달', '이력 부족', '충족', '미달', '업종 비교 불가']);
+  // 가상넓음: 본문이 없는 네 해를 어림으로 세어 B다. 상위 자리는 2016년 11.5%, 2017~2020년 12.25%(가장 낮은 곳 13%), 그 뒤 14%(20%)여서 10년 모두 웃돈다
+  const a = by['200001'], w = a.moat.wide;
+  assert.equal(a.grade, 'B');
+  assert.deepEqual([a.moat.confirmYears, a.moat.confirmN, a.moat.confirmRough, a.moat.loss10], [10, 10, 4, 0]);
+  assert.deepEqual([w.compared, w.above, w.aboveTop, w.needBody], [10, 10, 10, false]);
+  near(w.gap, (0.17 + 9 * 0.165) / 10);
+  // 가상어림: 넘은 해 6년이어서 미달이지만, 어림으로 센 4년이 모두 넘은 해가 되면 10년이다
+  const b = by['200002'];
+  assert.deepEqual([b.grade, b.moat.confirmYears, b.moat.confirmRough, b.moat.wide.aboveTop, b.moat.wide.needBody], ['B', 6, 4, 10, true]);
+  // 가상구년: 9년이면 넘은 해가 9년이어도 이력 부족이다
+  assert.deepEqual([by['200003'].moat.confirmYears, by['200003'].moat.confirmN], [9, 9]);
+  // 가상뒤늦게: 10년 모두 넘고 중앙값도 10년 모두 웃돌지만, 상위 자리는 2016년(11.5%)과 2021~2025년(14%)만 웃돈다. 2017~2020년은 13% < 14%
+  const e = by['200005'];
+  assert.deepEqual([e.moat.confirmYears, e.moat.loss10, e.moat.wide.above, e.moat.wide.aboveTop, e.moat.wide.needBody], [10, 0, 10, 6, false]);
+  // 가상외톨이: 견준 해가 없다
+  assert.equal(by['200021'].moat.wide.compared, 0);
+  assert.ok(by['200021'].notes.includes('업종 비교 생략'));
+  // 기록을 채운 두 곳은 상위 자리를 웃돈 해가 같아(10/10) 업종 격차가 큰 순서다
+  assert.deepEqual(S.wideRows(r).map(x => x.code), ['200004', '200001']);
+});
+
+test('넓음 기록: 방향 신호가 손계산과 같다', () => {
+  const by = Object.fromEntries(wide().pass.map(x => [x.code, x.moat.wide]));
+  // 가상약화: 이익률 30% − 40%, 업종 격차 21.5 − (32 + 31.5 × 6) ÷ 7, 매출 몫 1,000 ÷ 18,000 − 1,000 ÷ 17,000 (두 해 모두 있는 17개사)
+  const d = by['200004'];
+  near(d.dMargin, -0.10);
+  near(d.dGap, 0.215 - (0.32 + 6 * 0.315) / 7);
+  near(d.dShare, 1 / 18 - 1 / 17);
+  near(d.gap, (0.32 + 6 * 0.315 + 3 * 0.215) / 10);
+  assert.deepEqual([d.weak, d.signals, d.aboveTop], [3, 3, 10]);
+  // 가상넓음: 이익률은 그대로(0은 약화가 아니다), 격차는 16.5 − (17 + 16.5 × 6) ÷ 7로 조금 줄고, 매출 몫은 2,000 ÷ 18,000 − 1,000 ÷ 17,000
+  const a = by['200001'];
+  near(a.dMargin, 0, 1e-12);
+  near(a.dGap, 0.165 - (0.17 + 6 * 0.165) / 7);
+  near(a.dShare, 2 / 18 - 1 / 17);
+  assert.equal(a.signals, 3);
+  // 가상외톨이: 업종이 없어 이익률 변화만 본다
+  assert.deepEqual([by['200021'].dGap, by['200021'].dShare, by['200021'].signals, by['200021'].weak], [null, null, 1, 0]);
+});
+
+test('넓음 기록 명령줄: --wide는 채운 회사만 쓰고, --moat의 앞 칸은 그대로다', () => {
+  const run = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'tools', 'screen.js'), '--db', wideFile, '--erp', '4.8', '--date', '2026-12-09', '--moat', ...args], { encoding: 'utf8' });
+  const out = path.join(tmp, 'wide.csv'), r = run('--wide', '--out', out);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /업종 상위 25% 자리를 웃돈 해 80% 이상/);
+  assert.match(r.stdout, /해자 지표 A·B 6개사 가운데 기록 충족 2개사.*해자 판단이 아닙니다/);
+  assert.match(r.stdout, /못 미친 1개사의 코드는 --moat --wide --codes/);
+  const lines = fs.readFileSync(out, 'utf8').trim().split('\n');
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /Warning Flag,넓음 기록,"?업종 상위 자리 웃돈 해\(해\/견준 해\)"?,업종 중앙값 웃돈 해,/);
+  assert.match(lines[1], /^1,B,200004,가상약화,.*,충족,10\/10,10\/10,[0-9.]+,-10\.0,-10\.1,-0\.3,3\/3$/);
+  assert.match(lines[2], /^2,B,200001,가상넓음,.*,충족,10\/10,10\/10,/);
+  assert.equal(run('--wide', '--codes').stdout.trim(), '200002');
+  // --wide 없이는 통과 회사 전부를 예전 순서로 쓰고 새 칸은 끝에 붙는다
+  const all = path.join(tmp, 'wide_all.csv'), m = run('--out', all);
+  assert.equal(m.status, 0, m.stderr);
+  assert.match(m.stdout, /넓음의 기록 요건을 채운 회사는 2개사입니다/);
+  const rows = fs.readFileSync(all, 'utf8').trim().split('\n');
+  assert.equal(rows.length, 7);
+  assert.match(rows.find(l => l.includes('가상구년')), /,이력 부족,9\/9,9\/9,/);
+  assert.match(rows.find(l => l.includes('가상뒤늦게')), /,미달,6\/10,10\/10,/);
+  assert.match(rows.find(l => l.includes('가상외톨이')), /,업종 비교 불가,,,,0\.0,,,0\/1$/);
+  const bad = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'screen.js'), '--db', wideFile, '--erp', '4.8', '--wide'], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /--wide는 --moat와 함께/);
 });
