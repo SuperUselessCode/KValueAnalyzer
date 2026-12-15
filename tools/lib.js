@@ -68,6 +68,17 @@ function evaluate(VE, spec) {
   return out;
 }
 
+// 구버전 보고서의 지문. meta.model(작성 모델)은 보고서 목록에만 쓰는 정보라 빼고 계산한다 (2026-12-15).
+// 그 밖의 내용이 바뀌면 지문이 달라져 여전히 LEGACY_CHANGED로 막힌다.
+function legacyDigest(spec) {
+  let s = spec;
+  if (spec && spec.meta && typeof spec.meta === 'object' && Object.hasOwn(spec.meta, 'model')) {
+    const { model, ...meta } = spec.meta;
+    s = { ...spec, meta };
+  }
+  return createHash('sha256').update(JSON.stringify(s)).digest('hex');
+}
+
 // 발행용 검사. 파일 경로·원본 지문을 확인할 수 없는 브라우저에서는 공통 엔진 검사만 실행한다.
 function publication(VE, file, loaded) {
   const failed = (rule, path, message) => ({ status: 'BLOCK', scope: isBrief(loaded.spec) ? 'brief' : 'full',
@@ -76,7 +87,7 @@ function publication(VE, file, loaded) {
   const { spec } = loaded;
   if (spec && spec.template_version !== VE.VER) {
     const rel = path.relative(ROOT, fs.realpathSync(file)).split(path.sep).join('/');
-    const digest = createHash('sha256').update(JSON.stringify(spec)).digest('hex');
+    const digest = legacyDigest(spec);
     if (!Object.hasOwn(legacyReports, rel) || legacyReports[rel] !== digest) {
       return failed('LEGACY_CHANGED', 'template_version', '새 파일이나 내용이 바뀐 보고서는 최신 스키마 '+VE.VER+'과 필수 근거를 사용하세요.');
     }

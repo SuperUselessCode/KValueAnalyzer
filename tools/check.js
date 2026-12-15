@@ -149,6 +149,13 @@ function moatLeadLint(s, out) {
   if (!blocks.slice(0, qi).some((b, i) => i > 0 && b && typeof b.p === 'string')) out.push('5장의 결론 문단과 "먼저 떠오르는 의문과 답" 사이에 사업 구조로 본 해자를 적은 문단이 없습니다 (가이드라인 4.7절).');
 }
 
+// 작성 모델 (2026-12-15). 보고서 목록이 "<모델> 작성"으로 보여 준다. 그날부터 쓴 YAML에만 건다.
+function modelLint(s, out) {
+  const m = s.meta || {};
+  if (!(String(m.written || '') >= '2026-12-15')) return;
+  if (typeof m.model !== 'string' || !m.model.trim()) out.push('meta.model에 보고서를 쓴 모델의 이름과 버전을 적습니다(예: "Fable 5.2"). 보고서 목록에 "Fable 5.2 작성"처럼 나옵니다 (SCHEMA 4.1절).');
+}
+
 // 간이 보고서의 점검 (가이드라인 3.4절). 계산 결과가 없으므로 서술 장과 문턱 지표만 본다.
 function lintBrief(s) {
   const out = [], texts = allTexts(s), N = narrative(s);
@@ -159,6 +166,7 @@ function lintBrief(s) {
   skeleton(N, out, 5);
   if (s.analysis && s.analysis.moat) moatLint(s.analysis.moat, out);
   moatLeadLint(s, out);
+  modelLint(s, out);
   const pc = s.price_check || {};
   if ((Number.isFinite(pc.pbr) && pc.pbr < 1) || (Number.isFinite(pc.net_cash_pct) && pc.net_cash_pct >= 50)) out.push('가격 점검의 자산 대비 기준에 해당합니다. 사용자에게 전체 보고서 검토를 권합니다 (가이드라인 3.4절).');
   firstItemLint(s, out);
@@ -271,6 +279,7 @@ function lint(s, p, r) {
     politeLint(texts, out);
     if (Math.abs(p.roc - r.wT * 100) < 0.05 && r.roic > 2 * r.wT) out.push('안정기 ROIC를 자본비용과 같게 뒀는데 10년차 투하자본이익률 ' + VE.F(r.roic * 100, 1) + '%가 안정기 자본비용 ' + VE.F(r.wT * 100, 2) + '%의 ' + VE.F(r.roic / r.wT, 1) + '배입니다. 해자 판단과 정상 이익률이 맞는지, 장부에 잡히지 않는 자산이 많은 업종인지 사유를 확인하세요 (가이드라인 4.7·7.6절).');
   }
+  modelLint(s, out);
   return out;
 }
 const lints = !ok ? [] : brief ? lintBrief(loaded.spec) : lint(loaded.spec, res.p, r0);

@@ -35,7 +35,8 @@ if (res.errors.length) {
 
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const m = loaded.spec.meta;
-const title = m.title || m.company + (brief ? ' 간이 보고서: 사업과 해자' : ' 가치평가 보고서: 다모다란 방식');
+// 제목은 회사 이름과 보고서 종류로 정한다. meta.title은 쓰지 않는다 (템플릿의 h1과 같은 글).
+const title = m.company + (brief ? ' 간이 기업분석 보고서' : ' 기업분석 및 가치평가 보고서');
 let html = readTemplate();
 const sub = (re, fn, what) => {
   if (!re.test(html)) throw new Error('템플릿에서 ' + what + '을(를) 찾지 못했습니다.');
