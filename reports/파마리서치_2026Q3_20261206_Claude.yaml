@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "파마리서치"
+  model: "Fable 5.2"
   code: "214450 · 코스닥"
   written: "2026-12-06"
   price_date: "2026-12-04"

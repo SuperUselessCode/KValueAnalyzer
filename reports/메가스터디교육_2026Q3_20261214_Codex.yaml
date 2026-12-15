@@ -1,6 +1,7 @@
 template_version: 1.9
 meta:
   company: "메가스터디교육"
+  model: "GPT-6.2-Sol"
   title: "메가스터디교육 기업분석 및 가치평가 보고서"
   code: "215200 · 코스닥"
   written: "2026-12-14"

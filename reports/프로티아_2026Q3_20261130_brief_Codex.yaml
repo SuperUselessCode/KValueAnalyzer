@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "프로티아"
+  model: "GPT-6.2-Sol"
   title: "프로티아 간이 보고서 · 알레르기 검사 키트의 성장과 해자"
   code: "303360 · 코스닥"
   written: "2026-11-30"

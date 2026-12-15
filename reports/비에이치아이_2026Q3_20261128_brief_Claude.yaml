@@ -4,6 +4,7 @@ template_version: 1.7
 stage: "brief"
 meta:
   company: "비에이치아이"
+  model: "Fable 5.2"
   code: "083650 · 코스닥"
   written: "2026-11-28"
   price_date: "2026-11-27"

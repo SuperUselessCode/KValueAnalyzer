@@ -1,6 +1,7 @@
 template_version: 1.9
 meta:
   company: "대한약품"
+  model: "GPT-6.2-Sol"
   title: "대한약품 가치평가 보고서"
   code: "023910 · 코스닥"
   written: "2026-12-09"

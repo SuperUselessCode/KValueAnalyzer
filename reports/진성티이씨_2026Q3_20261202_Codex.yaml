@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "진성티이씨"
+  model: "GPT-6.2-Sol"
   code: "036890 · 코스닥"
   written: "2026-12-02"
   price_date: "2026-12-01"

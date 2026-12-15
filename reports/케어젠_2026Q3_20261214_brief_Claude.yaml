@@ -2,6 +2,7 @@ template_version: 1.9
 stage: "brief"
 meta:
   company: "케어젠"
+  model: "Fable 5.2"
   title: "케어젠 기업분석 보고서"
   code: "214370 · 코스닥"
   written: "2026-12-14"

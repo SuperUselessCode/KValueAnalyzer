@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: 케이씨피드
+  model: "Fable 5.2"
   code: "025880 · 코스닥"
   written: "2026-11-28"
   price_date: "2026-11-27"

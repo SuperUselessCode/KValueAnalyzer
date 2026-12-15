@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "비트컴퓨터"
+  model: "GPT-6.2-Sol"
   title: "비트컴퓨터 가치평가 보고서"
   code: "032850 · 코스닥"
   written: "2026-12-03"

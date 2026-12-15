@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "아이퀘스트"
+  model: "GPT-6.2-Sol"
   title: "아이퀘스트 가치평가 보고서"
   code: "262840 · 코스닥 보통주"
   written: "2026-12-04"

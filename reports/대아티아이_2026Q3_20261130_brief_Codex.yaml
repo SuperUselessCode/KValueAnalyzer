@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "대아티아이"
+  model: "GPT-6.2-Sol"
   code: "045390 · 코스닥"
   written: "2026-11-30"
   price_date: "2026-11-27"

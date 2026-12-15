@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: 디케이앤디
+  model: "GPT-6.2-Sol"
   code: "263020 · 코스닥"
   written: "2026-12-02"
   price_date: "2026-12-01"

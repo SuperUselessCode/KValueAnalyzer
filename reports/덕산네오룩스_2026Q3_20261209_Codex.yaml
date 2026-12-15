@@ -1,6 +1,7 @@
 template_version: 1.9
 meta:
   company: 덕산네오룩스
+  model: "GPT-6.2-Sol"
   code: 213420 · 코스닥
   written: '2026-12-09'
   price_date: '2026-12-08'

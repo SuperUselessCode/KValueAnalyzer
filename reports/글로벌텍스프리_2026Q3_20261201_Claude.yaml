@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "글로벌텍스프리"
+  model: "Fable 5.2"
   code: "204620 · 코스닥"
   written: "2026-12-01"
   price_date: "2026-11-27"

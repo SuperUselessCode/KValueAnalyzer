@@ -2,6 +2,7 @@ template_version: 1.9
 stage: brief
 meta:
   company: "씨유테크"
+  model: "GPT-6.2-Sol"
   title: "씨유테크 기업분석 보고서"
   code: "376290 · 코스닥"
   written: "2026-12-11"

@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "동방선기"
+  model: "GPT-6.2-Sol"
   title: "동방선기 가치평가 보고서"
   code: "099410 · 코스닥"
   written: "2026-12-03"

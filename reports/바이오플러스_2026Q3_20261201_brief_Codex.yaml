@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: 바이오플러스
+  model: "GPT-6.2-Sol"
   title: "바이오플러스 기업 분석"
   code: "099430 · 코스닥"
   written: "2026-12-01"

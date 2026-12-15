@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "와이엠텍"
+  model: "GPT-6.2-Sol"
   code: "273640 · 코스닥"
   written: "2026-12-02"
   price_date: "2026-12-01"

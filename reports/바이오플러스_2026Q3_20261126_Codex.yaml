@@ -1,6 +1,7 @@
 template_version: 1
 meta:
   company: 바이오플러스
+  model: "GPT-6.2-Sol"
   title: "바이오플러스 가치평가 보고서"
   code: "099430 · 코스닥"
   written: "2026-11-26"

@@ -1,6 +1,7 @@
 template_version: 1.9
 meta:
   company: "이지바이오"
+  model: "GPT-6.2-Sol"
   code: "353810 · 코스닥"
   written: "2026-12-09"
   price_date: "2026-12-08"

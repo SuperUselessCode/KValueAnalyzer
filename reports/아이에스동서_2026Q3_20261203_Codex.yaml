@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "아이에스동서"
+  model: "GPT-6.2-Sol"
   code: "010780 · 유가증권시장"
   written: "2026-12-03"
   price_date: "2026-12-02"

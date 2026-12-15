@@ -2,6 +2,7 @@ template_version: 1.9
 stage: "brief"
 meta:
   company: "세운메디칼"
+  model: "Fable 5.2"
   title: "세운메디칼 기업분석 보고서"
   code: "100700 · 코스닥"
   written: "2026-12-12"

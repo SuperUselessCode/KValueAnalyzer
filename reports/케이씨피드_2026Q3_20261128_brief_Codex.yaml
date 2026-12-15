@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "케이씨피드"
+  model: "GPT-6.2-Sol"
   title: "케이씨피드 간이 보고서 — 사업과 해자"
   code: "025880 · 코스닥"
   written: "2026-11-28"

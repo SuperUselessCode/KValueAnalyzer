@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: 대한약품
+  model: "GPT-6.2-Sol"
   code: "023910 · 코스닥"
   written: "2026-12-08"
   price_date: "2026-12-07"

@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "세진중공업"
+  model: "GPT-6.2-Sol"
   title: "세진중공업 가치평가 보고서"
   code: "075580 · 코스피"
   written: "2026-12-04"

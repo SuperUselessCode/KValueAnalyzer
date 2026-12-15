@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "삼양식품"
+  model: "GPT-6.2-Sol"
   title: "삼양식품 가치평가 보고서"
   code: "003230 · 유가증권시장 보통주"
   written: "2026-12-04"

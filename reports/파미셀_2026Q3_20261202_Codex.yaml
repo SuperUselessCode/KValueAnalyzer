@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "파미셀"
+  model: "GPT-6.2-Sol"
   code: "005690 · 유가증권시장"
   written: "2026-12-02"
   price_date: "2026-12-01"

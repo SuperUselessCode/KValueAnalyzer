@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>이지바이오 가치평가 보고서: 다모다란 방식</title>
+<title>이지바이오 기업분석 및 가치평가 보고서</title>
 <meta name="kvalue-publication" content="1.9:PASS">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
@@ -132,6 +132,7 @@ button{padding:10px 14px}
 template_version: 1.9
 meta:
   company: "이지바이오"
+  model: "GPT-6.2-Sol"
   code: "353810 · 코스닥"
   written: "2026-12-09"
   price_date: "2026-12-08"
@@ -2240,7 +2241,7 @@ return vs.length?{...dist(vs,p.px),above:vs.filter(v=>v>p.px).length/vs.length}:
 const validProb=values=>values.length>0&&values.every(v=>num(v)&&v>=0&&v<=100)&&same(values.reduce((a,b)=>a+b,0),100);
 const rangePair=x=>Array.isArray(x)&&x.length===2&&x.every(num)&&x[0]<x[1];
 const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
-const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_.*)$/;
+const FORECAST=/^(?:g\d+|m\d+|gr|mn|s2c|roc|gT|betaT|dwT|taxT|T|pay|nci|q4|xre\d+|pj_(?!own$).*)$/;
 const CORE_KEYS=new Set('rev0 gr mn s2c tax taxT ic0 rf erp beta betaT gT roc sc px days T pay sp vp pp dw kd dwT nci dps fx0 fx pxs fixc mshock'.split(' '));
 const PROJECT_KEYS=new Set('pj_start pj_ramp pj_rev pj_m0 pj_m pj_own pj_roc'.split(' '));
 function engineKey(k,model){
@@ -3202,7 +3203,7 @@ const m=s.meta,D={},mo=s.analysis.moat,pc=s.price_check,cl=s.changelog||{},n0=ar
 const JG={none:'확인된 해자 없음',narrow:'해자 있음 (좁음)',wide:'해자 있음 (넓음)',deferred:'판단 유보'};
 let n=1;
 let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+['간이 보고서',m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,m.unit&&'단위 '+m.unit+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
-h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 간이 보고서: 사업과 해자')+'</h1>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.company+' 간이 기업분석 보고서')+'</h1>';
 h+=statusNote(s,c)+'<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 판단에 기반한 분석이며, 특정 증권의 매수·매도를 권유하지 않습니다. 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' 기업분석을 담은 간이 보고서입니다. '+esc(s.quality?.brief_note??'')+'</p>';
 if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+'</p>';
 if(arr(s.headline).length)h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'</div>';
@@ -3226,7 +3227,7 @@ SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
 const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
 SEED=M?.seed;NP=noProb(s);const cl=s.changelog||{},omitted=modern(s)&&NP;
 let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(m.valuation_date?'평가 시점 '+m.valuation_date+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
-h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.title||m.company+' 가치평가 보고서: 다모다란 방식')+'</h1>';
+h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.company+' 기업분석 및 가치평가 보고서')+'</h1>';
 h+=statusNote(s,check);
 if(check.impacts?.length)h+='<p class="sm">'+F(check.impacts.length)+'개 입력의 범위별 가치 영향을 계산했습니다. <a href="#factImpacts">입력별 영향 보기</a></p>';
 h+='<p class="sm">'+esc(m.disclaimer||'이 보고서는 공개된 공식 자료와 작성자의 가정에 기반한 내재가치 추정이며, 특정 증권의 매수·매도를 권유하지 않습니다. 가정이 달라지면 결과도 크게 달라질 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.')+' '+(n0+3)+'장의 계산기에서 모든 가정을 바꿀 수 있고 보고서 곳곳의 수치가 함께 다시 계산됩니다.</p>';

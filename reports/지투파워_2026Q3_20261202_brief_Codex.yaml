@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "지투파워"
+  model: "GPT-6.2-Sol"
   code: "388050 · 코스닥"
   written: "2026-12-02"
   price_date: "2026-11-30"

@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "선광"
+  model: "GPT-6.2-Sol"
   code: "003100 · 코스닥"
   written: "2026-12-03"
   price_date: "2026-12-02"

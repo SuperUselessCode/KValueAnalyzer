@@ -1,6 +1,7 @@
 template_version: 1.9
 meta:
   company: "엠아이텍"
+  model: "GPT-6.2-Sol"
   code: "179290 · 코스닥"
   written: "2026-12-10"
   price_date: "2026-12-09"

@@ -2,6 +2,7 @@ template_version: 1.7
 stage: brief
 meta:
   company: "사람인"
+  model: "GPT-6.2-Sol"
   title: "사람인 간이 보고서: 사업 구조와 경쟁 조건"
   code: "143240 · 코스닥"
   written: "2026-12-07"

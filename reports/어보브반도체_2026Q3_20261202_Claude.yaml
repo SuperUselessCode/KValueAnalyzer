@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: "어보브반도체"
+  model: "Fable 5.2"
   code: "102120 · 코스닥"
   written: "2026-12-02"
   price_date: "2026-12-01"

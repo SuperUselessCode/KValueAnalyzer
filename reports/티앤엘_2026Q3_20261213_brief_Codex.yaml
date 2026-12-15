@@ -2,6 +2,7 @@ template_version: 1.9
 stage: brief
 meta:
   company: "티앤엘"
+  model: "GPT-6.2-Sol"
   title: "티앤엘 기업분석 보고서"
   code: "340570 · 코스닥"
   written: "2026-12-13"

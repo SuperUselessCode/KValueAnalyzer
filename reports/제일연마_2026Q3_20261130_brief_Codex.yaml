@@ -2,6 +2,7 @@ template_version: 1.7
 stage: "brief"
 meta:
   company: "제일연마"
+  model: "GPT-6.2-Sol"
   code: "001560 · 코스피"
   written: "2026-11-30"
   price_date: "2026-11-27"

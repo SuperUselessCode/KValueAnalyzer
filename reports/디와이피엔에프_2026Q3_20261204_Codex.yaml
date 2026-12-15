@@ -1,6 +1,7 @@
 template_version: 1.7
 meta:
   company: 디와이피엔에프
+  model: "GPT-6.2-Sol"
   title: 디와이피엔에프 가치평가 보고서
   code: 104460 · 코스닥
   written: "2026-12-04"

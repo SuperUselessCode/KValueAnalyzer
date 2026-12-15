@@ -1,6 +1,7 @@
 template_version: "1.6"
 meta:
   company: "비에이치아이"
+  model: "GPT-6.2-Sol"
   code: "083650 · 코스닥"
   written: "2026-11-28"
   price_date: "2026-11-27"

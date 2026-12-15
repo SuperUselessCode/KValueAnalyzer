@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>보고서</title>
+<title>가치평가 보고서</title>
 <base id="base">
 <script>
   document.getElementById('base').href = location.pathname.replace(/\/$/, '') + '/';
@@ -21,6 +21,7 @@
   --accent-soft: #DCEDE8;
   --new: #8A5200;
   --new-soft: #FBEBCF;
+  --mark: #9DD3BF;
   --up: #1F6F5C;
   --down: #A8322B;
 }
@@ -35,6 +36,7 @@
     --accent-soft: #1D3A35;
     --new: #F0B454;
     --new-soft: #3A2D14;
+    --mark: #2A5A4E;
     --up: #6FD0B5;
     --down: #F0918A;
   }
@@ -61,6 +63,23 @@ h1 {
   letter-spacing: -.035em;
 }
 .summary { margin: 0; color: var(--muted); }
+.intro { margin: 1.25rem 0 0; max-width: 46rem; line-height: 1.75; overflow-wrap: anywhere; }
+.intro strong {
+  font-weight: 700;
+  /* 형광펜처럼 글자 아래쪽에 강조색 띠를 깐다. 줄이 바뀌어도 줄마다 띠가 이어진다. */
+  background: linear-gradient(transparent 52%, var(--mark) 52%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.intro summary { cursor: pointer; list-style: none; border-radius: 4px; }
+.intro summary::-webkit-details-marker { display: none; }
+.intro summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.intro .more { font-size: .875rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.intro .more::after { content: "자세히 보기 ▾"; }
+.intro[open] .more::after { content: "접기 ▴"; }
+.intro summary:hover .more { text-decoration: underline; }
+.intro p { margin: .5rem 0 0; }
+.intro[open] p { cursor: pointer; }
 
 .search { position: relative; margin: 2.25rem 0 .75rem; }
 .search svg {
@@ -90,6 +109,7 @@ h1 {
   gap: .5rem 1rem;
   min-height: 2.5rem;
 }
+.month + .toolbar { margin-top: 1.5rem; }
 .status { margin: 0; padding-left: 1.25rem; font-size: .875rem; color: var(--muted); }
 .sort {
   display: inline-flex; margin-left: auto; padding: 3px;
@@ -126,13 +146,13 @@ h1 {
 .row:not([hidden]) ~ .row:not([hidden]) { border-top: 1px solid var(--line); }
 .row a {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  grid-template-columns: 4rem minmax(0, 1fr);
   gap: 0 1rem;
   align-items: center;
   padding: .9rem 1.25rem .9rem 1rem;
   color: inherit; text-decoration: none;
 }
-.has-val .row a { grid-template-columns: 4rem minmax(0, 1fr) 13.5rem 3.75rem; }
+.has-val .row a { grid-template-columns: 4rem minmax(0, 1fr) 13.5rem; }
 .row a:hover { background: var(--accent-soft); }
 .row a:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
@@ -167,10 +187,6 @@ h1 {
 .val-change { font-size: .8125rem; font-weight: 600; }
 .val-change.up { color: var(--up); }
 .val-change.down { color: var(--down); }
-.size {
-  font-size: .8125rem; color: var(--muted); text-align: right;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
 .badge {
   display: none;
   margin-left: .5rem; padding: .1rem .45rem;
@@ -200,7 +216,6 @@ h1 {
   .row a, .has-val .row a { grid-template-columns: 3.25rem minmax(0, 1fr); padding-left: .75rem; }
   .date { grid-row: 1 / span 2; }
   .day { font-size: 1.5rem; }
-  .size { display: none; }
   .has-val .val { grid-column: 2; align-items: flex-start; margin-top: .4rem; }
   .has-val .val:empty { display: none; }
   .val-top { justify-content: flex-start; }
@@ -209,469 +224,417 @@ h1 {
 </head>
 <body>
 <main class="wrap has-val">
-  <h1>보고서</h1>
-  <p class="summary">78개의 보고서가 있어요. 목록은 2026년 12월 15일 12:38에 만들어졌어요.</p>
+  <h1>가치평가 보고서</h1>
+  <p class="summary">78개의 보고서가 있습니다. 목록은 2026년 12월 15일 14:32에 만들어졌습니다.</p>
+  <details class="intro">
+    <summary>이 목록의 보고서는 국내 상장기업의 <strong>경제적 해자</strong>를 검토한 뒤 <strong>다모다란 교수의 방식</strong>으로 내재가치를 추정하고, <strong>시장 가격이 그 가치에 다가갈 계기(촉매)</strong>를 함께 분석합니다. <span class="more" aria-hidden="true"></span></summary>
+    <p>먼저 회사가 무엇으로 돈을 버는지, 그 <strong>수익을 지켜 줄 경쟁우위(해자)</strong>가 있는지를 검토한 뒤, 이를 매출 성장률·영업이익률·재투자·위험이라는 숫자로 옮겨 가치를 계산합니다. 이어서 가격이 언제, 어떤 사건을 계기로 가치에 수렴할 수 있는지와, <strong>가치와 가격의 차이가 추정이 틀릴 가능성에 비해 충분한지(안전마진)</strong>를 별도로 검토합니다. 모든 수치는 DART와 한국거래소 등 공식 자료에 근거하지만, 내재가치 추정 결과는 <strong>각 보고서의 작성 시점 자료를 기준으로 한 것이므로 이후의 공시와 실적, 주가, 가정의 변화에 따라 수시로 달라질 수 있습니다</strong>. 각 보고서는 내재가치에 대한 하나의 추정일 뿐 <strong>매수나 매도를 권유하지 않습니다</strong>.</p>
+  </details>
 
   <div class="search">
     <label class="sr-only" for="q">보고서 검색</label>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="제목이나 파일 이름으로 찾기" autocomplete="off">
   </div>
-  <div class="toolbar">
-    <p class="status" id="status" aria-live="polite"></p>
-    <div class="sort" role="group" aria-label="정렬">
-      <button type="button" data-sort="up" aria-pressed="true">현재가 대비순</button>
-      <button type="button" data-sort="date" aria-pressed="false">최신순</button>
-    </div>
-  </div>
-
 <section class="month pinned flat">
 <h2>고정된 보고서 <small>3개</small></h2>
 <ul>
-<li class="row" data-day="2026-12-14" data-search="이지바이오 기업분석 및 가치평가 보고서 이지바이오_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="이지바이오 기업분석 및 가치평가 보고서 이지바이오_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%9D%B4%EC%A7%80%EB%B0%94%EC%9D%B4%EC%98%A4_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">이지바이오 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">이지바이오_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">이지바이오 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">19,200원</span></span><span class="val-change up">분석일 종가 대비 +299.5%</span></span>
-<span class="size">269 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-10" data-search="엠아이텍 가치평가 보고서: 다모다란 방식 엠아이텍_2026q3_20261210_codex.html">
+<li class="row" data-day="2026-12-10" data-search="엠아이텍 기업분석 및 가치평가 보고서 엠아이텍_2026q3_20261210_codex.html gpt-6.2-sol">
 <a href="%EC%97%A0%EC%95%84%EC%9D%B4%ED%85%8D_2026Q3_20261210_Codex.html">
 <span class="date"><span class="day">10</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">엠아이텍 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">엠아이텍_2026Q3_20261210_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">엠아이텍 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">8,100원</span></span><span class="val-change up">분석일 종가 대비 +115.0%</span></span>
-<span class="size">217 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-13" data-search="아이디피 기업분석 및 가치평가 보고서 아이디피_2026q3_20261213_claude.html 좁은해자">
+<li class="row" data-day="2026-12-13" data-search="아이디피 기업분석 및 가치평가 보고서 아이디피_2026q3_20261213_claude.html fable 5.2 좁은해자">
 <a href="%EC%95%84%EC%9D%B4%EB%94%94%ED%94%BC_2026Q3_20261213_Claude.html">
 <span class="date"><span class="day">13</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">아이디피 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">아이디피_2026Q3_20261213_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">아이디피 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">11,200원</span></span><span class="val-change up">분석일 종가 대비 +135.8%</span></span>
-<span class="size">245 KB</span>
 </a>
 </li>
 </ul>
 </section>
+<div class="toolbar">
+<p class="status" id="status" aria-live="polite"></p>
+<div class="sort" role="group" aria-label="정렬">
+<button type="button" data-sort="up" aria-pressed="true">현재가 대비순</button>
+<button type="button" data-sort="date" aria-pressed="false">최신순</button>
+</div>
+</div>
 <div class="view" data-view="up">
 <section class="month flat">
 <h2>현재가 대비 높은 순 <small>52개</small></h2>
 <ul>
-<li class="row" data-day="2026-12-09" data-search="이지바이오 가치평가 보고서: 다모다란 방식 이지바이오_2026q3_20261209_codex.html">
+<li class="row" data-day="2026-12-09" data-search="이지바이오 기업분석 및 가치평가 보고서 이지바이오_2026q3_20261209_codex.html gpt-6.2-sol">
 <a href="%EC%9D%B4%EC%A7%80%EB%B0%94%EC%9D%B4%EC%98%A4_2026Q3_20261209_Codex.html">
 <span class="date"><span class="day">9</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">이지바이오 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">이지바이오_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">이지바이오 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,800원</span></span><span class="val-change up">분석일 종가 대비 +265.4%</span></span>
-<span class="size">254 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="삼양케이씨아이 기업분석 및 가치평가 보고서 삼양케이씨아이_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="삼양케이씨아이 기업분석 및 가치평가 보고서 삼양케이씨아이_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%82%BC%EC%96%91%EC%BC%80%EC%9D%B4%EC%94%A8%EC%95%84%EC%9D%B4_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">삼양케이씨아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">삼양케이씨아이_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">삼양케이씨아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,000원</span></span><span class="val-change up">분석일 종가 대비 +197.8%</span></span>
-<span class="size">265 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="메가스터디교육 기업분석 및 가치평가 보고서 메가스터디교육_2026q3_20261214_codex.html">
+<li class="row" data-day="2026-12-14" data-search="메가스터디교육 기업분석 및 가치평가 보고서 메가스터디교육_2026q3_20261214_codex.html gpt-6.2-sol">
 <a href="%EB%A9%94%EA%B0%80%EC%8A%A4%ED%84%B0%EB%94%94%EA%B5%90%EC%9C%A1_2026Q3_20261214_Codex.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">메가스터디교육 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">메가스터디교육_2026Q3_20261214_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">메가스터디교육 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">124,000원</span></span><span class="val-change up">분석일 종가 대비 +196.4%</span></span>
-<span class="size">249 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="바텍 기업분석 및 가치평가 보고서 바텍_2026q3_20261212_codex.html">
+<li class="row" data-day="2026-12-12" data-search="바텍 기업분석 및 가치평가 보고서 바텍_2026q3_20261212_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%ED%85%8D_2026Q3_20261212_Codex.html">
 <span class="date"><span class="day">12</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">바텍 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">바텍_2026Q3_20261212_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">바텍 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">49,300원</span></span><span class="val-change up">분석일 종가 대비 +187.3%</span></span>
-<span class="size">243 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="대한약품 가치평가 보고서 대한약품_2026q3_20261209_codex.html">
+<li class="row" data-day="2026-12-09" data-search="대한약품 기업분석 및 가치평가 보고서 대한약품_2026q3_20261209_codex.html gpt-6.2-sol">
 <a href="%EB%8C%80%ED%95%9C%EC%95%BD%ED%92%88_2026Q3_20261209_Codex.html">
 <span class="date"><span class="day">9</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">대한약품 가치평가 보고서<span class="badge">신규</span></span><span class="file">대한약품_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">대한약품 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">69,800원</span></span><span class="val-change up">분석일 종가 대비 +168.8%</span></span>
-<span class="size">226 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="대한약품 가치평가 보고서: 다모다란 방식 대한약품_2026q3_20261208_codex.html">
+<li class="row" data-day="2026-12-08" data-search="대한약품 기업분석 및 가치평가 보고서 대한약품_2026q3_20261208_codex.html gpt-6.2-sol">
 <a href="%EB%8C%80%ED%95%9C%EC%95%BD%ED%92%88_2026Q3_20261208_Codex.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">대한약품 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">대한약품_2026Q3_20261208_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">대한약품 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">67,600원</span></span><span class="val-change up">분석일 종가 대비 +163.7%</span></span>
-<span class="size">208 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-13" data-search="엠에스씨 기업분석 및 가치평가 보고서 엠에스씨_2026q3_20261213_claude.html 좁은해자">
+<li class="row" data-day="2026-12-13" data-search="엠에스씨 기업분석 및 가치평가 보고서 엠에스씨_2026q3_20261213_claude.html fable 5.2 좁은해자">
 <a href="%EC%97%A0%EC%97%90%EC%8A%A4%EC%94%A8_2026Q3_20261213_Claude.html">
 <span class="date"><span class="day">13</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">엠에스씨 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">엠에스씨_2026Q3_20261213_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">엠에스씨 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,100원</span></span><span class="val-change up">분석일 종가 대비 +159.7%</span></span>
-<span class="size">269 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="휴메딕스 가치평가 보고서 휴메딕스_2026q3_20261209_codex.html">
+<li class="row" data-day="2026-12-09" data-search="휴메딕스 기업분석 및 가치평가 보고서 휴메딕스_2026q3_20261209_codex.html gpt-6.2-sol">
 <a href="%ED%9C%B4%EB%A9%94%EB%94%95%EC%8A%A4_2026Q3_20261209_Codex.html">
 <span class="date"><span class="day">9</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">휴메딕스 가치평가 보고서<span class="badge">신규</span></span><span class="file">휴메딕스_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">휴메딕스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">53,100원</span></span><span class="val-change up">분석일 종가 대비 +125.1%</span></span>
-<span class="size">247 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="케이엘넷 기업분석 및 가치평가 보고서 케이엘넷_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="케이엘넷 기업분석 및 가치평가 보고서 케이엘넷_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%BC%80%EC%9D%B4%EC%97%98%EB%84%B7_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">케이엘넷 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">케이엘넷_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">케이엘넷 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +122.9%</span></span>
-<span class="size">245 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="영원무역 기업분석 및 가치평가 보고서 영원무역_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="영원무역 기업분석 및 가치평가 보고서 영원무역_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%98%81%EC%9B%90%EB%AC%B4%EC%97%AD_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">영원무역 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">영원무역_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">영원무역 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">153,600원</span></span><span class="val-change up">분석일 종가 대비 +114.8%</span></span>
-<span class="size">280 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-07" data-search="덕산네오룩스 가치평가 보고서: 다모다란 방식 덕산네오룩스_2026q3_20261207_claude.html 좁은해자">
+<li class="row" data-day="2026-12-07" data-search="덕산네오룩스 기업분석 및 가치평가 보고서 덕산네오룩스_2026q3_20261207_claude.html fable 5.2 좁은해자">
 <a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261207_Claude.html">
 <span class="date"><span class="day">7</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">덕산네오룩스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">덕산네오룩스_2026Q3_20261207_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">덕산네오룩스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">38,500원</span></span><span class="val-change up">분석일 종가 대비 +98.2%</span></span>
-<span class="size">245 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="덕산네오룩스 가치평가 보고서: 다모다란 방식 덕산네오룩스_2026q3_20261209_codex.html 좁은해자">
+<li class="row" data-day="2026-12-09" data-search="덕산네오룩스 기업분석 및 가치평가 보고서 덕산네오룩스_2026q3_20261209_codex.html gpt-6.2-sol 좁은해자">
 <a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261209_Codex.html">
 <span class="date"><span class="day">9</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">덕산네오룩스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">덕산네오룩스_2026Q3_20261209_Codex.html · 조건부 가치</span></span>
+<span class="body"><span class="title">덕산네오룩스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">35,000원</span></span><span class="val-change up">분석일 종가 대비 +77.9%</span></span>
-<span class="size">264 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 2026년 3분기 가치평가 실리콘투_2026q3_20261127_claude.html">
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_claude.html fable 5.2">
 <a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Claude.html">
 <span class="date"><span class="day">27</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">실리콘투 2026년 3분기 가치평가<span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">48,900원</span></span><span class="val-change up">분석일 종가 대비 +69.1%</span></span>
-<span class="size">222 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="진성티이씨 가치평가 보고서: 다모다란 방식 진성티이씨_2026q3_20261202_codex.html">
+<li class="row" data-day="2026-12-02" data-search="진성티이씨 기업분석 및 가치평가 보고서 진성티이씨_2026q3_20261202_codex.html gpt-6.2-sol">
 <a href="%EC%A7%84%EC%84%B1%ED%8B%B0%EC%9D%B4%EC%94%A8_2026Q3_20261202_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">진성티이씨 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">진성티이씨_2026Q3_20261202_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">진성티이씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">13,700원</span></span><span class="val-change up">분석일 종가 대비 +55.9%</span></span>
-<span class="size">218 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 가치평가 보고서 비트컴퓨터_2026q3_20261203_exaone.html">
+<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 기업분석 및 가치평가 보고서 비트컴퓨터_2026q3_20261203_exaone.html exaone">
 <a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_EXAONE.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">비트컴퓨터 가치평가 보고서<span class="badge">신규</span></span><span class="file">비트컴퓨터_2026Q3_20261203_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비트컴퓨터 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +52.8%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="제이브이엠 기업분석 및 가치평가 보고서 제이브이엠_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="제이브이엠 기업분석 및 가치평가 보고서 제이브이엠_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%A0%9C%EC%9D%B4%EB%B8%8C%EC%9D%B4%EC%97%A0_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">제이브이엠 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">제이브이엠_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">제이브이엠 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">41,800원</span></span><span class="val-change up">분석일 종가 대비 +52.4%</span></span>
-<span class="size">273 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 가치평가 보고서 비트컴퓨터_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 기업분석 및 가치평가 보고서 비트컴퓨터_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">비트컴퓨터 가치평가 보고서<span class="badge">신규</span></span><span class="file">비트컴퓨터_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비트컴퓨터 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +51.4%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="토탈소프트 가치평가 보고서 토탈소프트_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="토탈소프트 기업분석 및 가치평가 보고서 토탈소프트_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%ED%86%A0%ED%83%88%EC%86%8C%ED%94%84%ED%8A%B8_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">토탈소프트 가치평가 보고서<span class="badge">신규</span></span><span class="file">토탈소프트_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">토탈소프트 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">9,200원</span></span><span class="val-change up">분석일 종가 대비 +48.6%</span></span>
-<span class="size">210 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="교촌에프앤비 가치평가 보고서: 수익성 개선의 지속성 점검 교촌에프앤비_2025q4_20261208_exaone.html">
+<li class="row" data-day="2026-12-08" data-search="교촌에프앤비 기업분석 및 가치평가 보고서 교촌에프앤비_2025q4_20261208_exaone.html exaone">
 <a href="%EA%B5%90%EC%B4%8C%EC%97%90%ED%94%84%EC%95%A4%EB%B9%84_2025Q4_20261208_EXAONE.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">교촌에프앤비 가치평가 보고서: 수익성 개선의 지속성 점검<span class="badge">신규</span></span><span class="file">교촌에프앤비_2025Q4_20261208_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">교촌에프앤비 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">5,700원</span></span><span class="val-change up">분석일 종가 대비 +48.1%</span></span>
-<span class="size">166 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="바이오에프디엔씨 가치평가 보고서 | 화장품 소재·완제품과 화순 투자 바이오에프디엔씨_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="바이오에프디엔씨 기업분석 및 가치평가 보고서 바이오에프디엔씨_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">바이오에프디엔씨 가치평가 보고서 | 화장품 소재·완제품과 화순 투자<span class="badge">신규</span></span><span class="file">바이오에프디엔씨_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오에프디엔씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,300원</span></span><span class="val-change up">분석일 종가 대비 +29.9%</span></span>
-<span class="size">198 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="바이오에프디엔씨 가치평가 보고서: 식물세포 유래 기능성 소재 바이오에프디엔씨_2026q3_20261202_exaone.html">
+<li class="row" data-day="2026-12-02" data-search="바이오에프디엔씨 기업분석 및 가치평가 보고서 바이오에프디엔씨_2026q3_20261202_exaone.html exaone">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261202_EXAONE.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">바이오에프디엔씨 가치평가 보고서: 식물세포 유래 기능성 소재<span class="badge">신규</span></span><span class="file">바이오에프디엔씨_2026Q3_20261202_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오에프디엔씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,200원</span></span><span class="val-change up">분석일 종가 대비 +28.6%</span></span>
-<span class="size">190 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-01" data-search="클래시스 가치평가 보고서: 다모다란 방식 클래시스_2026q3_20261201_codex.html 좁은해자">
+<li class="row" data-day="2026-12-01" data-search="클래시스 기업분석 및 가치평가 보고서 클래시스_2026q3_20261201_codex.html gpt-6.2-sol 좁은해자">
 <a href="%ED%81%B4%EB%9E%98%EC%8B%9C%EC%8A%A4_2026Q3_20261201_Codex.html">
 <span class="date"><span class="day">1</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">클래시스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">클래시스_2026Q3_20261201_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">클래시스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">29,800원</span></span><span class="val-change up">분석일 종가 대비 +26.1%</span></span>
-<span class="size">203 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 가치평가 보고서 실리콘투_2026q3_20261127_codex.html">
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_codex.html gpt-6.2-sol">
 <a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Codex.html">
 <span class="date"><span class="day">27</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">실리콘투 가치평가 보고서<span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">37,200원</span></span><span class="val-change up">분석일 종가 대비 +25.6%</span></span>
-<span class="size">232 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 가치평가 보고서 실리콘투_2026q3_20261127_codex_2.html 좁은해자">
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_codex_2.html gpt-6.2-sol 좁은해자">
 <a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Codex_2.html">
 <span class="date"><span class="day">27</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">실리콘투 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Codex_2.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">35,500원</span></span><span class="val-change up">분석일 종가 대비 +17.5%</span></span>
-<span class="size">212 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-06" data-search="진성티이씨 가치평가 보고서: 다모다란 방식 진성티이씨_2026q3_20261206_claude.html">
+<li class="row" data-day="2026-12-06" data-search="진성티이씨 기업분석 및 가치평가 보고서 진성티이씨_2026q3_20261206_claude.html fable 5.2">
 <a href="%EC%A7%84%EC%84%B1%ED%8B%B0%EC%9D%B4%EC%94%A8_2026Q3_20261206_Claude.html">
 <span class="date"><span class="day">6</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">진성티이씨 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">진성티이씨_2026Q3_20261206_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">진성티이씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,100원</span></span><span class="val-change up">분석일 종가 대비 +17.3%</span></span>
-<span class="size">237 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="휴젤 기업분석 및 가치평가 보고서 휴젤_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="휴젤 기업분석 및 가치평가 보고서 휴젤_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%ED%9C%B4%EC%A0%A4_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">휴젤 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">휴젤_2026Q3_20261214_Claude.html · 조건부 가치</span></span>
+<span class="body"><span class="title">휴젤 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">246,300원</span></span><span class="val-change up">분석일 종가 대비 +17.0%</span></span>
-<span class="size">278 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-06" data-search="파마리서치 가치평가 보고서: 다모다란 방식 파마리서치_2026q3_20261206_claude.html 좁은해자">
+<li class="row" data-day="2026-12-06" data-search="파마리서치 기업분석 및 가치평가 보고서 파마리서치_2026q3_20261206_claude.html fable 5.2 좁은해자">
 <a href="%ED%8C%8C%EB%A7%88%EB%A6%AC%EC%84%9C%EC%B9%98_2026Q3_20261206_Claude.html">
 <span class="date"><span class="day">6</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">파마리서치 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">파마리서치_2026Q3_20261206_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파마리서치 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">297,400원</span></span><span class="val-change up">분석일 종가 대비 +16.8%</span></span>
-<span class="size">219 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="pi첨단소재 가치평가 보고서: 다모다란 방식 pi첨단소재_2026q3_20261208_nemotron.html">
+<li class="row" data-day="2026-12-08" data-search="pi첨단소재 기업분석 및 가치평가 보고서 pi첨단소재_2026q3_20261208_nemotron.html nemotron">
 <a href="PI%EC%B2%A8%EB%8B%A8%EC%86%8C%EC%9E%AC_2026Q3_20261208_Nemotron.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">PI첨단소재 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">PI첨단소재_2026Q3_20261208_Nemotron.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">PI첨단소재 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,600원</span></span><span class="val-change up">분석일 종가 대비 +16.3%</span></span>
-<span class="size">161 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-01" data-search="글로벌텍스프리 가치평가 보고서: 다모다란 방식 글로벌텍스프리_2026q3_20261201_claude.html 좁은해자">
+<li class="row" data-day="2026-12-01" data-search="글로벌텍스프리 기업분석 및 가치평가 보고서 글로벌텍스프리_2026q3_20261201_claude.html fable 5.2 좁은해자">
 <a href="%EA%B8%80%EB%A1%9C%EB%B2%8C%ED%85%8D%EC%8A%A4%ED%94%84%EB%A6%AC_2026Q3_20261201_Claude.html">
 <span class="date"><span class="day">1</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">글로벌텍스프리 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">글로벌텍스프리_2026Q3_20261201_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">글로벌텍스프리 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change up">분석일 종가 대비 +8.7%</span></span>
-<span class="size">229 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-26" data-search="바이오플러스 가치평가 보고서 바이오플러스_2026q3_20261126_codex.html">
+<li class="row" data-day="2026-11-26" data-search="바이오플러스 기업분석 및 가치평가 보고서 바이오플러스_2026q3_20261126_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261126_Codex.html">
 <span class="date"><span class="day">26</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">바이오플러스 가치평가 보고서<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261126_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">3,100원</span></span><span class="val-change down">분석일 종가 대비 -1.1%</span></span>
-<span class="size">167 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="풍국주정 가치평가 보고서 풍국주정_2026q3_20261204_exaone.html">
+<li class="row" data-day="2026-12-04" data-search="풍국주정 기업분석 및 가치평가 보고서 풍국주정_2026q3_20261204_exaone.html exaone">
 <a href="%ED%92%8D%EA%B5%AD%EC%A3%BC%EC%A0%95_2026Q3_20261204_EXAONE.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">풍국주정 가치평가 보고서<span class="badge">신규</span></span><span class="file">풍국주정_2026Q3_20261204_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">풍국주정 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,600원</span></span><span class="val-change down">분석일 종가 대비 -1.8%</span></span>
-<span class="size">191 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="어보브반도체 가치평가 보고서: 다모다란 방식 어보브반도체_2026q3_20261202_claude.html">
+<li class="row" data-day="2026-12-02" data-search="어보브반도체 기업분석 및 가치평가 보고서 어보브반도체_2026q3_20261202_claude.html fable 5.2">
 <a href="%EC%96%B4%EB%B3%B4%EB%B8%8C%EB%B0%98%EB%8F%84%EC%B2%B4_2026Q3_20261202_Claude.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">어보브반도체 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">어보브반도체_2026Q3_20261202_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">어보브반도체 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,200원</span></span><span class="val-change down">분석일 종가 대비 -2.2%</span></span>
-<span class="size">225 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="쿠콘 가치평가 보고서: 다모다란 방식 쿠콘_2026q3_20261208_nemotron.html 좁은해자">
+<li class="row" data-day="2026-12-08" data-search="쿠콘 기업분석 및 가치평가 보고서 쿠콘_2026q3_20261208_nemotron.html nemotron 좁은해자">
 <a href="%EC%BF%A0%EC%BD%98_2026Q3_20261208_Nemotron.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">쿠콘 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">쿠콘_2026Q3_20261208_Nemotron.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">쿠콘 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">19,500원</span></span><span class="val-change down">분석일 종가 대비 -3.6%</span></span>
-<span class="size">166 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="삼양식품 가치평가 보고서 삼양식품_2026q3_20261204_codex.html 좁은해자">
+<li class="row" data-day="2026-12-04" data-search="삼양식품 기업분석 및 가치평가 보고서 삼양식품_2026q3_20261204_codex.html gpt-6.2-sol 좁은해자">
 <a href="%EC%82%BC%EC%96%91%EC%8B%9D%ED%92%88_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">삼양식품 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">삼양식품_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">삼양식품 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,170,100원</span></span><span class="val-change down">분석일 종가 대비 -7.2%</span></span>
-<span class="size">203 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="아이퀘스트 가치평가 보고서 아이퀘스트_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="아이퀘스트 기업분석 및 가치평가 보고서 아이퀘스트_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%95%84%EC%9D%B4%ED%80%98%EC%8A%A4%ED%8A%B8_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">아이퀘스트 가치평가 보고서<span class="badge">신규</span></span><span class="file">아이퀘스트_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">아이퀘스트 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,600원</span></span><span class="val-change down">분석일 종가 대비 -11.0%</span></span>
-<span class="size">198 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 가치평가 보고서: 다모다란 방식 비에이치아이_2026q3_20261128_claude.html 좁은해자">
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 기업분석 및 가치평가 보고서 비에이치아이_2026q3_20261128_claude.html fable 5.2 좁은해자">
 <a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Claude.html">
 <span class="date"><span class="day">28</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">비에이치아이 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비에이치아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">30,300원</span></span><span class="val-change down">분석일 종가 대비 -17.3%</span></span>
-<span class="size">227 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="이글벳 가치평가 보고서: 다모다란 방식 이글벳_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="이글벳 기업분석 및 가치평가 보고서 이글벳_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%9D%B4%EA%B8%80%EB%B2%B3_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">이글벳 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">이글벳_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">이글벳 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,400원</span></span><span class="val-change down">분석일 종가 대비 -17.3%</span></span>
-<span class="size">209 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="오공 가치평가 보고서: 다모다란 방식 오공_2026q3_20261211_nemotron.html">
+<li class="row" data-day="2026-12-11" data-search="오공 기업분석 및 가치평가 보고서 오공_2026q3_20261211_nemotron.html nemotron">
 <a href="%EC%98%A4%EA%B3%B5_2026Q3_20261211_Nemotron.html">
 <span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">오공 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">오공_2026Q3_20261211_Nemotron.html · 조건부 가치</span></span>
+<span class="body"><span class="title">오공 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,500원</span></span><span class="val-change down">분석일 종가 대비 -22.2%</span></span>
-<span class="size">188 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-26" data-search="바이오플러스 가치평가 보고서: 다모다란 방식 바이오플러스_2026q3_20261126_claude.html">
+<li class="row" data-day="2026-11-26" data-search="바이오플러스 기업분석 및 가치평가 보고서 바이오플러스_2026q3_20261126_claude.html fable 5.2">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261126_Claude.html">
 <span class="date"><span class="day">26</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">바이오플러스 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261126_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,300원</span></span><span class="val-change down">분석일 종가 대비 -24.6%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="동방선기 가치평가 보고서 동방선기_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="동방선기 기업분석 및 가치평가 보고서 동방선기_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%EB%8F%99%EB%B0%A9%EC%84%A0%EA%B8%B0_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">동방선기 가치평가 보고서<span class="badge">신규</span></span><span class="file">동방선기_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">동방선기 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,800원</span></span><span class="val-change down">분석일 종가 대비 -25.0%</span></span>
-<span class="size">205 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="리노공업 기업분석 및 가치평가 보고서 리노공업_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="리노공업 기업분석 및 가치평가 보고서 리노공업_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EB%A6%AC%EB%85%B8%EA%B3%B5%EC%97%85_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">리노공업 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">리노공업_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">리노공업 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">29,100원</span></span><span class="val-change down">분석일 종가 대비 -42.1%</span></span>
-<span class="size">248 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="아이에스동서 가치평가 보고서: 다모다란 방식 아이에스동서_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="아이에스동서 기업분석 및 가치평가 보고서 아이에스동서_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%EC%95%84%EC%9D%B4%EC%97%90%EC%8A%A4%EB%8F%99%EC%84%9C_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">아이에스동서 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">아이에스동서_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">아이에스동서 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change down">분석일 종가 대비 -45.9%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-15" data-search="칩스앤미디어 기업분석 및 가치평가 보고서 칩스앤미디어_2026q3_20261215_codex.html 좁은해자">
+<li class="row" data-day="2026-12-15" data-search="칩스앤미디어 기업분석 및 가치평가 보고서 칩스앤미디어_2026q3_20261215_codex.html gpt-6.3-astra 좁은해자">
 <a href="%EC%B9%A9%EC%8A%A4%EC%95%A4%EB%AF%B8%EB%94%94%EC%96%B4_2026Q3_20261215_Codex.html">
 <span class="date"><span class="day">15</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">칩스앤미디어 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">칩스앤미디어_2026Q3_20261215_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">칩스앤미디어 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.3-Astra 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">4,700원</span></span><span class="val-change down">분석일 종가 대비 -58.7%</span></span>
-<span class="size">233 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="화승코퍼레이션 가치평가 보고서: 다모다란 방식 화승코퍼레이션_2026q3_20261203_claude.html">
+<li class="row" data-day="2026-12-03" data-search="화승코퍼레이션 기업분석 및 가치평가 보고서 화승코퍼레이션_2026q3_20261203_claude.html fable 5.2">
 <a href="%ED%99%94%EC%8A%B9%EC%BD%94%ED%8D%BC%EB%A0%88%EC%9D%B4%EC%85%98_2026Q3_20261203_Claude.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">화승코퍼레이션 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">화승코퍼레이션_2026Q3_20261203_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">화승코퍼레이션 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">800원</span></span><span class="val-change down">분석일 종가 대비 -58.7%</span></span>
-<span class="size">251 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="선광 가치평가 보고서: 다모다란 방식 선광_2026q3_20261203_codex.html">
+<li class="row" data-day="2026-12-03" data-search="선광 기업분석 및 가치평가 보고서 선광_2026q3_20261203_codex.html gpt-6.2-sol">
 <a href="%EC%84%A0%EA%B4%91_2026Q3_20261203_Codex.html">
 <span class="date"><span class="day">3</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">선광 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">선광_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">선광 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,600원</span></span><span class="val-change down">분석일 종가 대비 -60.5%</span></span>
-<span class="size">210 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="파미셀 가치평가 보고서: 다모다란 방식 파미셀_2026q3_20261202_codex.html">
+<li class="row" data-day="2026-12-02" data-search="파미셀 기업분석 및 가치평가 보고서 파미셀_2026q3_20261202_codex.html gpt-6.2-sol">
 <a href="%ED%8C%8C%EB%AF%B8%EC%85%80_2026Q3_20261202_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">파미셀 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">파미셀_2026Q3_20261202_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파미셀 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">3,300원</span></span><span class="val-change down">분석일 종가 대비 -63.9%</span></span>
-<span class="size">217 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="고려아연 가치평가 보고서: 다모다란 방식 고려아연_2026q3_20261208_exaone.html 좁은해자">
+<li class="row" data-day="2026-12-08" data-search="고려아연 기업분석 및 가치평가 보고서 고려아연_2026q3_20261208_exaone.html exaone 좁은해자">
 <a href="%EA%B3%A0%EB%A0%A4%EC%95%84%EC%97%B0_2026Q3_20261208_EXAONE.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">고려아연 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">고려아연_2026Q3_20261208_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">고려아연 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">231,400원</span></span><span class="val-change down">분석일 종가 대비 -77.0%</span></span>
-<span class="size">206 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="세진중공업 가치평가 보고서 세진중공업_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="세진중공업 기업분석 및 가치평가 보고서 세진중공업_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%84%B8%EC%A7%84%EC%A4%91%EA%B3%B5%EC%97%85_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">세진중공업 가치평가 보고서<span class="badge">신규</span></span><span class="file">세진중공업_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">세진중공업 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,700원</span></span><span class="val-change down">분석일 종가 대비 -77.0%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 가치평가 보고서: 다모다란 방식 비에이치아이_2026q3_20261128_codex.html">
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 기업분석 및 가치평가 보고서 비에이치아이_2026q3_20261128_codex.html gpt-6.2-sol">
 <a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Codex.html">
 <span class="date"><span class="day">28</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">비에이치아이 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비에이치아이 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,100원</span></span><span class="val-change down">분석일 종가 대비 -80.7%</span></span>
-<span class="size">206 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="디와이피엔에프 가치평가 보고서 디와이피엔에프_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="디와이피엔에프 기업분석 및 가치평가 보고서 디와이피엔에프_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EB%94%94%EC%99%80%EC%9D%B4%ED%94%BC%EC%97%94%EC%97%90%ED%94%84_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">디와이피엔에프 가치평가 보고서<span class="badge">신규</span></span><span class="file">디와이피엔에프_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">디와이피엔에프 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-1,100원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">212 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="삼아알미늄 가치평가 보고서: 다모다란 방식 삼아알미늄_2026q3_20261204_claude.html">
+<li class="row" data-day="2026-12-04" data-search="삼아알미늄 기업분석 및 가치평가 보고서 삼아알미늄_2026q3_20261204_claude.html fable 5.2">
 <a href="%EC%82%BC%EC%95%84%EC%95%8C%EB%AF%B8%EB%8A%84_2026Q3_20261204_Claude.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">삼아알미늄 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">삼아알미늄_2026Q3_20261204_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">삼아알미늄 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-14,800원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">246 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="삼아알미늄 가치평가 보고서: 다모다란 방식 삼아알미늄_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="삼아알미늄 기업분석 및 가치평가 보고서 삼아알미늄_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%82%BC%EC%95%84%EC%95%8C%EB%AF%B8%EB%8A%84_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">삼아알미늄 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">삼아알미늄_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">삼아알미늄 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-36,500원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
 </ul>
@@ -679,188 +642,165 @@ h1 {
 <section class="month flat">
 <h2>주당가치가 없는 보고서 <small>23개</small></h2>
 <ul>
-<li class="row" data-day="2026-12-14" data-search="케어젠 기업분석 보고서 케어젠_2026q3_20261214_brief_claude.html">
+<li class="row" data-day="2026-12-14" data-search="케어젠 간이 기업분석 보고서 케어젠_2026q3_20261214_brief_claude.html fable 5.2">
 <a href="%EC%BC%80%EC%96%B4%EC%A0%A0_2026Q3_20261214_brief_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">케어젠 기업분석 보고서<span class="badge">신규</span></span><span class="file">케어젠_2026Q3_20261214_brief_Claude.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">케어젠 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">199 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-13" data-search="원바이오젠 기업분석 보고서 원바이오젠_2026q3_20261213_brief_claude.html">
-<a href="%EC%9B%90%EB%B0%94%EC%9D%B4%EC%98%A4%EC%A0%A0_2026Q3_20261213_brief_Claude.html">
-<span class="date"><span class="day">13</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">원바이오젠 기업분석 보고서<span class="badge">신규</span></span><span class="file">원바이오젠_2026Q3_20261213_brief_Claude.html · 기업분석 검사 통과</span></span>
-<span class="val"></span>
-<span class="size">193 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-13" data-search="티앤엘 기업분석 보고서 티앤엘_2026q3_20261213_brief_codex.html">
+<li class="row" data-day="2026-12-13" data-search="티앤엘 간이 기업분석 보고서 티앤엘_2026q3_20261213_brief_codex.html gpt-6.2-sol">
 <a href="%ED%8B%B0%EC%95%A4%EC%97%98_2026Q3_20261213_brief_Codex.html">
 <span class="date"><span class="day">13</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">티앤엘 기업분석 보고서<span class="badge">신규</span></span><span class="file">티앤엘_2026Q3_20261213_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">티앤엘 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">187 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="세운메디칼 기업분석 보고서 세운메디칼_2026q3_20261212_brief_claude.html">
+<li class="row" data-day="2026-12-13" data-search="원바이오젠 간이 기업분석 보고서 원바이오젠_2026q3_20261213_brief_claude.html fable 5.2">
+<a href="%EC%9B%90%EB%B0%94%EC%9D%B4%EC%98%A4%EC%A0%A0_2026Q3_20261213_brief_Claude.html">
+<span class="date"><span class="day">13</span><span class="weekday">2026.12</span></span>
+<span class="body"><span class="title">원바이오젠 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-12" data-search="세운메디칼 간이 기업분석 보고서 세운메디칼_2026q3_20261212_brief_claude.html fable 5.2">
 <a href="%EC%84%B8%EC%9A%B4%EB%A9%94%EB%94%94%EC%B9%BC_2026Q3_20261212_brief_Claude.html">
 <span class="date"><span class="day">12</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">세운메디칼 기업분석 보고서<span class="badge">신규</span></span><span class="file">세운메디칼_2026Q3_20261212_brief_Claude.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">세운메디칼 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">192 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="디모아 기업분석 보고서 디모아_2026q3_20261212_brief_muse.html">
+<li class="row" data-day="2026-12-12" data-search="디모아 간이 기업분석 보고서 디모아_2026q3_20261212_brief_muse.html muse">
 <a href="%EB%94%94%EB%AA%A8%EC%95%84_2026Q3_20261212_brief_Muse.html">
 <span class="date"><span class="day">12</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">디모아 기업분석 보고서<span class="badge">신규</span></span><span class="file">디모아_2026Q3_20261212_brief_Muse.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">디모아 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Muse 작성</span></span>
 <span class="val"></span>
-<span class="size">177 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="씨유테크 기업분석 보고서 씨유테크_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="씨유테크 간이 기업분석 보고서 씨유테크_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EC%94%A8%EC%9C%A0%ED%85%8C%ED%81%AC_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">씨유테크 기업분석 보고서<span class="badge">신규</span></span><span class="file">씨유테크_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">씨유테크 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">183 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="동양이엔피 기업분석 보고서 동양이엔피_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="동양이엔피 간이 기업분석 보고서 동양이엔피_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EB%8F%99%EC%96%91%EC%9D%B4%EC%97%94%ED%94%BC_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">동양이엔피 기업분석 보고서<span class="badge">신규</span></span><span class="file">동양이엔피_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">동양이엔피 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">185 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="삼진 기업분석 보고서 삼진_2026q3_20261211_brief_muse.html">
-<a href="%EC%82%BC%EC%A7%84_2026Q3_20261211_brief_Muse.html">
-<span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">삼진 기업분석 보고서<span class="badge">신규</span></span><span class="file">삼진_2026Q3_20261211_brief_Muse.html · 기업분석 검사 통과</span></span>
-<span class="val"></span>
-<span class="size">176 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-11" data-search="고려제약 기업분석 보고서 고려제약_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="고려제약 간이 기업분석 보고서 고려제약_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EA%B3%A0%EB%A0%A4%EC%A0%9C%EC%95%BD_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">고려제약 기업분석 보고서<span class="badge">신규</span></span><span class="file">고려제약_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">고려제약 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">183 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="파라다이스 간이 보고서: 사업 구조와 경쟁 조건 파라다이스_2026q3_20261208_brief_deepseek.html">
+<li class="row" data-day="2026-12-11" data-search="삼진 간이 기업분석 보고서 삼진_2026q3_20261211_brief_muse.html muse">
+<a href="%EC%82%BC%EC%A7%84_2026Q3_20261211_brief_Muse.html">
+<span class="date"><span class="day">11</span><span class="weekday">2026.12</span></span>
+<span class="body"><span class="title">삼진 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Muse 작성</span></span>
+<span class="val"></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-08" data-search="파라다이스 간이 기업분석 보고서 파라다이스_2026q3_20261208_brief_deepseek.html deepseek">
 <a href="%ED%8C%8C%EB%9D%BC%EB%8B%A4%EC%9D%B4%EC%8A%A4_2026Q3_20261208_brief_DeepSeek.html">
 <span class="date"><span class="day">8</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">파라다이스 간이 보고서: 사업 구조와 경쟁 조건<span class="badge">신규</span></span><span class="file">파라다이스_2026Q3_20261208_brief_DeepSeek.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파라다이스 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">DeepSeek 작성</span></span>
 <span class="val"></span>
-<span class="size">162 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-07" data-search="사람인 간이 보고서: 사업 구조와 경쟁 조건 사람인_2026q3_20261207_brief_codex.html">
+<li class="row" data-day="2026-12-07" data-search="사람인 간이 기업분석 보고서 사람인_2026q3_20261207_brief_codex.html gpt-6.2-sol">
 <a href="%EC%82%AC%EB%9E%8C%EC%9D%B8_2026Q3_20261207_brief_Codex.html">
 <span class="date"><span class="day">7</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">사람인 간이 보고서: 사업 구조와 경쟁 조건<span class="badge">신규</span></span><span class="file">사람인_2026Q3_20261207_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">사람인 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">153 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="지투파워 간이 보고서: 사업과 해자 지투파워_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="지투파워 간이 기업분석 보고서 지투파워_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%A7%80%ED%88%AC%ED%8C%8C%EC%9B%8C_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">지투파워 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">지투파워_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">지투파워 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">158 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="와이엠텍 간이 보고서: 사업과 해자 와이엠텍_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="와이엠텍 간이 기업분석 보고서 와이엠텍_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%99%80%EC%9D%B4%EC%97%A0%ED%85%8D_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">와이엠텍 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">와이엠텍_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">와이엠텍 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">165 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="에스티팜 간이 보고서 — 사업과 해자 에스티팜_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="에스티팜 간이 기업분석 보고서 에스티팜_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%97%90%EC%8A%A4%ED%8B%B0%ED%8C%9C_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">에스티팜 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">에스티팜_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">에스티팜 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">167 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="디케이앤디 간이 보고서: 사업과 해자 디케이앤디_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="디케이앤디 간이 기업분석 보고서 디케이앤디_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EB%94%94%EC%BC%80%EC%9D%B4%EC%95%A4%EB%94%94_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">디케이앤디 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">디케이앤디_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">디케이앤디 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">168 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-01" data-search="바이오플러스 기업 분석 바이오플러스_2026q3_20261201_brief_codex.html">
+<li class="row" data-day="2026-12-01" data-search="바이오플러스 간이 기업분석 보고서 바이오플러스_2026q3_20261201_brief_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261201_brief_Codex.html">
 <span class="date"><span class="day">1</span><span class="weekday">2026.12</span></span>
-<span class="body"><span class="title">바이오플러스 기업 분석<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261201_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">167 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="프로티아 간이 보고서 · 알레르기 검사 키트의 성장과 해자 프로티아_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="프로티아 간이 기업분석 보고서 프로티아_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%ED%94%84%EB%A1%9C%ED%8B%B0%EC%95%84_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">프로티아 간이 보고서 · 알레르기 검사 키트의 성장과 해자<span class="badge">신규</span></span><span class="file">프로티아_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">프로티아 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">163 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="제일연마 간이 보고서: 사업과 해자 제일연마_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="제일연마 간이 기업분석 보고서 제일연마_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EC%A0%9C%EC%9D%BC%EC%97%B0%EB%A7%88_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">제일연마 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">제일연마_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">제일연마 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">163 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="오스테오닉 간이 보고서 — 사업과 해자 오스테오닉_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="오스테오닉 간이 기업분석 보고서 오스테오닉_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EC%98%A4%EC%8A%A4%ED%85%8C%EC%98%A4%EB%8B%89_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">오스테오닉 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">오스테오닉_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">오스테오닉 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">164 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="대아티아이 간이 보고서: 사업과 해자 대아티아이_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="대아티아이 간이 기업분석 보고서 대아티아이_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EB%8C%80%EC%95%84%ED%8B%B0%EC%95%84%EC%9D%B4_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">대아티아이 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">대아티아이_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">대아티아이 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">160 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 보고서 — 사업과 해자 케이씨피드_2026q3_20261128_brief_codex.html">
+<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 기업분석 보고서 케이씨피드_2026q3_20261128_brief_codex.html gpt-6.2-sol">
 <a href="%EC%BC%80%EC%9D%B4%EC%94%A8%ED%94%BC%EB%93%9C_2026Q3_20261128_brief_Codex.html">
 <span class="date"><span class="day">28</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">케이씨피드 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">케이씨피드_2026Q3_20261128_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">케이씨피드 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">162 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 보고서: 사업과 해자 케이씨피드_2026q3_20261128_brief_claude.html">
+<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 기업분석 보고서 케이씨피드_2026q3_20261128_brief_claude.html fable 5.2">
 <a href="%EC%BC%80%EC%9D%B4%EC%94%A8%ED%94%BC%EB%93%9C_2026Q3_20261128_brief_Claude.html">
 <span class="date"><span class="day">28</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">케이씨피드 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">케이씨피드_2026Q3_20261128_brief_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">케이씨피드 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">160 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 간이 보고서: 사업과 해자 비에이치아이_2026q3_20261128_brief_claude.html">
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 간이 기업분석 보고서 비에이치아이_2026q3_20261128_brief_claude.html fable 5.2">
 <a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_brief_Claude.html">
 <span class="date"><span class="day">28</span><span class="weekday">2026.11</span></span>
-<span class="body"><span class="title">비에이치아이 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_brief_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비에이치아이 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">165 KB</span>
 </a>
 </li>
 </ul>
@@ -870,492 +810,431 @@ h1 {
 <section class="month">
 <h2>2026년 12월 <small>61개</small></h2>
 <ul>
-<li class="row" data-day="2026-12-15" data-search="칩스앤미디어 기업분석 및 가치평가 보고서 칩스앤미디어_2026q3_20261215_codex.html 좁은해자">
+<li class="row" data-day="2026-12-15" data-search="칩스앤미디어 기업분석 및 가치평가 보고서 칩스앤미디어_2026q3_20261215_codex.html gpt-6.3-astra 좁은해자">
 <a href="%EC%B9%A9%EC%8A%A4%EC%95%A4%EB%AF%B8%EB%94%94%EC%96%B4_2026Q3_20261215_Codex.html">
 <span class="date"><span class="day">15</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">칩스앤미디어 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">칩스앤미디어_2026Q3_20261215_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">칩스앤미디어 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.3-Astra 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">4,700원</span></span><span class="val-change down">분석일 종가 대비 -58.7%</span></span>
-<span class="size">233 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="삼양케이씨아이 기업분석 및 가치평가 보고서 삼양케이씨아이_2026q3_20261214_claude.html 좁은해자">
-<a href="%EC%82%BC%EC%96%91%EC%BC%80%EC%9D%B4%EC%94%A8%EC%95%84%EC%9D%B4_2026Q3_20261214_Claude.html">
-<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">삼양케이씨아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">삼양케이씨아이_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,000원</span></span><span class="val-change up">분석일 종가 대비 +197.8%</span></span>
-<span class="size">265 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-14" data-search="휴젤 기업분석 및 가치평가 보고서 휴젤_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="휴젤 기업분석 및 가치평가 보고서 휴젤_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%ED%9C%B4%EC%A0%A4_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">휴젤 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">휴젤_2026Q3_20261214_Claude.html · 조건부 가치</span></span>
+<span class="body"><span class="title">휴젤 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">246,300원</span></span><span class="val-change up">분석일 종가 대비 +17.0%</span></span>
-<span class="size">278 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="제이브이엠 기업분석 및 가치평가 보고서 제이브이엠_2026q3_20261214_claude.html 좁은해자">
-<a href="%EC%A0%9C%EC%9D%B4%EB%B8%8C%EC%9D%B4%EC%97%A0_2026Q3_20261214_Claude.html">
-<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">제이브이엠 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">제이브이엠_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">41,800원</span></span><span class="val-change up">분석일 종가 대비 +52.4%</span></span>
-<span class="size">273 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-14" data-search="영원무역 기업분석 및 가치평가 보고서 영원무역_2026q3_20261214_claude.html 좁은해자">
-<a href="%EC%98%81%EC%9B%90%EB%AC%B4%EC%97%AD_2026Q3_20261214_Claude.html">
-<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">영원무역 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">영원무역_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">153,600원</span></span><span class="val-change up">분석일 종가 대비 +114.8%</span></span>
-<span class="size">280 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-14" data-search="케어젠 기업분석 보고서 케어젠_2026q3_20261214_brief_claude.html">
-<a href="%EC%BC%80%EC%96%B4%EC%A0%A0_2026Q3_20261214_brief_Claude.html">
-<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">케어젠 기업분석 보고서<span class="badge">신규</span></span><span class="file">케어젠_2026Q3_20261214_brief_Claude.html · 기업분석 검사 통과</span></span>
-<span class="val"></span>
-<span class="size">199 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-14" data-search="리노공업 기업분석 및 가치평가 보고서 리노공업_2026q3_20261214_claude.html 좁은해자">
-<a href="%EB%A6%AC%EB%85%B8%EA%B3%B5%EC%97%85_2026Q3_20261214_Claude.html">
-<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">리노공업 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">리노공업_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">29,100원</span></span><span class="val-change down">분석일 종가 대비 -42.1%</span></span>
-<span class="size">248 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-14" data-search="케이엘넷 기업분석 및 가치평가 보고서 케이엘넷_2026q3_20261214_claude.html 좁은해자">
+<li class="row" data-day="2026-12-14" data-search="케이엘넷 기업분석 및 가치평가 보고서 케이엘넷_2026q3_20261214_claude.html fable 5.2 좁은해자">
 <a href="%EC%BC%80%EC%9D%B4%EC%97%98%EB%84%B7_2026Q3_20261214_Claude.html">
 <span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">케이엘넷 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">케이엘넷_2026Q3_20261214_Claude.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">케이엘넷 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +122.9%</span></span>
-<span class="size">245 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-14" data-search="메가스터디교육 기업분석 및 가치평가 보고서 메가스터디교육_2026q3_20261214_codex.html">
+<li class="row" data-day="2026-12-14" data-search="케어젠 간이 기업분석 보고서 케어젠_2026q3_20261214_brief_claude.html fable 5.2">
+<a href="%EC%BC%80%EC%96%B4%EC%A0%A0_2026Q3_20261214_brief_Claude.html">
+<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">케어젠 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-14" data-search="제이브이엠 기업분석 및 가치평가 보고서 제이브이엠_2026q3_20261214_claude.html fable 5.2 좁은해자">
+<a href="%EC%A0%9C%EC%9D%B4%EB%B8%8C%EC%9D%B4%EC%97%A0_2026Q3_20261214_Claude.html">
+<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">제이브이엠 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">41,800원</span></span><span class="val-change up">분석일 종가 대비 +52.4%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-14" data-search="영원무역 기업분석 및 가치평가 보고서 영원무역_2026q3_20261214_claude.html fable 5.2 좁은해자">
+<a href="%EC%98%81%EC%9B%90%EB%AC%B4%EC%97%AD_2026Q3_20261214_Claude.html">
+<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">영원무역 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">153,600원</span></span><span class="val-change up">분석일 종가 대비 +114.8%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-14" data-search="삼양케이씨아이 기업분석 및 가치평가 보고서 삼양케이씨아이_2026q3_20261214_claude.html fable 5.2 좁은해자">
+<a href="%EC%82%BC%EC%96%91%EC%BC%80%EC%9D%B4%EC%94%A8%EC%95%84%EC%9D%B4_2026Q3_20261214_Claude.html">
+<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">삼양케이씨아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,000원</span></span><span class="val-change up">분석일 종가 대비 +197.8%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-14" data-search="메가스터디교육 기업분석 및 가치평가 보고서 메가스터디교육_2026q3_20261214_codex.html gpt-6.2-sol">
 <a href="%EB%A9%94%EA%B0%80%EC%8A%A4%ED%84%B0%EB%94%94%EA%B5%90%EC%9C%A1_2026Q3_20261214_Codex.html">
 <span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">메가스터디교육 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">메가스터디교육_2026Q3_20261214_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">메가스터디교육 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">124,000원</span></span><span class="val-change up">분석일 종가 대비 +196.4%</span></span>
-<span class="size">249 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-13" data-search="엠에스씨 기업분석 및 가치평가 보고서 엠에스씨_2026q3_20261213_claude.html 좁은해자">
-<a href="%EC%97%A0%EC%97%90%EC%8A%A4%EC%94%A8_2026Q3_20261213_Claude.html">
-<span class="date"><span class="day">13</span><span class="weekday">일요일</span></span>
-<span class="body"><span class="title">엠에스씨 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">엠에스씨_2026Q3_20261213_Claude.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,100원</span></span><span class="val-change up">분석일 종가 대비 +159.7%</span></span>
-<span class="size">269 KB</span>
+<li class="row" data-day="2026-12-14" data-search="리노공업 기업분석 및 가치평가 보고서 리노공업_2026q3_20261214_claude.html fable 5.2 좁은해자">
+<a href="%EB%A6%AC%EB%85%B8%EA%B3%B5%EC%97%85_2026Q3_20261214_Claude.html">
+<span class="date"><span class="day">14</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">리노공업 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">29,100원</span></span><span class="val-change down">분석일 종가 대비 -42.1%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-13" data-search="원바이오젠 기업분석 보고서 원바이오젠_2026q3_20261213_brief_claude.html">
-<a href="%EC%9B%90%EB%B0%94%EC%9D%B4%EC%98%A4%EC%A0%A0_2026Q3_20261213_brief_Claude.html">
-<span class="date"><span class="day">13</span><span class="weekday">일요일</span></span>
-<span class="body"><span class="title">원바이오젠 기업분석 보고서<span class="badge">신규</span></span><span class="file">원바이오젠_2026Q3_20261213_brief_Claude.html · 기업분석 검사 통과</span></span>
-<span class="val"></span>
-<span class="size">193 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-13" data-search="티앤엘 기업분석 보고서 티앤엘_2026q3_20261213_brief_codex.html">
+<li class="row" data-day="2026-12-13" data-search="티앤엘 간이 기업분석 보고서 티앤엘_2026q3_20261213_brief_codex.html gpt-6.2-sol">
 <a href="%ED%8B%B0%EC%95%A4%EC%97%98_2026Q3_20261213_brief_Codex.html">
 <span class="date"><span class="day">13</span><span class="weekday">일요일</span></span>
-<span class="body"><span class="title">티앤엘 기업분석 보고서<span class="badge">신규</span></span><span class="file">티앤엘_2026Q3_20261213_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">티앤엘 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">187 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="바텍 기업분석 및 가치평가 보고서 바텍_2026q3_20261212_codex.html">
-<a href="%EB%B0%94%ED%85%8D_2026Q3_20261212_Codex.html">
-<span class="date"><span class="day">12</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">바텍 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">바텍_2026Q3_20261212_Codex.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">49,300원</span></span><span class="val-change up">분석일 종가 대비 +187.3%</span></span>
-<span class="size">243 KB</span>
+<li class="row" data-day="2026-12-13" data-search="원바이오젠 간이 기업분석 보고서 원바이오젠_2026q3_20261213_brief_claude.html fable 5.2">
+<a href="%EC%9B%90%EB%B0%94%EC%9D%B4%EC%98%A4%EC%A0%A0_2026Q3_20261213_brief_Claude.html">
+<span class="date"><span class="day">13</span><span class="weekday">일요일</span></span>
+<span class="body"><span class="title">원바이오젠 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="세운메디칼 기업분석 보고서 세운메디칼_2026q3_20261212_brief_claude.html">
+<li class="row" data-day="2026-12-13" data-search="엠에스씨 기업분석 및 가치평가 보고서 엠에스씨_2026q3_20261213_claude.html fable 5.2 좁은해자">
+<a href="%EC%97%A0%EC%97%90%EC%8A%A4%EC%94%A8_2026Q3_20261213_Claude.html">
+<span class="date"><span class="day">13</span><span class="weekday">일요일</span></span>
+<span class="body"><span class="title">엠에스씨 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">15,100원</span></span><span class="val-change up">분석일 종가 대비 +159.7%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-12" data-search="세운메디칼 간이 기업분석 보고서 세운메디칼_2026q3_20261212_brief_claude.html fable 5.2">
 <a href="%EC%84%B8%EC%9A%B4%EB%A9%94%EB%94%94%EC%B9%BC_2026Q3_20261212_brief_Claude.html">
 <span class="date"><span class="day">12</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">세운메디칼 기업분석 보고서<span class="badge">신규</span></span><span class="file">세운메디칼_2026Q3_20261212_brief_Claude.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">세운메디칼 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">192 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-12" data-search="디모아 기업분석 보고서 디모아_2026q3_20261212_brief_muse.html">
+<li class="row" data-day="2026-12-12" data-search="바텍 기업분석 및 가치평가 보고서 바텍_2026q3_20261212_codex.html gpt-6.2-sol">
+<a href="%EB%B0%94%ED%85%8D_2026Q3_20261212_Codex.html">
+<span class="date"><span class="day">12</span><span class="weekday">토요일</span></span>
+<span class="body"><span class="title">바텍 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">49,300원</span></span><span class="val-change up">분석일 종가 대비 +187.3%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-12" data-search="디모아 간이 기업분석 보고서 디모아_2026q3_20261212_brief_muse.html muse">
 <a href="%EB%94%94%EB%AA%A8%EC%95%84_2026Q3_20261212_brief_Muse.html">
 <span class="date"><span class="day">12</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">디모아 기업분석 보고서<span class="badge">신규</span></span><span class="file">디모아_2026Q3_20261212_brief_Muse.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">디모아 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Muse 작성</span></span>
 <span class="val"></span>
-<span class="size">177 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="씨유테크 기업분석 보고서 씨유테크_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="씨유테크 간이 기업분석 보고서 씨유테크_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EC%94%A8%EC%9C%A0%ED%85%8C%ED%81%AC_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">씨유테크 기업분석 보고서<span class="badge">신규</span></span><span class="file">씨유테크_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">씨유테크 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">183 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="동양이엔피 기업분석 보고서 동양이엔피_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="동양이엔피 간이 기업분석 보고서 동양이엔피_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EB%8F%99%EC%96%91%EC%9D%B4%EC%97%94%ED%94%BC_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">동양이엔피 기업분석 보고서<span class="badge">신규</span></span><span class="file">동양이엔피_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">동양이엔피 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">185 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-11" data-search="삼진 기업분석 보고서 삼진_2026q3_20261211_brief_muse.html">
-<a href="%EC%82%BC%EC%A7%84_2026Q3_20261211_brief_Muse.html">
-<span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">삼진 기업분석 보고서<span class="badge">신규</span></span><span class="file">삼진_2026Q3_20261211_brief_Muse.html · 기업분석 검사 통과</span></span>
-<span class="val"></span>
-<span class="size">176 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-11" data-search="오공 가치평가 보고서: 다모다란 방식 오공_2026q3_20261211_nemotron.html">
-<a href="%EC%98%A4%EA%B3%B5_2026Q3_20261211_Nemotron.html">
-<span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">오공 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">오공_2026Q3_20261211_Nemotron.html · 조건부 가치</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,500원</span></span><span class="val-change down">분석일 종가 대비 -22.2%</span></span>
-<span class="size">188 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-11" data-search="고려제약 기업분석 보고서 고려제약_2026q3_20261211_brief_codex.html">
+<li class="row" data-day="2026-12-11" data-search="고려제약 간이 기업분석 보고서 고려제약_2026q3_20261211_brief_codex.html gpt-6.2-sol">
 <a href="%EA%B3%A0%EB%A0%A4%EC%A0%9C%EC%95%BD_2026Q3_20261211_brief_Codex.html">
 <span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">고려제약 기업분석 보고서<span class="badge">신규</span></span><span class="file">고려제약_2026Q3_20261211_brief_Codex.html · 기업분석 검사 통과</span></span>
+<span class="body"><span class="title">고려제약 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">183 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="이지바이오 가치평가 보고서: 다모다란 방식 이지바이오_2026q3_20261209_codex.html">
-<a href="%EC%9D%B4%EC%A7%80%EB%B0%94%EC%9D%B4%EC%98%A4_2026Q3_20261209_Codex.html">
-<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">이지바이오 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">이지바이오_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,800원</span></span><span class="val-change up">분석일 종가 대비 +265.4%</span></span>
-<span class="size">254 KB</span>
+<li class="row" data-day="2026-12-11" data-search="삼진 간이 기업분석 보고서 삼진_2026q3_20261211_brief_muse.html muse">
+<a href="%EC%82%BC%EC%A7%84_2026Q3_20261211_brief_Muse.html">
+<span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">삼진 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Muse 작성</span></span>
+<span class="val"></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="대한약품 가치평가 보고서 대한약품_2026q3_20261209_codex.html">
-<a href="%EB%8C%80%ED%95%9C%EC%95%BD%ED%92%88_2026Q3_20261209_Codex.html">
-<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">대한약품 가치평가 보고서<span class="badge">신규</span></span><span class="file">대한약품_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">69,800원</span></span><span class="val-change up">분석일 종가 대비 +168.8%</span></span>
-<span class="size">226 KB</span>
+<li class="row" data-day="2026-12-11" data-search="오공 기업분석 및 가치평가 보고서 오공_2026q3_20261211_nemotron.html nemotron">
+<a href="%EC%98%A4%EA%B3%B5_2026Q3_20261211_Nemotron.html">
+<span class="date"><span class="day">11</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">오공 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,500원</span></span><span class="val-change down">분석일 종가 대비 -22.2%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-09" data-search="덕산네오룩스 가치평가 보고서: 다모다란 방식 덕산네오룩스_2026q3_20261209_codex.html 좁은해자">
-<a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261209_Codex.html">
-<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">덕산네오룩스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">덕산네오룩스_2026Q3_20261209_Codex.html · 조건부 가치</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">35,000원</span></span><span class="val-change up">분석일 종가 대비 +77.9%</span></span>
-<span class="size">264 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-09" data-search="휴메딕스 가치평가 보고서 휴메딕스_2026q3_20261209_codex.html">
+<li class="row" data-day="2026-12-09" data-search="휴메딕스 기업분석 및 가치평가 보고서 휴메딕스_2026q3_20261209_codex.html gpt-6.2-sol">
 <a href="%ED%9C%B4%EB%A9%94%EB%94%95%EC%8A%A4_2026Q3_20261209_Codex.html">
 <span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">휴메딕스 가치평가 보고서<span class="badge">신규</span></span><span class="file">휴메딕스_2026Q3_20261209_Codex.html · 필수 검사 통과</span></span>
+<span class="body"><span class="title">휴메딕스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">53,100원</span></span><span class="val-change up">분석일 종가 대비 +125.1%</span></span>
-<span class="size">247 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="pi첨단소재 가치평가 보고서: 다모다란 방식 pi첨단소재_2026q3_20261208_nemotron.html">
-<a href="PI%EC%B2%A8%EB%8B%A8%EC%86%8C%EC%9E%AC_2026Q3_20261208_Nemotron.html">
-<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">PI첨단소재 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">PI첨단소재_2026Q3_20261208_Nemotron.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,600원</span></span><span class="val-change up">분석일 종가 대비 +16.3%</span></span>
-<span class="size">161 KB</span>
+<li class="row" data-day="2026-12-09" data-search="이지바이오 기업분석 및 가치평가 보고서 이지바이오_2026q3_20261209_codex.html gpt-6.2-sol">
+<a href="%EC%9D%B4%EC%A7%80%EB%B0%94%EC%9D%B4%EC%98%A4_2026Q3_20261209_Codex.html">
+<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
+<span class="body"><span class="title">이지바이오 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,800원</span></span><span class="val-change up">분석일 종가 대비 +265.4%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="쿠콘 가치평가 보고서: 다모다란 방식 쿠콘_2026q3_20261208_nemotron.html 좁은해자">
-<a href="%EC%BF%A0%EC%BD%98_2026Q3_20261208_Nemotron.html">
-<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">쿠콘 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">쿠콘_2026Q3_20261208_Nemotron.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">19,500원</span></span><span class="val-change down">분석일 종가 대비 -3.6%</span></span>
-<span class="size">166 KB</span>
+<li class="row" data-day="2026-12-09" data-search="덕산네오룩스 기업분석 및 가치평가 보고서 덕산네오룩스_2026q3_20261209_codex.html gpt-6.2-sol 좁은해자">
+<a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261209_Codex.html">
+<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
+<span class="body"><span class="title">덕산네오룩스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">35,000원</span></span><span class="val-change up">분석일 종가 대비 +77.9%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="고려아연 가치평가 보고서: 다모다란 방식 고려아연_2026q3_20261208_exaone.html 좁은해자">
-<a href="%EA%B3%A0%EB%A0%A4%EC%95%84%EC%97%B0_2026Q3_20261208_EXAONE.html">
-<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">고려아연 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">고려아연_2026Q3_20261208_EXAONE.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">231,400원</span></span><span class="val-change down">분석일 종가 대비 -77.0%</span></span>
-<span class="size">206 KB</span>
+<li class="row" data-day="2026-12-09" data-search="대한약품 기업분석 및 가치평가 보고서 대한약품_2026q3_20261209_codex.html gpt-6.2-sol">
+<a href="%EB%8C%80%ED%95%9C%EC%95%BD%ED%92%88_2026Q3_20261209_Codex.html">
+<span class="date"><span class="day">9</span><span class="weekday">수요일</span></span>
+<span class="body"><span class="title">대한약품 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">69,800원</span></span><span class="val-change up">분석일 종가 대비 +168.8%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="대한약품 가치평가 보고서: 다모다란 방식 대한약품_2026q3_20261208_codex.html">
+<li class="row" data-day="2026-12-08" data-search="대한약품 기업분석 및 가치평가 보고서 대한약품_2026q3_20261208_codex.html gpt-6.2-sol">
 <a href="%EB%8C%80%ED%95%9C%EC%95%BD%ED%92%88_2026Q3_20261208_Codex.html">
 <span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">대한약품 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">대한약품_2026Q3_20261208_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">대한약품 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">67,600원</span></span><span class="val-change up">분석일 종가 대비 +163.7%</span></span>
-<span class="size">208 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="파라다이스 간이 보고서: 사업 구조와 경쟁 조건 파라다이스_2026q3_20261208_brief_deepseek.html">
+<li class="row" data-day="2026-12-08" data-search="pi첨단소재 기업분석 및 가치평가 보고서 pi첨단소재_2026q3_20261208_nemotron.html nemotron">
+<a href="PI%EC%B2%A8%EB%8B%A8%EC%86%8C%EC%9E%AC_2026Q3_20261208_Nemotron.html">
+<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
+<span class="body"><span class="title">PI첨단소재 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">17,600원</span></span><span class="val-change up">분석일 종가 대비 +16.3%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-08" data-search="쿠콘 기업분석 및 가치평가 보고서 쿠콘_2026q3_20261208_nemotron.html nemotron 좁은해자">
+<a href="%EC%BF%A0%EC%BD%98_2026Q3_20261208_Nemotron.html">
+<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
+<span class="body"><span class="title">쿠콘 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Nemotron 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">19,500원</span></span><span class="val-change down">분석일 종가 대비 -3.6%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-08" data-search="고려아연 기업분석 및 가치평가 보고서 고려아연_2026q3_20261208_exaone.html exaone 좁은해자">
+<a href="%EA%B3%A0%EB%A0%A4%EC%95%84%EC%97%B0_2026Q3_20261208_EXAONE.html">
+<span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
+<span class="body"><span class="title">고려아연 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">231,400원</span></span><span class="val-change down">분석일 종가 대비 -77.0%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-08" data-search="파라다이스 간이 기업분석 보고서 파라다이스_2026q3_20261208_brief_deepseek.html deepseek">
 <a href="%ED%8C%8C%EB%9D%BC%EB%8B%A4%EC%9D%B4%EC%8A%A4_2026Q3_20261208_brief_DeepSeek.html">
 <span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">파라다이스 간이 보고서: 사업 구조와 경쟁 조건<span class="badge">신규</span></span><span class="file">파라다이스_2026Q3_20261208_brief_DeepSeek.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파라다이스 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">DeepSeek 작성</span></span>
 <span class="val"></span>
-<span class="size">162 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-08" data-search="교촌에프앤비 가치평가 보고서: 수익성 개선의 지속성 점검 교촌에프앤비_2025q4_20261208_exaone.html">
+<li class="row" data-day="2026-12-08" data-search="교촌에프앤비 기업분석 및 가치평가 보고서 교촌에프앤비_2025q4_20261208_exaone.html exaone">
 <a href="%EA%B5%90%EC%B4%8C%EC%97%90%ED%94%84%EC%95%A4%EB%B9%84_2025Q4_20261208_EXAONE.html">
 <span class="date"><span class="day">8</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">교촌에프앤비 가치평가 보고서: 수익성 개선의 지속성 점검<span class="badge">신규</span></span><span class="file">교촌에프앤비_2025Q4_20261208_EXAONE.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">교촌에프앤비 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">5,700원</span></span><span class="val-change up">분석일 종가 대비 +48.1%</span></span>
-<span class="size">166 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-07" data-search="덕산네오룩스 가치평가 보고서: 다모다란 방식 덕산네오룩스_2026q3_20261207_claude.html 좁은해자">
-<a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261207_Claude.html">
-<span class="date"><span class="day">7</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">덕산네오룩스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">덕산네오룩스_2026Q3_20261207_Claude.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">38,500원</span></span><span class="val-change up">분석일 종가 대비 +98.2%</span></span>
-<span class="size">245 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-07" data-search="사람인 간이 보고서: 사업 구조와 경쟁 조건 사람인_2026q3_20261207_brief_codex.html">
+<li class="row" data-day="2026-12-07" data-search="사람인 간이 기업분석 보고서 사람인_2026q3_20261207_brief_codex.html gpt-6.2-sol">
 <a href="%EC%82%AC%EB%9E%8C%EC%9D%B8_2026Q3_20261207_brief_Codex.html">
 <span class="date"><span class="day">7</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">사람인 간이 보고서: 사업 구조와 경쟁 조건<span class="badge">신규</span></span><span class="file">사람인_2026Q3_20261207_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">사람인 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">153 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-06" data-search="파마리서치 가치평가 보고서: 다모다란 방식 파마리서치_2026q3_20261206_claude.html 좁은해자">
+<li class="row" data-day="2026-12-07" data-search="덕산네오룩스 기업분석 및 가치평가 보고서 덕산네오룩스_2026q3_20261207_claude.html fable 5.2 좁은해자">
+<a href="%EB%8D%95%EC%82%B0%EB%84%A4%EC%98%A4%EB%A3%A9%EC%8A%A4_2026Q3_20261207_Claude.html">
+<span class="date"><span class="day">7</span><span class="weekday">월요일</span></span>
+<span class="body"><span class="title">덕산네오룩스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">38,500원</span></span><span class="val-change up">분석일 종가 대비 +98.2%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-06" data-search="파마리서치 기업분석 및 가치평가 보고서 파마리서치_2026q3_20261206_claude.html fable 5.2 좁은해자">
 <a href="%ED%8C%8C%EB%A7%88%EB%A6%AC%EC%84%9C%EC%B9%98_2026Q3_20261206_Claude.html">
 <span class="date"><span class="day">6</span><span class="weekday">일요일</span></span>
-<span class="body"><span class="title">파마리서치 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">파마리서치_2026Q3_20261206_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파마리서치 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">297,400원</span></span><span class="val-change up">분석일 종가 대비 +16.8%</span></span>
-<span class="size">219 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-06" data-search="진성티이씨 가치평가 보고서: 다모다란 방식 진성티이씨_2026q3_20261206_claude.html">
+<li class="row" data-day="2026-12-06" data-search="진성티이씨 기업분석 및 가치평가 보고서 진성티이씨_2026q3_20261206_claude.html fable 5.2">
 <a href="%EC%A7%84%EC%84%B1%ED%8B%B0%EC%9D%B4%EC%94%A8_2026Q3_20261206_Claude.html">
 <span class="date"><span class="day">6</span><span class="weekday">일요일</span></span>
-<span class="body"><span class="title">진성티이씨 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">진성티이씨_2026Q3_20261206_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">진성티이씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,100원</span></span><span class="val-change up">분석일 종가 대비 +17.3%</span></span>
-<span class="size">237 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="풍국주정 가치평가 보고서 풍국주정_2026q3_20261204_exaone.html">
-<a href="%ED%92%8D%EA%B5%AD%EC%A3%BC%EC%A0%95_2026Q3_20261204_EXAONE.html">
-<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">풍국주정 가치평가 보고서<span class="badge">신규</span></span><span class="file">풍국주정_2026Q3_20261204_EXAONE.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,600원</span></span><span class="val-change down">분석일 종가 대비 -1.8%</span></span>
-<span class="size">191 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-04" data-search="이글벳 가치평가 보고서: 다모다란 방식 이글벳_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="이글벳 기업분석 및 가치평가 보고서 이글벳_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%9D%B4%EA%B8%80%EB%B2%B3_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">이글벳 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">이글벳_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">이글벳 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,400원</span></span><span class="val-change down">분석일 종가 대비 -17.3%</span></span>
-<span class="size">209 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="삼양식품 가치평가 보고서 삼양식품_2026q3_20261204_codex.html 좁은해자">
-<a href="%EC%82%BC%EC%96%91%EC%8B%9D%ED%92%88_2026Q3_20261204_Codex.html">
-<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">삼양식품 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">삼양식품_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,170,100원</span></span><span class="val-change down">분석일 종가 대비 -7.2%</span></span>
-<span class="size">203 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-04" data-search="아이퀘스트 가치평가 보고서 아이퀘스트_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="아이퀘스트 기업분석 및 가치평가 보고서 아이퀘스트_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%95%84%EC%9D%B4%ED%80%98%EC%8A%A4%ED%8A%B8_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">아이퀘스트 가치평가 보고서<span class="badge">신규</span></span><span class="file">아이퀘스트_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">아이퀘스트 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,600원</span></span><span class="val-change down">분석일 종가 대비 -11.0%</span></span>
-<span class="size">198 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="세진중공업 가치평가 보고서 세진중공업_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="세진중공업 기업분석 및 가치평가 보고서 세진중공업_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%84%B8%EC%A7%84%EC%A4%91%EA%B3%B5%EC%97%85_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">세진중공업 가치평가 보고서<span class="badge">신규</span></span><span class="file">세진중공업_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">세진중공업 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,700원</span></span><span class="val-change down">분석일 종가 대비 -77.0%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="삼아알미늄 가치평가 보고서: 다모다란 방식 삼아알미늄_2026q3_20261204_codex.html">
+<li class="row" data-day="2026-12-04" data-search="삼양식품 기업분석 및 가치평가 보고서 삼양식품_2026q3_20261204_codex.html gpt-6.2-sol 좁은해자">
+<a href="%EC%82%BC%EC%96%91%EC%8B%9D%ED%92%88_2026Q3_20261204_Codex.html">
+<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">삼양식품 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,170,100원</span></span><span class="val-change down">분석일 종가 대비 -7.2%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-04" data-search="삼아알미늄 기업분석 및 가치평가 보고서 삼아알미늄_2026q3_20261204_codex.html gpt-6.2-sol">
 <a href="%EC%82%BC%EC%95%84%EC%95%8C%EB%AF%B8%EB%8A%84_2026Q3_20261204_Codex.html">
 <span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">삼아알미늄 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">삼아알미늄_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">삼아알미늄 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-36,500원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-04" data-search="디와이피엔에프 가치평가 보고서 디와이피엔에프_2026q3_20261204_codex.html">
-<a href="%EB%94%94%EC%99%80%EC%9D%B4%ED%94%BC%EC%97%94%EC%97%90%ED%94%84_2026Q3_20261204_Codex.html">
-<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">디와이피엔에프 가치평가 보고서<span class="badge">신규</span></span><span class="file">디와이피엔에프_2026Q3_20261204_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-1,100원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">212 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-04" data-search="삼아알미늄 가치평가 보고서: 다모다란 방식 삼아알미늄_2026q3_20261204_claude.html">
+<li class="row" data-day="2026-12-04" data-search="삼아알미늄 기업분석 및 가치평가 보고서 삼아알미늄_2026q3_20261204_claude.html fable 5.2">
 <a href="%EC%82%BC%EC%95%84%EC%95%8C%EB%AF%B8%EB%8A%84_2026Q3_20261204_Claude.html">
 <span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">삼아알미늄 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">삼아알미늄_2026Q3_20261204_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">삼아알미늄 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-14,800원</span></span><span class="val-change down">가치 0 이하</span></span>
-<span class="size">246 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 가치평가 보고서 비트컴퓨터_2026q3_20261203_exaone.html">
-<a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_EXAONE.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">비트컴퓨터 가치평가 보고서<span class="badge">신규</span></span><span class="file">비트컴퓨터_2026Q3_20261203_EXAONE.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +52.8%</span></span>
-<span class="size">207 KB</span>
+<li class="row" data-day="2026-12-04" data-search="디와이피엔에프 기업분석 및 가치평가 보고서 디와이피엔에프_2026q3_20261204_codex.html gpt-6.2-sol">
+<a href="%EB%94%94%EC%99%80%EC%9D%B4%ED%94%BC%EC%97%94%EC%97%90%ED%94%84_2026Q3_20261204_Codex.html">
+<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">디와이피엔에프 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">-1,100원</span></span><span class="val-change down">가치 0 이하</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="선광 가치평가 보고서: 다모다란 방식 선광_2026q3_20261203_codex.html">
-<a href="%EC%84%A0%EA%B4%91_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">선광 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">선광_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,600원</span></span><span class="val-change down">분석일 종가 대비 -60.5%</span></span>
-<span class="size">210 KB</span>
+<li class="row" data-day="2026-12-04" data-search="풍국주정 기업분석 및 가치평가 보고서 풍국주정_2026q3_20261204_exaone.html exaone">
+<a href="%ED%92%8D%EA%B5%AD%EC%A3%BC%EC%A0%95_2026Q3_20261204_EXAONE.html">
+<span class="date"><span class="day">4</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">풍국주정 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,600원</span></span><span class="val-change down">분석일 종가 대비 -1.8%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-03" data-search="동방선기 가치평가 보고서 동방선기_2026q3_20261203_codex.html">
-<a href="%EB%8F%99%EB%B0%A9%EC%84%A0%EA%B8%B0_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">동방선기 가치평가 보고서<span class="badge">신규</span></span><span class="file">동방선기_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,800원</span></span><span class="val-change down">분석일 종가 대비 -25.0%</span></span>
-<span class="size">205 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-03" data-search="토탈소프트 가치평가 보고서 토탈소프트_2026q3_20261203_codex.html">
-<a href="%ED%86%A0%ED%83%88%EC%86%8C%ED%94%84%ED%8A%B8_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">토탈소프트 가치평가 보고서<span class="badge">신규</span></span><span class="file">토탈소프트_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">9,200원</span></span><span class="val-change up">분석일 종가 대비 +48.6%</span></span>
-<span class="size">210 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 가치평가 보고서 비트컴퓨터_2026q3_20261203_codex.html">
-<a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">비트컴퓨터 가치평가 보고서<span class="badge">신규</span></span><span class="file">비트컴퓨터_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +51.4%</span></span>
-<span class="size">207 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-03" data-search="아이에스동서 가치평가 보고서: 다모다란 방식 아이에스동서_2026q3_20261203_codex.html">
-<a href="%EC%95%84%EC%9D%B4%EC%97%90%EC%8A%A4%EB%8F%99%EC%84%9C_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">아이에스동서 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">아이에스동서_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change down">분석일 종가 대비 -45.9%</span></span>
-<span class="size">207 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-03" data-search="바이오에프디엔씨 가치평가 보고서 | 화장품 소재·완제품과 화순 투자 바이오에프디엔씨_2026q3_20261203_codex.html">
-<a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261203_Codex.html">
-<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">바이오에프디엔씨 가치평가 보고서 | 화장품 소재·완제품과 화순 투자<span class="badge">신규</span></span><span class="file">바이오에프디엔씨_2026Q3_20261203_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,300원</span></span><span class="val-change up">분석일 종가 대비 +29.9%</span></span>
-<span class="size">198 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-03" data-search="화승코퍼레이션 가치평가 보고서: 다모다란 방식 화승코퍼레이션_2026q3_20261203_claude.html">
+<li class="row" data-day="2026-12-03" data-search="화승코퍼레이션 기업분석 및 가치평가 보고서 화승코퍼레이션_2026q3_20261203_claude.html fable 5.2">
 <a href="%ED%99%94%EC%8A%B9%EC%BD%94%ED%8D%BC%EB%A0%88%EC%9D%B4%EC%85%98_2026Q3_20261203_Claude.html">
 <span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">화승코퍼레이션 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">화승코퍼레이션_2026Q3_20261203_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">화승코퍼레이션 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">800원</span></span><span class="val-change down">분석일 종가 대비 -58.7%</span></span>
-<span class="size">251 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="바이오에프디엔씨 가치평가 보고서: 식물세포 유래 기능성 소재 바이오에프디엔씨_2026q3_20261202_exaone.html">
-<a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261202_EXAONE.html">
-<span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">바이오에프디엔씨 가치평가 보고서: 식물세포 유래 기능성 소재<span class="badge">신규</span></span><span class="file">바이오에프디엔씨_2026Q3_20261202_EXAONE.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,200원</span></span><span class="val-change up">분석일 종가 대비 +28.6%</span></span>
-<span class="size">190 KB</span>
+<li class="row" data-day="2026-12-03" data-search="토탈소프트 기업분석 및 가치평가 보고서 토탈소프트_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%ED%86%A0%ED%83%88%EC%86%8C%ED%94%84%ED%8A%B8_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">토탈소프트 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">9,200원</span></span><span class="val-change up">분석일 종가 대비 +48.6%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="파미셀 가치평가 보고서: 다모다란 방식 파미셀_2026q3_20261202_codex.html">
+<li class="row" data-day="2026-12-03" data-search="아이에스동서 기업분석 및 가치평가 보고서 아이에스동서_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%EC%95%84%EC%9D%B4%EC%97%90%EC%8A%A4%EB%8F%99%EC%84%9C_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">아이에스동서 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change down">분석일 종가 대비 -45.9%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-03" data-search="선광 기업분석 및 가치평가 보고서 선광_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%EC%84%A0%EA%B4%91_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">선광 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,600원</span></span><span class="val-change down">분석일 종가 대비 -60.5%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 기업분석 및 가치평가 보고서 비트컴퓨터_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">비트컴퓨터 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +51.4%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-03" data-search="바이오에프디엔씨 기업분석 및 가치평가 보고서 바이오에프디엔씨_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">바이오에프디엔씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,300원</span></span><span class="val-change up">분석일 종가 대비 +29.9%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-03" data-search="동방선기 기업분석 및 가치평가 보고서 동방선기_2026q3_20261203_codex.html gpt-6.2-sol">
+<a href="%EB%8F%99%EB%B0%A9%EC%84%A0%EA%B8%B0_2026Q3_20261203_Codex.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">동방선기 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">1,800원</span></span><span class="val-change down">분석일 종가 대비 -25.0%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-03" data-search="비트컴퓨터 기업분석 및 가치평가 보고서 비트컴퓨터_2026q3_20261203_exaone.html exaone">
+<a href="%EB%B9%84%ED%8A%B8%EC%BB%B4%ED%93%A8%ED%84%B0_2026Q3_20261203_EXAONE.html">
+<span class="date"><span class="day">3</span><span class="weekday">목요일</span></span>
+<span class="body"><span class="title">비트컴퓨터 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,000원</span></span><span class="val-change up">분석일 종가 대비 +52.8%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-02" data-search="파미셀 기업분석 및 가치평가 보고서 파미셀_2026q3_20261202_codex.html gpt-6.2-sol">
 <a href="%ED%8C%8C%EB%AF%B8%EC%85%80_2026Q3_20261202_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">파미셀 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">파미셀_2026Q3_20261202_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">파미셀 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">3,300원</span></span><span class="val-change down">분석일 종가 대비 -63.9%</span></span>
-<span class="size">217 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="진성티이씨 가치평가 보고서: 다모다란 방식 진성티이씨_2026q3_20261202_codex.html">
+<li class="row" data-day="2026-12-02" data-search="진성티이씨 기업분석 및 가치평가 보고서 진성티이씨_2026q3_20261202_codex.html gpt-6.2-sol">
 <a href="%EC%A7%84%EC%84%B1%ED%8B%B0%EC%9D%B4%EC%94%A8_2026Q3_20261202_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">진성티이씨 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">진성티이씨_2026Q3_20261202_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">진성티이씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">13,700원</span></span><span class="val-change up">분석일 종가 대비 +55.9%</span></span>
-<span class="size">218 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="어보브반도체 가치평가 보고서: 다모다란 방식 어보브반도체_2026q3_20261202_claude.html">
-<a href="%EC%96%B4%EB%B3%B4%EB%B8%8C%EB%B0%98%EB%8F%84%EC%B2%B4_2026Q3_20261202_Claude.html">
-<span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">어보브반도체 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">어보브반도체_2026Q3_20261202_Claude.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,200원</span></span><span class="val-change down">분석일 종가 대비 -2.2%</span></span>
-<span class="size">225 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-02" data-search="지투파워 간이 보고서: 사업과 해자 지투파워_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="지투파워 간이 기업분석 보고서 지투파워_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%A7%80%ED%88%AC%ED%8C%8C%EC%9B%8C_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">지투파워 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">지투파워_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">지투파워 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">158 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="와이엠텍 간이 보고서: 사업과 해자 와이엠텍_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="와이엠텍 간이 기업분석 보고서 와이엠텍_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%99%80%EC%9D%B4%EC%97%A0%ED%85%8D_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">와이엠텍 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">와이엠텍_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">와이엠텍 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">165 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="에스티팜 간이 보고서 — 사업과 해자 에스티팜_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="에스티팜 간이 기업분석 보고서 에스티팜_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EC%97%90%EC%8A%A4%ED%8B%B0%ED%8C%9C_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">에스티팜 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">에스티팜_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">에스티팜 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">167 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-02" data-search="디케이앤디 간이 보고서: 사업과 해자 디케이앤디_2026q3_20261202_brief_codex.html">
+<li class="row" data-day="2026-12-02" data-search="어보브반도체 기업분석 및 가치평가 보고서 어보브반도체_2026q3_20261202_claude.html fable 5.2">
+<a href="%EC%96%B4%EB%B3%B4%EB%B8%8C%EB%B0%98%EB%8F%84%EC%B2%B4_2026Q3_20261202_Claude.html">
+<span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
+<span class="body"><span class="title">어보브반도체 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">6,200원</span></span><span class="val-change down">분석일 종가 대비 -2.2%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-02" data-search="디케이앤디 간이 기업분석 보고서 디케이앤디_2026q3_20261202_brief_codex.html gpt-6.2-sol">
 <a href="%EB%94%94%EC%BC%80%EC%9D%B4%EC%95%A4%EB%94%94_2026Q3_20261202_brief_Codex.html">
 <span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
-<span class="body"><span class="title">디케이앤디 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">디케이앤디_2026Q3_20261202_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">디케이앤디 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">168 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-01" data-search="클래시스 가치평가 보고서: 다모다란 방식 클래시스_2026q3_20261201_codex.html 좁은해자">
+<li class="row" data-day="2026-12-02" data-search="바이오에프디엔씨 기업분석 및 가치평가 보고서 바이오에프디엔씨_2026q3_20261202_exaone.html exaone">
+<a href="%EB%B0%94%EC%9D%B4%EC%98%A4%EC%97%90%ED%94%84%EB%94%94%EC%97%94%EC%94%A8_2026Q3_20261202_EXAONE.html">
+<span class="date"><span class="day">2</span><span class="weekday">수요일</span></span>
+<span class="body"><span class="title">바이오에프디엔씨 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">EXAONE 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">10,200원</span></span><span class="val-change up">분석일 종가 대비 +28.6%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-12-01" data-search="클래시스 기업분석 및 가치평가 보고서 클래시스_2026q3_20261201_codex.html gpt-6.2-sol 좁은해자">
 <a href="%ED%81%B4%EB%9E%98%EC%8B%9C%EC%8A%A4_2026Q3_20261201_Codex.html">
 <span class="date"><span class="day">1</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">클래시스 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">클래시스_2026Q3_20261201_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">클래시스 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">29,800원</span></span><span class="val-change up">분석일 종가 대비 +26.1%</span></span>
-<span class="size">203 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-12-01" data-search="글로벌텍스프리 가치평가 보고서: 다모다란 방식 글로벌텍스프리_2026q3_20261201_claude.html 좁은해자">
-<a href="%EA%B8%80%EB%A1%9C%EB%B2%8C%ED%85%8D%EC%8A%A4%ED%94%84%EB%A6%AC_2026Q3_20261201_Claude.html">
-<span class="date"><span class="day">1</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">글로벌텍스프리 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">글로벌텍스프리_2026Q3_20261201_Claude.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change up">분석일 종가 대비 +8.7%</span></span>
-<span class="size">229 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-12-01" data-search="바이오플러스 기업 분석 바이오플러스_2026q3_20261201_brief_codex.html">
+<li class="row" data-day="2026-12-01" data-search="바이오플러스 간이 기업분석 보고서 바이오플러스_2026q3_20261201_brief_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261201_brief_Codex.html">
 <span class="date"><span class="day">1</span><span class="weekday">화요일</span></span>
-<span class="body"><span class="title">바이오플러스 기업 분석<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261201_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">167 KB</span>
+</a>
+</li>
+<li class="row" data-day="2026-12-01" data-search="글로벌텍스프리 기업분석 및 가치평가 보고서 글로벌텍스프리_2026q3_20261201_claude.html fable 5.2 좁은해자">
+<a href="%EA%B8%80%EB%A1%9C%EB%B2%8C%ED%85%8D%EC%8A%A4%ED%94%84%EB%A6%AC_2026Q3_20261201_Claude.html">
+<span class="date"><span class="day">1</span><span class="weekday">화요일</span></span>
+<span class="body"><span class="title">글로벌텍스프리 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,200원</span></span><span class="val-change up">분석일 종가 대비 +8.7%</span></span>
 </a>
 </li>
 </ul>
@@ -1363,123 +1242,109 @@ h1 {
 <section class="month">
 <h2>2026년 11월 <small>14개</small></h2>
 <ul>
-<li class="row" data-day="2026-11-30" data-search="프로티아 간이 보고서 · 알레르기 검사 키트의 성장과 해자 프로티아_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="프로티아 간이 기업분석 보고서 프로티아_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%ED%94%84%EB%A1%9C%ED%8B%B0%EC%95%84_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">프로티아 간이 보고서 · 알레르기 검사 키트의 성장과 해자<span class="badge">신규</span></span><span class="file">프로티아_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">프로티아 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">163 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="제일연마 간이 보고서: 사업과 해자 제일연마_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="제일연마 간이 기업분석 보고서 제일연마_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EC%A0%9C%EC%9D%BC%EC%97%B0%EB%A7%88_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">제일연마 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">제일연마_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">제일연마 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">163 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="오스테오닉 간이 보고서 — 사업과 해자 오스테오닉_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="오스테오닉 간이 기업분석 보고서 오스테오닉_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EC%98%A4%EC%8A%A4%ED%85%8C%EC%98%A4%EB%8B%89_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">오스테오닉 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">오스테오닉_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">오스테오닉 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">164 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-30" data-search="대아티아이 간이 보고서: 사업과 해자 대아티아이_2026q3_20261130_brief_codex.html">
+<li class="row" data-day="2026-11-30" data-search="대아티아이 간이 기업분석 보고서 대아티아이_2026q3_20261130_brief_codex.html gpt-6.2-sol">
 <a href="%EB%8C%80%EC%95%84%ED%8B%B0%EC%95%84%EC%9D%B4_2026Q3_20261130_brief_Codex.html">
 <span class="date"><span class="day">30</span><span class="weekday">월요일</span></span>
-<span class="body"><span class="title">대아티아이 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">대아티아이_2026Q3_20261130_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">대아티아이 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">160 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 가치평가 보고서: 다모다란 방식 비에이치아이_2026q3_20261128_codex.html">
-<a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Codex.html">
-<span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">비에이치아이 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,100원</span></span><span class="val-change down">분석일 종가 대비 -80.7%</span></span>
-<span class="size">206 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 가치평가 보고서: 다모다란 방식 비에이치아이_2026q3_20261128_claude.html 좁은해자">
-<a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Claude.html">
-<span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">비에이치아이 가치평가 보고서: 다모다란 방식<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_Claude.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">30,300원</span></span><span class="val-change down">분석일 종가 대비 -17.3%</span></span>
-<span class="size">227 KB</span>
-</a>
-</li>
-<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 보고서 — 사업과 해자 케이씨피드_2026q3_20261128_brief_codex.html">
+<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 기업분석 보고서 케이씨피드_2026q3_20261128_brief_codex.html gpt-6.2-sol">
 <a href="%EC%BC%80%EC%9D%B4%EC%94%A8%ED%94%BC%EB%93%9C_2026Q3_20261128_brief_Codex.html">
 <span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">케이씨피드 간이 보고서 — 사업과 해자<span class="badge">신규</span></span><span class="file">케이씨피드_2026Q3_20261128_brief_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">케이씨피드 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"></span>
-<span class="size">162 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 보고서: 사업과 해자 케이씨피드_2026q3_20261128_brief_claude.html">
+<li class="row" data-day="2026-11-28" data-search="케이씨피드 간이 기업분석 보고서 케이씨피드_2026q3_20261128_brief_claude.html fable 5.2">
 <a href="%EC%BC%80%EC%9D%B4%EC%94%A8%ED%94%BC%EB%93%9C_2026Q3_20261128_brief_Claude.html">
 <span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">케이씨피드 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">케이씨피드_2026Q3_20261128_brief_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">케이씨피드 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">160 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-28" data-search="비에이치아이 간이 보고서: 사업과 해자 비에이치아이_2026q3_20261128_brief_claude.html">
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 간이 기업분석 보고서 비에이치아이_2026q3_20261128_brief_claude.html fable 5.2">
 <a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_brief_Claude.html">
 <span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
-<span class="body"><span class="title">비에이치아이 간이 보고서: 사업과 해자<span class="badge">신규</span></span><span class="file">비에이치아이_2026Q3_20261128_brief_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">비에이치아이 간이 기업분석 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"></span>
-<span class="size">165 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 가치평가 보고서 실리콘투_2026q3_20261127_codex.html">
-<a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Codex.html">
-<span class="date"><span class="day">27</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">실리콘투 가치평가 보고서<span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Codex.html · 구버전·신규 검증 미적용</span></span>
-<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">37,200원</span></span><span class="val-change up">분석일 종가 대비 +25.6%</span></span>
-<span class="size">232 KB</span>
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 기업분석 및 가치평가 보고서 비에이치아이_2026q3_20261128_codex.html gpt-6.2-sol">
+<a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Codex.html">
+<span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
+<span class="body"><span class="title">비에이치아이 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">7,100원</span></span><span class="val-change down">분석일 종가 대비 -80.7%</span></span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 가치평가 보고서 실리콘투_2026q3_20261127_codex_2.html 좁은해자">
+<li class="row" data-day="2026-11-28" data-search="비에이치아이 기업분석 및 가치평가 보고서 비에이치아이_2026q3_20261128_claude.html fable 5.2 좁은해자">
+<a href="%EB%B9%84%EC%97%90%EC%9D%B4%EC%B9%98%EC%95%84%EC%9D%B4_2026Q3_20261128_Claude.html">
+<span class="date"><span class="day">28</span><span class="weekday">토요일</span></span>
+<span class="body"><span class="title">비에이치아이 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">30,300원</span></span><span class="val-change down">분석일 종가 대비 -17.3%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_codex_2.html gpt-6.2-sol 좁은해자">
 <a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Codex_2.html">
 <span class="date"><span class="day">27</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">실리콘투 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Codex_2.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge moat narrow">좁은해자</span><span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">35,500원</span></span><span class="val-change up">분석일 종가 대비 +17.5%</span></span>
-<span class="size">212 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-27" data-search="실리콘투 2026년 3분기 가치평가 실리콘투_2026q3_20261127_claude.html">
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_codex.html gpt-6.2-sol">
+<a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Codex.html">
+<span class="date"><span class="day">27</span><span class="weekday">금요일</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
+<span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">37,200원</span></span><span class="val-change up">분석일 종가 대비 +25.6%</span></span>
+</a>
+</li>
+<li class="row" data-day="2026-11-27" data-search="실리콘투 기업분석 및 가치평가 보고서 실리콘투_2026q3_20261127_claude.html fable 5.2">
 <a href="%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC_2026Q3_20261127_Claude.html">
 <span class="date"><span class="day">27</span><span class="weekday">금요일</span></span>
-<span class="body"><span class="title">실리콘투 2026년 3분기 가치평가<span class="badge">신규</span></span><span class="file">실리콘투_2026Q3_20261127_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">실리콘투 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">48,900원</span></span><span class="val-change up">분석일 종가 대비 +69.1%</span></span>
-<span class="size">222 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-26" data-search="바이오플러스 가치평가 보고서 바이오플러스_2026q3_20261126_codex.html">
+<li class="row" data-day="2026-11-26" data-search="바이오플러스 기업분석 및 가치평가 보고서 바이오플러스_2026q3_20261126_codex.html gpt-6.2-sol">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261126_Codex.html">
 <span class="date"><span class="day">26</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">바이오플러스 가치평가 보고서<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261126_Codex.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">GPT-6.2-Sol 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">3,100원</span></span><span class="val-change down">분석일 종가 대비 -1.1%</span></span>
-<span class="size">167 KB</span>
 </a>
 </li>
-<li class="row" data-day="2026-11-26" data-search="바이오플러스 가치평가 보고서: 다모다란 방식 바이오플러스_2026q3_20261126_claude.html">
+<li class="row" data-day="2026-11-26" data-search="바이오플러스 기업분석 및 가치평가 보고서 바이오플러스_2026q3_20261126_claude.html fable 5.2">
 <a href="%EB%B0%94%EC%9D%B4%EC%98%A4%ED%94%8C%EB%9F%AC%EC%8A%A4_2026Q3_20261126_Claude.html">
 <span class="date"><span class="day">26</span><span class="weekday">목요일</span></span>
-<span class="body"><span class="title">바이오플러스 가치평가 보고서: 다모다란 방식<span class="badge">신규</span></span><span class="file">바이오플러스_2026Q3_20261126_Claude.html · 구버전·신규 검증 미적용</span></span>
+<span class="body"><span class="title">바이오플러스 기업분석 및 가치평가 보고서<span class="badge">신규</span></span><span class="file">Fable 5.2 작성</span></span>
 <span class="val"><span class="val-top"><span class="val-label">기본 시나리오 주당가치</span><span class="val-num">2,300원</span></span><span class="val-change down">분석일 종가 대비 -24.6%</span></span>
-<span class="size">207 KB</span>
 </a>
 </li>
 </ul>
 </section>
 </div>
 
-  <p class="empty" id="empty" hidden><strong>'<span id="empty-q"></span>'</strong>에 맞는 보고서가 없어요. 다른 검색어로 찾아보세요.</p>
+  <p class="empty" id="empty" hidden><strong>'<span id="empty-q"></span>'</strong>에 맞는 보고서가 없습니다. 다른 검색어로 찾아보십시오.</p>
 </main>
 <script>
 (function () {
@@ -1491,6 +1356,15 @@ h1 {
   var sections = slice.call(document.querySelectorAll('.month'));
   var views = slice.call(document.querySelectorAll('.view'));
   var buttons = slice.call(document.querySelectorAll('.sort button'));
+  var intro = document.querySelector('details.intro');
+
+  // 펼친 머리말은 본문 어디를 눌러도 접는다. 첫 문장(summary)은 브라우저가 접고 편다.
+  // 글을 끌어 고른 경우에는 접지 않는다.
+  if (intro) intro.addEventListener('click', function (e) {
+    if (!intro.open || e.target.closest('summary')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    intro.open = false;
+  });
   var NEW_MS = 48 * 60 * 60 * 1000;
 
   // 작성일 0시부터 NEW_HOURS 시간 안이면 신규로 표시한다.

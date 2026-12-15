@@ -1,6 +1,7 @@
 template_version: "1.7"
 meta:
   company: "이글벳"
+  model: "GPT-6.2-Sol"
   code: "044960 · 코스닥"
   written: "2026-12-04"
   price_date: "2026-12-03"
