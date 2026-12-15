@@ -9,6 +9,8 @@
 - 상단 고정: 폴더 안의 pinned.txt에 파일 이름을 한 줄에 하나씩 적는다 (* 와일드카드 가능).
 - 주당가치: 보고서에 들어 있는 계산 엔진을 Node.js로 그대로 실행해 구한다.
   PyYAML(저장소의 .venv에 들어 있다)이나 node가 없으면 이 칸만 비운다.
+- 해자: 보고서 YAML의 analysis.moat.judgment가 narrow나 wide이면 제목 옆에 표시한다.
+  해자 없음, 판단 유보, 판단을 적지 않은 보고서에는 표시하지 않는다. PyYAML이 없으면 표시하지 않는다.
 - 정렬: 현재가 대비 높은 순이 기본이고, 화면의 버튼으로 최신순과 바꿔 볼 수 있다.
 """
 import argparse
@@ -38,6 +40,7 @@ NEW_HOURS = 48
 DEFAULT_SORT = "up"  # "up": 현재가 대비 높은 순, "date": 최신순
 VALUE_LABEL = "기본 시나리오 주당가치"
 WEEKDAYS = "월화수목금토일"
+MOAT_LABEL = {"narrow": "좁은해자", "wide": "넓은해자"}  # analysis.moat.judgment → 제목 옆 표시
 
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 YAML_RE = re.compile(r'<textarea\b[^>]*\bid="ya"[^>]*>(.*?)</textarea>', re.S)
@@ -146,13 +149,13 @@ def pin_rank(rel, pins):
 
 
 def parse_report(text):
-    """보고서에서 작성일(meta.written)과 주당가치 계산 작업을 꺼낸다.
+    """보고서에서 작성일(meta.written), 주당가치 계산 작업, 해자 판단을 꺼낸다.
 
-    (작성일 또는 None, 작업 또는 None)을 돌려준다.
+    (작성일 또는 None, 작업 또는 None, "narrow"·"wide" 또는 None)을 돌려준다.
     """
     y = YAML_RE.search(text)
     if not y:
-        return None, None
+        return None, None, None
     source = html.unescape(y.group(1))
 
     spec = None
@@ -173,6 +176,14 @@ def parse_report(text):
         m = WRITTEN_RE.search(source)
         written = to_date(m.group(1)) if m else None
 
+    moat = None
+    if spec is not None:
+        analysis = spec.get("analysis")
+        judged = analysis.get("moat") if isinstance(analysis, dict) else None
+        judgment = judged.get("judgment") if isinstance(judged, dict) else None
+        if isinstance(judgment, str) and judgment in MOAT_LABEL:
+            moat = judgment
+
     job = None
     e = ENGINE_RE.search(text)
     if spec is not None and e:
@@ -182,7 +193,7 @@ def parse_report(text):
                    "publication": marker.group(1) if marker else None}
         except (ValueError, TypeError):
             job = None
-    return written, job
+    return written, job, moat
 
 
 def run_engines(jobs):
@@ -223,7 +234,7 @@ def value_html(v):
 ROW = """<li class="row" data-day="{day_key}" data-search="{search}">
 <a href="{href}">
 <span class="date"><span class="day">{day}</span><span class="weekday">{sub}</span></span>
-<span class="body"><span class="title">{title}<span class="badge">신규</span></span><span class="file">{rel}{validation}</span></span>
+<span class="body"><span class="title">{title}{moat}<span class="badge">신규</span></span><span class="file">{rel}{validation}</span></span>
 {value}
 <span class="size">{size}</span>
 </a>
@@ -246,17 +257,24 @@ SORT_CONTROL = """<div class="sort" role="group" aria-label="정렬">
     </div>"""
 
 
+def moat_html(moat):
+    label = MOAT_LABEL.get(moat)
+    return f'<span class="badge moat {moat}">{label}</span>' if label else ""
+
+
 def row_html(r, flat=False):
     when = r["when"]
+    moat_label = MOAT_LABEL.get(r["moat"], "")
     # 여러 달이 섞이는 목록(고정, 현재가 대비순)은 요일 대신 연·월을 적는다.
     sub = f"{when.year}.{when.month:02d}" if flat else WEEKDAYS[when.weekday()] + "요일"
     return ROW.format(
         day_key=when.strftime("%Y-%m-%d"),
-        search=html.escape(f'{r["title"]} {r["rel"]}'.lower(), quote=True),
+        search=html.escape(f'{r["title"]} {r["rel"]} {moat_label}'.strip().lower(), quote=True),
         href=urllib.parse.quote(r["rel"]),
         day=when.day,
         sub=sub,
         title=html.escape(r["title"]),
+        moat=moat_html(r["moat"]),
         rel=html.escape(r["rel"]),
         validation=html.escape(" · " + r["validation"]) if r["validation"] else "",
         value=value_html(r["value"]),
@@ -462,6 +480,12 @@ h1 {
   vertical-align: .15em;
 }
 .is-new .badge { display: inline-block; }
+.badge.moat {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  background: none; color: var(--accent);
+}
+.badge.moat.wide { background: var(--accent); color: var(--surface); }
 .empty {
   margin: 2.5rem 0 0; padding: 2rem 1.25rem;
   border: 1.5px dashed var(--line); border-radius: 14px;
@@ -599,7 +623,7 @@ def main():
             text = p.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        written, job = parse_report(text)
+        written, job, moat = parse_report(text)
         report = {
             "rel": rel,
             "title": read_title(text, nfc(p.stem)),
@@ -609,6 +633,7 @@ def main():
             "mtime": st.st_mtime,
             "size": human_size(st.st_size),
             "pin": pin_rank(rel, pins),
+            "moat": moat,
             "value": None,
             "ratio": None,
             "validation": None,
@@ -683,7 +708,9 @@ def main():
             .replace("__SORT__", sort_control)
             .replace("__SECTIONS__", "\n".join(parts)))
     (root / "index.html").write_text(page, encoding="utf-8")
-    print(f"{root / 'index.html'}: 보고서 {len(reports)}개 (고정 {len(pinned)}개, 주당가치 표시 {valued}개)")
+    moated = sum(1 for r in reports if r["moat"])
+    print(f"{root / 'index.html'}: 보고서 {len(reports)}개 "
+          f"(고정 {len(pinned)}개, 주당가치 표시 {valued}개, 해자 표시 {moated}개)")
     if undated:
         notice(f"작성일(meta.written)이 없는 보고서 {undated}개는 파일 수정 날짜를 썼습니다.")
 

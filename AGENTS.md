@@ -67,7 +67,7 @@
 | `npm run venv` | 파이썬 가상환경 `.venv/`를 만들고 `pyproject.toml`의 패키지를 `uv.lock`의 버전대로 설치한다 (`uv sync`). 이미 있으면 패키지만 맞춘다 |
 | `npm run extract -- <회사> <접수번호 \| pdf>…` | 공시 원문과 PDF를 `sources/<회사>/extract/`에 텍스트로 바꿔 둔다 (`.venv/bin/python -I tools/extract.py`) |
 | `npm run build -- reports/<파일>.yaml` | 검사 통과 후 `dist/`에 단독 HTML과 목록을 만든다. `-o`로 출력 경로를 고르고 `--no-index`로 목록 생성을 생략할 수 있다 |
-| `npm run index` | `dist/`의 HTML을 훑어 보고서 목록 `dist/index.html`을 만든다 (`.venv/bin/python -I tools/make_index.py`). 작성일과 기본 시나리오 주당가치를 보여 주며, 주당가치는 각 HTML에 든 엔진을 돌려 구한다. 맨 위에 둘 보고서는 `dist/pinned.txt`에 파일 이름을 적는다 |
+| `npm run index` | `dist/`의 HTML을 훑어 보고서 목록 `dist/index.html`을 만든다 (`.venv/bin/python -I tools/make_index.py`). 작성일과 기본 시나리오 주당가치를 보여 주며, 주당가치는 각 HTML에 든 엔진을 돌려 구한다. 해자 판단(`analysis.moat.judgment`)이 좁음이나 넓음인 보고서는 제목 옆에 `좁은해자`, `넓은해자`를 표시한다. 맨 위에 둘 보고서는 `dist/pinned.txt`에 파일 이름을 적는다 |
 | `npm run screen` | 수집기 DB의 전 종목 자료로 보고서를 쓸 후보를 추린다. 결과는 `tmp/screen_<주가 기준일>.csv`에 쓴다. `--codes`는 재무제표 본문이 더 필요한 종목 코드를, `--known`은 기존 전체 보고서와의 대조를, `--exclude <정규식>`과 `--exclude-industry <정규식>`은 업종을 뺀 결과를 낸다. `--moat`는 싼 순서 대신 해자 세 지표로 추려 `tmp/moat_<주가 기준일>.csv`에 쓴다. `--moat --wide`는 그 가운데 넓음의 기록 요건을 채운 회사만 `tmp/wide_<주가 기준일>.csv`에 쓴다 (아래 "후보 선별") |
 
 이 저장소의 파이썬 코드(`tools/*.py`와 작업 중에 쓰는 계산 스크립트)는 저장소의 가상환경 `.venv/`에 있는 파이썬(`.venv/bin/python -I`)으로만 실행한다. 시스템 파이썬, `uv run`, 수집기의 환경으로 실행하지 않는다. 가상환경이 없으면 `npm run venv`로 만들고, 패키지가 더 필요하면 `pyproject.toml`의 `dependencies`에 적은 뒤 다시 `npm run venv`를 돌리고 바뀐 `uv.lock`을 함께 커밋한다. 수집기의 명령(`kvc`, `from kvc import api`)만 아래처럼 수집기 폴더에서 그 프로젝트의 환경으로 실행한다.
