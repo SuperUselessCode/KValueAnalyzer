@@ -1734,6 +1734,7 @@
 - 사용자가 `.gitignore`에서 `dist/`를 빼서 빌드한 HTML과 목록을 git에 올린다. `.github/workflows/pages.yml`이 main에 푸시된 `dist/`를 GitHub Pages(`https://superuselesscode.github.io/KValueAnalyzer/`)로 배포한다. 저장소 설정의 Pages Source는 "GitHub Actions"다. "Deploy from a branch"로 두면 GitHub의 자동 워크플로가 루트의 `README.md`를 배포해 덮어쓴다.
 - 사이트는 공개다. 목록에만 있던 검색 차단 표시(`<meta name="robots" content="noindex">`)를 템플릿에도 넣고 보고서 61건을 다시 빌드했다. 다시 빌드한 뒤에도 61건의 발행 판정 표시는 같다. 이 표시는 검색 엔진에 대한 요청이며 접근을 막지는 않는다.
 - `AGENTS.md` 작업 A의 4단계에 보고서를 커밋할 때 빌드한 HTML과 `dist/index.html`을 함께 넣는다고 적었다.
+- 배포 재시도 (2026-12-16, Claude, 사용자 요청): 실행 #40(12-15)과 #47(12-16, 커밋 `2e896bb`)이 업로드는 성공했는데 `deploy-pages`가 "No artifacts named github-pages were found"로 실패했다. 두 실행 모두 아티팩트는 붙어 있었고 githubstatus.com에 장애 기록이 없어 업로드 직후 조회가 앞선 일시 오류로 봤다. 첫 배포에 `continue-on-error`를 두고, 실패하면 30초 기다린 뒤 한 번 더 배포하게 했다. 재시도도 실패하면 작업이 실패한다. 환경 URL은 두 단계 가운데 성공한 쪽의 값을 쓴다. 확인하지 못한 것: 재시도 단계가 실제로 실행되는 경우(실패가 재현되지 않으면 볼 수 없다).
 - 확인한 것: 배포된 목록과 보고서 한 건, `pinned.txt`가 200으로 열렸다(검색 차단 표시를 넣기 전의 배포). `npm test` 통과. 확인하지 못한 것: 검색 차단 표시가 든 판의 배포(푸시 전), 실제 브라우저 화면.
 
 ### 1.9 발행 등급과 해자 유보 검사 (2026-12-10, Claude)
