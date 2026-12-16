@@ -1,6 +1,6 @@
 # tools/*.py와 검산 스크립트가 쓰는 파이썬 환경. 패키지로 배포하는 프로젝트가 아니다.
 # 가상환경은 저장소의 .venv/ 하나만 쓴다. `npm run venv`(uv sync)가 만들고 uv.lock의 버전대로 맞춘다.
-# 실행은 `.venv/bin/python -I <스크립트>`로만 한다 (AGENTS.md "명령").
+# 실행은 `.venv/bin/python -I <스크립트>`로만 한다 (AGENTS.md "파이썬 실행 환경").
 [project]
 name = "kvalue-analyzer-tools"
 version = "0"

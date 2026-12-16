@@ -72,7 +72,7 @@ TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 YAML_RE = re.compile(r'<textarea\b[^>]*\bid="ya"[^>]*>(.*?)</textarea>', re.S)
 ENGINE_RE = re.compile(r'<script\b[^>]*\bid="engine"[^>]*>(.*?)</script>', re.S)
 PUBLICATION_RE = re.compile(r'<meta name="kvalue-publication" content="([^"]*)">')
-# 파일 이름의 작성자 자리: <종목명>_<YYYYQn>_<YYYYMMDD>[_brief]_<작성자>[_2].html (AGENTS.md "보고서 파일 이름")
+# 파일 이름의 작성자 자리: <종목명>_<YYYYQn>_<YYYYMMDD>[_brief]_<작성자>[_2].html (docs/보고서작성.md "보고서 파일 이름")
 # meta.model이 없을 때 작성자 자리를 모델 이름으로 바꾸는 표 (2026-12-15, 사용자 결정)
 AUTHOR_MODEL = {"Claude": "Fable 5.2", "Codex": "GPT-6.2-Sol"}
 AUTHOR_RE = re.compile(r"_\d{4}Q[1-4]_\d{8}(?:_brief)?_([^_/]+?)(?:_\d+)?\.html$")

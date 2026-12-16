@@ -14,7 +14,7 @@
 //
 // 1단계는 주요계정(key_financials)과 KRX 시세만 쓴다. 2단계는 재무제표 본문(financials)의 재무상태표로 브릿지를 만들고
 // template/template.html의 엔진으로 계산한다. 계산 코드를 여기에 따로 두지 않는다.
-// 결과는 후보를 추린 것이다. 해자, 일회성 이익, 업종 위험은 보지 않는다 (AGENTS.md "후보 선별").
+// 결과는 후보를 추린 것이다. 해자, 일회성 이익, 업종 위험은 보지 않는다 (docs/후보선별.md).
 // --moat도 숫자만 본다. 해자의 원천과 증거, 계열사 거래, 외부 충격의 해는 보지 못한다.
 const fs = require('fs');
 const path = require('path');
