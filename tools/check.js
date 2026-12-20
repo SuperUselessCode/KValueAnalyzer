@@ -127,12 +127,12 @@ function moatLint(mo, out) {
   if (mo.judgment === 'wide' && d === 'has') {   // 넓음의 요건 (가이드라인 4.7절, 2026-12-01): 10년 기록과 동종 기업을 웃돈 햇수
     const c = mo.confirm, n = v => typeof v === 'number' && isFinite(v);
     if (c.years < 8 || c.roic_years < c.years * 0.8 || c.loss_years !== 0) out.push('해자 판단이 "넓음"인데 10년 기록이 요건에 못 미칩니다(' + c.years + '년 가운데 넘은 해 ' + c.roic_years + '년, 영업적자 ' + c.loss_years + '년). 넓음은 과거 10년 가운데 넘은 해가 8년 이상이고 영업적자가 없어야 합니다. 외부 충격의 해를 뺐으면 남은 해가 8년 이상이고 그 80% 이상을 넘어야 합니다 (가이드라인 4.7절의 "넓음의 요건").');
-    if (b.refName !== '동종 기업') out.push('해자 판단이 "넓음"인데 analysis.moat.peer가 없습니다. 국내 상장 동종 기업과 견주지 못한 회사는 넓음으로 적지 않습니다 (가이드라인 4.7절).');
+    if (b.refName !== '동종 기업') out.push('해자 판단이 "넓음"인데 analysis.moat.peer가 없습니다. 동종 기업(국내 상장, 국내 비상장, 해외 상장 순)과 견주지 못한 회사는 넓음으로 적지 않습니다 (가이드라인 4.7절).');
     else if (!n(c.peer_span) || !n(c.peer_years)) out.push('해자 판단이 "넓음"인데 confirm에 peer_years(동종 기업 평균을 웃돈 햇수)와 peer_span(견줄 수 있었던 햇수)이 없습니다 (가이드라인 4.7절, SCHEMA.md 6.6절).');
     else if (c.peer_span < 5 || c.peer_years < c.peer_span * 0.8) out.push('해자 판단이 "넓음"인데 영업이익률이 동종 기업 평균을 웃돈 해가 ' + c.peer_span + '년 가운데 ' + c.peer_years + '년입니다. 견줄 수 있는 기간이 5년 이상이고 그 80% 이상을 웃돌아야 합니다 (가이드라인 4.7절).');
   }
   if (mo.judgment === 'wide' && d !== 'has') out.push('해자 판단이 "넓음"인데 세 지표가 모두 유리하고 10년 확인을 통과한 경우가 아닙니다. 넓음의 요건을 확인하세요 (가이드라인 4.7절).');
-  if (b.refName !== '동종 기업') out.push('analysis.moat.peer가 없어 평균 이익률을 세계 업종값과 견줬습니다. 기준은 국내 동종 기업 두 곳 이상의 같은 기간 평균입니다. 국내 상장 동종 기업이 없으면 찾아본 범위를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
+  if (b.refName !== '동종 기업') out.push('analysis.moat.peer가 없어 평균 이익률을 세계 업종값과 견줬습니다. 기준은 동종 기업 두 곳 이상의 같은 기간 평균입니다. 국내 상장, 국내 비상장, 해외 상장 순으로 찾아도 없으면 찾아본 범위를 5장에 적었는지 확인하세요 (가이드라인 4.7절).');
 }
 
 // 5장의 첫머리 (가이드라인 4.7절, 2026-12-01): 사업 구조의 설명 다음에 "먼저 떠오르는 의문과 답" 표가 있어야 한다.
