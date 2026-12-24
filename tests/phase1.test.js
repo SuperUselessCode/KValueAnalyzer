@@ -246,6 +246,28 @@ test('T04–T06: 동일 분모, 연도와 범위의 검증, 재작성 및 외부
   assert.equal(complete.history.peer_years, 10);
   ten.analysis.moat.confirm.peer_years = 9;
   blocked(ten, 'MOAT_WIDE');
+  // 자격이 되는 동종 기업이 한 곳뿐이면 사유를 적었을 때만 그 한 곳과 견준 해를 센다 (가이드라인 4.7절, 2026-12-24)
+  const sole = edit => {
+    const s = structuredClone(ten);
+    s.analysis.moat.confirm.peer_years = 10;
+    s.analysis.moat.evidence.peers = s.analysis.moat.evidence.peers.slice(0, 1);
+    s.analysis.moat.evidence.peer_reason = '국내 상장, 국내 비상장, 해외 상장 순으로 찾았으나 같은 제품을 파는 회사가 한 곳뿐입니다.';
+    if (edit) edit(s.analysis.moat);
+    return s;
+  };
+  const one = evaluate(VE, sole());
+  assert.equal(one.status, 'PASS');
+  assert.equal(one.history.peer_span, 10);
+  assert.equal(one.history.peer_years, 10);
+  blocked(sole(mo => { delete mo.evidence.peer_reason; }), 'MOAT_WIDE');
+  blocked(sole(mo => { mo.evidence.peers[0].margin = mo.evidence.peers[0].margin.map((m, i) => i < 3 ? 12 : m); mo.confirm.peer_years = 7; }), 'MOAT_WIDE');
+  // 동종 기업이 두 곳이면 사유가 있어도 한 곳의 자료만 있는 해는 세지 않는다
+  const partial = sole(mo => {
+    const p = mo.evidence.peers[0];
+    mo.evidence.peers.push({ ...p, id: 'late', years: p.years.slice(6), margin: p.margin.slice(6) });
+  });
+  assert.equal(evaluate(VE, partial).history.peer_span, 4);
+  blocked(partial, 'MOAT_WIDE');
 });
 
 test('T07–T11, T20: 구조형 경로, 상태 분할, 확률 검증 및 생략', () => {
@@ -747,7 +769,8 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.doesNotMatch(noMetricsDoc.querySelector('#verr').textContent, /quality\.facts\.(cb|q4)\b|범위 양 끝/);
   assert.match(noMetricsDoc.querySelector('#verr').textContent, /중요한 미확인 항목이 있어 조건부 가치로 표시합니다: 전환 상환금/);
   assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, new RegExp(ranges + '개 입력'));
-  assert.equal(noMetricsDoc.querySelectorAll('#factImpacts table tr').length, ranges + 1);
+  assert.equal(noMetricsDoc.querySelector('#factImpacts table').querySelectorAll('tr').length, ranges + 1);
+  assert.equal(noMetricsDoc.querySelector('#factImpacts details.fd table').querySelectorAll('tr').length, ranges + 1);
   assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /조건부 모형 기반 안전마진 기준\d/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /전체 위험 기준미산출/);
@@ -865,6 +888,48 @@ test('1.9 해자 없음·판단 유보: 이익률 상한, 안정기 투하자본
   const doc = rendered(t, build(file, path.join(dir, 'deferred.html'))).document;
   assert.match(doc.querySelector('#rep').textContent, /해자 대상 사업 검토 · 국내 법인 별도 재무제표 · 자료 미공시/);
   assert.doesNotMatch(doc.querySelector('#verr').textContent, /중요하지 않다고/);
+});
+
+test('접는 상자는 값을 바꾸지 않고, 영향 표와 안전마진에는 읽는 법이 붙는다', t => {
+  const boxed = blocks => current(s => { s.sections[4].blocks.push({ fold: blocks }); });
+  const plain = evaluate(VE, current());
+  const fold = boxed({ title: '근거 표 자세히', blocks: [{ p: '접힌 문단입니다.' }, { table: { head: ['항목', '값'], rows: [['가', '1']] } }] });
+  const folded = evaluate(VE, fold);
+  assert.equal(folded.status, plain.status);
+  near(folded.base, plain.base);
+  near(folded.weighted, plain.weighted);
+  blocked(boxed({ blocks: [{ p: '제목이 없습니다.' }] }), 'SECTION_FOLD');
+  blocked(boxed({ title: '빈 상자', blocks: [] }), 'SECTION_FOLD');
+  blocked(boxed({ title: '겹친 상자', blocks: [{ fold: { title: '안쪽', blocks: [{ p: '안쪽 문단입니다.' }] } }] }), 'SECTION_FOLD');
+  blocked(boxed({ title: '차트', blocks: [{ chart: { type: 'bar' } }] }), 'SECTION_FOLD');
+
+  const dir = directory(t);
+  const file = write(dir, fold, 'fold');
+  const doc = rendered(t, build(file, path.join(dir, 'fold.html'))).document;
+  const box = doc.querySelector('#rep details.fd');
+  assert.equal(box.open, false);
+  assert.equal(box.querySelector('summary').textContent, '근거 표 자세히');
+  assert.match(box.textContent, /접힌 문단입니다/);
+  assert.equal(box.querySelectorAll('table tr').length, 2);
+  const all = run('render', file, '--reader').stdout, top = run('render', file, '--reader', '--folded').stdout;
+  assert.match(all, /접힌 문단입니다/);
+  assert.doesNotMatch(top, /접힌 문단입니다/);
+  assert.match(top, /\[접힘: 근거 표 자세히\]/);
+  const checked = run('check', file).stdout;
+  assert.match(checked, /접는 상자 안의 글자/);
+
+  const impact = doc.querySelector('#factImpacts');
+  assert.match(impact.querySelector('p').textContent, /주당가치를 가장 크게 움직이는 입력은 .+\([+-][\d.]+%, [+-][\d.]+%\)/);
+  const cells = [...impact.querySelector('table').querySelectorAll('tr')][1].querySelectorAll('td');
+  assert.equal(cells.length, 6);
+  assert.match(cells[2].textContent, /^-?[\d,.]+%$/);
+  assert.match(cells[3].textContent, /^-?[\d,.]+%\s→\s[\d,]+원 \([+-][\d.]+%\)$/);
+  assert.match(cells[4].textContent, /^-?[\d,.]+%\s→\s[\d,]+원 \([+-][\d.]+%\)$/);
+  assert.equal(impact.querySelector('details.fd').open, false);
+  assert.match(impact.querySelector('details.fd summary').textContent, /지분가치로 보기/);
+  assert.match(doc.querySelector('#mosG').textContent, /1 − 현재가 ÷ 가치/);
+  assert.match(doc.querySelector('#vG').textContent, /가치 ÷ 현재가 − 1/);
+  assert.match(doc.querySelector('#mosN').textContent, /가치 ÷ 현재가 − 1.*아래쪽 절반의 평균이 중앙값보다/);
 });
 
 test('T18: 현행 문서와 자리표시자의 산출 조건 일치', () => {

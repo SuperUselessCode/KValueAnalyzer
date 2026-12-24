@@ -31,11 +31,14 @@ function narrative(s) {
   const secs = VE.arr(s.sections), five = secs.slice(0, 5);
   const len = o => typeof o === 'string' ? o.length : Array.isArray(o) ? o.reduce((a, b) => a + len(b), 0) : o && typeof o === 'object' ? Object.values(o).reduce((a, b) => a + len(b), 0) : 0;
   const str = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(str).join(' ') : o && typeof o === 'object' ? Object.values(o).map(str).join(' ') : '';
-  const kind = (sec, k) => VE.arr(sec && sec.blocks).filter(b => b && b[k] !== undefined).map(b => b[k]);
+  // 접는 상자(fold) 안의 블록도 함께 센다. 글자 수와 수치는 아래 len과 str이 이미 안까지 센다.
+  const flat = bs => VE.arr(bs).flatMap(b => b && b.fold ? [b, ...flat(b.fold.blocks)] : [b]);
+  const kind = (sec, k) => flat(sec && sec.blocks).filter(b => b && b[k] !== undefined).map(b => b[k]);
   const text = str(five.map(x => x.blocks)), chars = five.map(x => len(x.blocks));
   const tables = five.map(x => kind(x, 'table'));
   return {
     titles: secs.slice(0, 7).map(x => String(x.title || '')), chars, total: chars.reduce((a, b) => a + b, 0),
+    folded: five.map(x => kind(x, 'fold').reduce((a, v) => a + len(v.blocks), 0)),
     numbers: (text.match(/\d[\d,.]*\s?(%|억원|조원|원|배|개|명|년|㎡|달러|주|건|톤)/g) || []).length + (text.match(/\{\{\s*in\./g) || []).length,
     tables: tables.map(x => x.length), table_rows: tables.reduce((a, x) => a + x.reduce((c, v) => c + VE.arr(v.rows).length, 0), 0),
     cols: five.map(x => kind(x, 'cols').length), charts: five.reduce((a, x) => a + kind(x, 'chart').length, 0),
@@ -338,6 +341,7 @@ if (brief) {
     + (mo.confirm && typeof mo.confirm.years === 'number' ? ' · ' + mo.confirm.years + '년 확인: 넘은 해 ' + mo.confirm.roic_years + ', 영업적자 ' + mo.confirm.loss_years + '년' : ''));
   const price = (k,unit) => Number.isFinite(pc[k]) ? pc[k]+unit : 'N/A ('+pc.reasons?.[k]+')';
   console.log('가격 점검: 주가순자산비율 ' + price('pbr','배') + ', 순현금·금융자산 ÷ 시가총액 ' + price('net_cash_pct','%'));
+  if (N.folded.some(x => x > 0)) console.log('접는 상자 안의 글자 (위 장별 글자 수에 포함): ' + N.folded.map(nf).join(' · ') + '자');
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, c) => a + c, 0) + '개(' + N.table_rows + '행), 3단 '
     + N.cols.reduce((a, c) => a + c, 0) + '개, 차트 ' + N.charts + '개, "미확인" 표현 ' + N.unknown + '회(미확인으로 닫은 필수 요소 ' + N.closed.length + '개)');
   if (N.acronyms.length) console.log('  풀이 없이 처음 나온 영문 약어 (1~5장, 확인용): ' + N.acronyms.slice(0, 20).join(', ') + (N.acronyms.length > 20 ? ' 외 ' + (N.acronyms.length - 20) + '종' : ''));
@@ -422,6 +426,7 @@ if (seg && seg.rows) {
 }
 {
   const N = checks.narrative, nf = v => F(v, 0);
+  if (N.folded.some(x => x > 0)) console.log('접는 상자 안의 글자 (위 장별 글자 수에 포함): ' + N.folded.map(nf).join(' · ') + '자');
   console.log('1~5장 (가이드라인 4.0절): ' + N.chars.map(nf).join(' · ') + '자, 합계 ' + nf(N.total) + '자, 수치 ' + N.numbers + '개, 표 ' + N.tables.reduce((a, b) => a + b, 0) + '개(' + N.table_rows + '행), 3단 '
     + N.cols.reduce((a, b) => a + b, 0) + '개, 차트 ' + N.charts + '개, "미확인" 표현 ' + N.unknown + '회(미확인으로 닫은 필수 요소 ' + N.closed.length + '개). 연결표 ' + (N.links.some(x => x) ? N.links.join('·') + '줄' : '없음'));
 }

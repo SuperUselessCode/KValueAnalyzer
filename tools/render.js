@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // 화면 점검. YAML을 템플릿에 넣어 jsdom으로 그려 보고 화면 코드의 오류를 찾는다.
-//   node tools/render.js [report.yaml ...] [--text | --reader]
+//   node tools/render.js [report.yaml ...] [--text | --reader] [--folded]
 // 파일을 주지 않으면 tests/fixtures/와 reports/의 YAML을 모두 그린다.
 // --text: 파일 하나를 그린 화면 글자를 출력한다 (수정 전후 비교용).
 // --reader: 독자 시험용. --text와 같되 입력칸을 값만 찍는다 (가이드라인 10.2절).
+// --folded: --text나 --reader와 함께 쓴다. 접는 상자는 제목만 찍고 안의 글은 뺀다 (화면을 처음 열었을 때 보이는 글).
 // 계산값은 보지 않는다 (regress.js가 본다). 차트는 그리지 않는다 (Chart.js 없이 실행).
 // 간이 보고서(stage: brief)도 같은 템플릿으로 그린다. 계산기가 없어 화면 상태는 하나다.
 // 끝 코드: 0 오류 없음 또는 jsdom 없음, 1 오류 있음, 2 사용법 오류
@@ -20,6 +21,7 @@ catch (e) {
 
 const args = process.argv.slice(2);
 const reader = args.includes('--reader');
+const folded = args.includes('--folded');
 const wantText = args.includes('--text') || reader;
 let files = args.filter(a => !a.startsWith('--'));
 if (!files.length) {
@@ -50,6 +52,7 @@ function textOf(doc) {
       if (c.nodeType === 3) { const t = c.textContent.replace(/\s+/g, ' ').trim(); if (t) out.push(t); }
       else if (c.nodeType === 1) {
         if (c.tagName === 'INPUT') { out.push(reader ? c.value : '[입력 ' + c.id + '=' + c.value + ']'); continue; }
+        if (folded && c.tagName === 'DETAILS' && !c.open) { const sm = c.querySelector('summary'); out.push('[접힘: ' + (sm ? sm.textContent.replace(/\s+/g, ' ').trim() : '') + ']', '\n'); continue; }
         walk(c);
         if (/^(P|DIV|TR|LI|H1|H2|H3|TABLE|LABEL)$/.test(c.tagName)) out.push('\n');
       }
