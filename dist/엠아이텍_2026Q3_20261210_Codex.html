@@ -84,6 +84,14 @@ body>.rp{max-width:880px;margin:0 auto}
 .rp .fb button[data-tooltip]:not([aria-expanded="true"]):hover::after,.rp .fb button[data-tooltip]:not([aria-expanded="true"]):focus-visible::after{content:attr(data-tooltip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 8px;font-size:var(--fs-xs);line-height:1.4;white-space:nowrap;color:var(--surface-1);background:var(--text-primary);border-radius:6px;pointer-events:none}
 }
 @media print{.rp .fb{display:none}}
+/* 접는 상자: docs/DESIGN.md 4장 */
+.rp details.fd{margin:.75rem 0;border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border)}
+.rp details.fd>summary{padding:.5rem 0;font-size:var(--fs-sm);color:var(--text-secondary);cursor:pointer}
+.rp details.fd>summary:hover,.rp details.fd[open]>summary{color:var(--text-primary)}
+.rp details.fd[open]>summary{font-weight:500}
+.rp details.fd>.fc{padding:0 0 .75rem}
+.rp details.fd+details.fd{margin-top:-.75rem;border-top:0}
+.rp #factImpacts table.t{word-break:keep-all}
 /* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
 @media (max-width:640px){
 :root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
@@ -135,21 +143,21 @@ meta:
   model: "GPT-6.2-Sol"
   code: "179290 · 코스닥"
   written: "2026-12-10"
-  price_date: "2026-12-09"
+  price_date: "2026-12-24"
   price_note: "한국거래소 정규장 종가"
   fin: "2026년 3분기 연결 분기보고서 (외부검토 미실시)"
   valuation_date: "2026-12-31"
   unit: "억원"
   base_year: 2026
 headline:
-  - ["보통주 주가", "3,765원", "52주 장중 2,770~7,860원"]
-  - ["시가총액", "1,218.57억원", "상장 보통주 32,365,678주"]
+  - ["보통주 주가", "4,225원", "52주 장중 2,770~7,860원"]
+  - ["시가총액", "1,367.45억원", "상장 보통주 32,365,678주"]
   - ["최근 12개월 영업이익", "199.37억원", "매출 720.85억원 · 영업이익률 27.66%"]
   - ["최대 거래처 비중", "28.0%", "2026년 3분기 누적 · 거래처 이름 비공개"]
 summary:
   - "엠아이텍은 담도·식도처럼 좁아진 통로를 벌려 주는 작은 그물관을 만들어 의료기기 유통사와 병원에 팝니다. 이 그물관을 비혈관용 스텐트라고 합니다. 국내에선 후지필름 내시경 장비도 유통합니다."
   - "미국·유럽에서 더 팔리지만 아시아 매출은 줄고 있습니다. 3분기 누적 매출은 9.9% 늘고 영업이익은 4.5% 줄었습니다. 허가와 제품 종류는 강점입니다. 대체 제품이 있고 고객 유지율을 알 수 없어 해자 판단은 유보합니다."
-  - "{{case}}의 주당가치는 {{base_value}}, 상태별 확률을 반영한 주당가치는 {{weighted}}입니다. 12월 9일 종가는 3,765원입니다. 본업의 가치와 금융자산을 실제로 회수할 가치를 함께 봐야 합니다."
+  - "{{case}}의 주당가치는 {{base_value}}, 상태별 확률을 반영한 주당가치는 {{weighted}}입니다. 12월 24일 종가는 4,225원입니다. 본업의 가치와 금융자산을 실제로 회수할 가치를 함께 봐야 합니다."
   - "나머지 가정을 유지하면 현재 주가에 필요한 장기 영업이익률은 {{implied}}입니다. 금융자산 평가액을 낮추면 필요한 이익률은 {{implied_alt1}}로 올라갑니다."
   - "미국·유럽 매출과 베트남 생산의 이익 기여는 2027년 3월 결산에서 확인합니다(C01, 가치 변화형·중간). 100억원 자사주 신탁의 집행은 2027년 5월 종료 전후에 확인합니다(C02, 괴리 해소형·중간)."
   - "가장 강한 반론은 유통사가 대체품을 늘리고, 본업이 벌어들인 돈도 회수 불확실한 투자에 묶일 수 있다는 것입니다. 주요 거래처 물량 감소와 신규 계열 투자 확대가 겹치면 가격 대비 결론이 달라집니다."
@@ -237,11 +245,11 @@ sections:
             - ["효율적 규모", "태웅메디칼과 해외 회사가 함께 공급하는 시장입니다.", "신규 공급자가 들어오면 시장이 좁아 수익을 내기 어렵다는 증거가 필요합니다."]
       - p: "계열사에서 생긴 매출은 해자의 근거에서 뺐습니다. 3분기 누적 특수관계자 매출 등은 3.78억원(0.69%)입니다. 주석의 이자·배당·자산 처분은 이 비율에서 제외했습니다."
       - table:
-          head: ["동종 기업 및 비교 범위", "2025년 매출", "2025년 영업이익률", "2021~2025년 평균", "12월 9일 시가총액"]
+          head: ["동종 기업 및 비교 범위", "2025년 매출", "2025년 영업이익률", "2021~2025년 평균", "12월 24일 시가총액"]
           rows:
-            - ["엠아이텍 · 계속사업 비교", "672.20", "30.80%", "33.06%", "1,218.57"]
-            - ["세운메디칼 · 스텐트와 기타 카테터 제조", "636.57", "19.95%", "21.70%", "997.49"]
-            - ["파인메딕스 · 내시경 시술 소모품과 장비", "95.23", "-27.10%", "동일 범위 2023~2025년 -6.27%", "263.01"]
+            - ["엠아이텍 · 계속사업 비교", "672.20", "30.80%", "33.06%", "1,367.45"]
+            - ["세운메디칼 · 스텐트와 기타 카테터 제조", "636.57", "19.95%", "21.70%", "1,058.64"]
+            - ["파인메딕스 · 내시경 시술 소모품과 장비", "95.23", "-27.10%", "동일 범위 2023~2025년 -6.27%", "317.30"]
             - ["세계 Healthcare Products · 조정 전", "—", "14.27%", "—", "—"]
       - p: "두 상장사의 비교는 제품과 병원 채널이 겹치는 범위의 참고입니다. 세운메디칼은 스텐트 외 소모품을 더 많이 팔고, 파인메딕스에는 규모와 초기 영업비 차이가 있습니다. 직접 경쟁사 태웅메디칼은 두 제품의 허가를 비교할 수 있지만 상장 시가총액과 같은 품목의 연속 수익성은 확인하지 못했습니다. 기초 투하자본 문턱은 원화 무위험이자율 3.4%와 업종 비레버드 베타 1.12, 지역별 위험프리미엄 4.7%로 구한 8.66%입니다. 베타를 1로 두면 8.10%입니다."
       - table:
@@ -297,8 +305,8 @@ sections:
             - ["공정가치 금융자산", "486.79억원 · 이 중 비관측 수준 3은 181.32억원", "거래 가격을 관측할 수 있는 부분과 조합·사모 자산을 나눠 평가합니다."]
             - ["보고기간 후 조합 출자", "10월 15일 12억원, 11월 3일 17억원", "9월 말 현금에서 29억원을 빼고 출자자산에 회수율을 적용합니다. 잔여 12억원 약정에는 원가와 취득자산 가치의 차이를 반영합니다."]
             - ["자기주식 신탁", "100억원 · 2026년 11월 26일~2027년 5월 26일", "실제 수량과 집행액 공개 전 기준은 발행주식과 매입 반영 전 현금입니다. 전액 집행 대안은 현금과 주식 수를 함께 줄입니다."]
-      - p: "후속 출자를 받은 팔로온 조합은 지엔코 주식 223만 8,875주를 보유합니다. 12월 9일 한국거래소 종가 2,720원과 엠아이텍의 출자율 26.56%를 적용한 간접 지분의 시장가 참고값은 약 16.17억원입니다. 매도 제한과 조합 내부 비용이 있어 이 수치를 즉시 회수액으로 쓰지 않았습니다. 엠아이텍이 27.27% 출자한 턴어라운드 30호는 같은 지엔코 전환사채를 일부 상환받고 계속 보유합니다. 12월 7일 담보 공시에도 이 조합이 채권자로 나옵니다. 서로 다른 조합이 같은 상대방의 재무 사정에 노출되므로 회수 위험을 독립으로 보지 않았습니다. 분기 후 상환은 펀드 안에서 일어났으며 엠아이텍이 받은 배당으로 확인되지 않아 현금에 추가하지 않았습니다. [지엔코 주식·전환사채 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000335)"
-      - p: "자기주식 매입은 집행 단가가 본질가치보다 낮을 때 남는 주주의 주당가치를 높입니다. 공시의 280만 5,049주는 결의 전일 종가로 나눈 예정치입니다. 회사는 취득일로부터 1년 안에 소각할 예정이며 구체적 일정은 추후 결정합니다. 같은 100억원을 정규장 기준가 3,765원에 집행하면 약 266만 주가 줄어드는 대안입니다. 배당과 장래 수시 매입을 반복 환원으로 함께 가정하지 않았습니다. 2026년 12월 9일까지의 집행 수량, 매입액은 DART·KIND의 신탁 공시에서 확인할 수 없었습니다. [자기주식 신탁 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000297)"
+      - p: "후속 출자를 받은 팔로온 조합은 지엔코 주식 223만 8,875주를 보유합니다. 12월 24일 한국거래소 종가 2,495원과 엠아이텍의 출자율 26.56%를 적용한 간접 지분의 시장가 참고값은 약 14.84억원입니다. 매도 제한과 조합 내부 비용이 있어 이 수치를 즉시 회수액으로 쓰지 않았습니다. 엠아이텍이 27.27% 출자한 턴어라운드 30호는 같은 지엔코 전환사채를 일부 상환받고 계속 보유합니다. 12월 7일 담보 공시에도 이 조합이 채권자로 나옵니다. 서로 다른 조합이 같은 상대방의 재무 사정에 노출되므로 회수 위험을 독립으로 보지 않았습니다. 분기 후 상환은 펀드 안에서 일어났으며 엠아이텍이 받은 배당으로 확인되지 않아 현금에 추가하지 않았습니다. [지엔코 주식·전환사채 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000335)"
+      - p: "자기주식 매입은 집행 단가가 본질가치보다 낮을 때 남는 주주의 주당가치를 높입니다. 공시의 280만 5,049주는 결의 전일 종가로 나눈 예정치입니다. 회사는 취득일로부터 1년 안에 소각할 예정이며 구체적 일정은 추후 결정합니다. 같은 100억원을 정규장 기준가 4,225원에 집행하면 약 266만 주가 줄어드는 대안입니다. 배당과 장래 수시 매입을 반복 환원으로 함께 가정하지 않았습니다. 2026년 12월 9일까지의 집행 수량, 매입액은 DART·KIND의 신탁 공시에서 확인할 수 없었습니다. [자기주식 신탁 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000297)"
       - p: "9월 말 피고로 계류 중인 소송과 미상환 전환사채 공시는 없고 비지배지분은 시너지 헬스케어 전략 출자조합에서 발생했습니다. 그 조합 몫 약 0.11억원을 차감합니다. 의결권 약정은 최신 대량보유 공시와 분기보고서 범위에서 상시 시장매각을 제한할 별도 조건을 확인하지 못했습니다. 과거 경영권 매매 추진은 신규 지분 인수 계약과 구분합니다."
     link:
       - ["비영업 자산의 회수와 실제 자사주 집행을 확인해야 합니다.", "fin,cash,mi,sc,pay,T,C02,N02", "회수율 민감도 및 매입 대안"]
@@ -321,7 +329,7 @@ story:
   check: "가능성은 이미 확인된 제품과 가동 시설이고, 개연성은 지역별 매출 방향과 판관비 부담이 함께 설명하는 정도입니다. 확률은 4개 연도 성장률의 빈도를 참고해 직접 추정했습니다. 해외 신규 적응증의 단독 매출이나 전략적 지분 매각 이익을 계산에 넣지 않았습니다."
 valuation:
   lead: "스텐트 본업의 현금흐름과 주주가 회수할 금융자산을 합산한 뒤 리스부채를 뺍니다."
-  intro: "영업이익에서 세금과 추가 투자를 빼 10년 현금흐름을 구합니다. 이후에는 저성장 상태의 가치를 더합니다. 2026년 4분기 추정 잉여현금은 자본 브릿지에서 한 번만 반영하고 연말 가치를 12월 9일에 맞춰 할인합니다. 비관에서 매출이 줄 때 재고와 채권은 즉시 전액 회수되지 않으므로 첫해 매출 감소에 따른 자동 투자 회수액만 상쇄합니다. 1년차 영업이익은 {{op_y1}}, 영업자산가치는 {{op_value}}입니다. 영업가치는 1년차 영업이익의 {{ev_ebit}}, 세후영업이익의 {{ev_nopat}}입니다. 10년 누적 재투자는 {{reinv10}}, 당시 투하자본이익률은 {{roic10}}입니다. 기준 경로의 10년차 수익률은 안정기 자본비용의 2.9배입니다. 2026년 9개월 연구비 29.75억원은 비용이며 작업자 숙련도 장부 자산이 아닙니다. 기존 제품과 유통이 남기는 평균 수익률과 마지막 해 이후 새로 투자하는 자본의 수익률은 다른 숫자입니다. 말기 현금흐름 가치 비중은 기본 경로에서 약 53%입니다."
+  intro: "영업이익에서 세금과 추가 투자를 빼 10년 현금흐름을 구합니다. 이후에는 저성장 상태의 가치를 더합니다. 2026년 4분기 추정 잉여현금은 자본 브릿지에서 한 번만 반영하고 연말 가치를 12월 24일에 맞춰 할인합니다. 비관에서 매출이 줄 때 재고와 채권은 즉시 전액 회수되지 않으므로 첫해 매출 감소에 따른 자동 투자 회수액만 상쇄합니다. 1년차 영업이익은 {{op_y1}}, 영업자산가치는 {{op_value}}입니다. 영업가치는 1년차 영업이익의 {{ev_ebit}}, 세후영업이익의 {{ev_nopat}}입니다. 10년 누적 재투자는 {{reinv10}}, 당시 투하자본이익률은 {{roic10}}입니다. 기준 경로의 10년차 수익률은 안정기 자본비용의 2.9배입니다. 2026년 9개월 연구비 29.75억원은 비용이며 작업자 숙련도 장부 자산이 아닙니다. 기존 제품과 유통이 남기는 평균 수익률과 마지막 해 이후 새로 투자하는 자본의 수익률은 다른 숫자입니다. 말기 현금흐름 가치 비중은 기본 경로에서 약 53%입니다."
 model: {explicit_years: 2, cyclical: false, project: false}
 inputs:
   "영업 경로":
@@ -351,8 +359,8 @@ inputs:
   "가격과 주식 수":
     rows:
       - [sc, "보통주 수", 32.365678, "백만주", 0.000001, A11]
-      - [px, "12월 9일 한국거래소 종가", 3765, "원", 1, A11]
-      - [days, "12월 9일부터 연말까지", 22, "일", 1, A11]
+      - [px, "12월 24일 한국거래소 종가", 4225, "원", 1, A11]
+      - [days, "12월 24일부터 연말까지", 7, "일", 1, A11]
   "수렴과 주주환원":
     place: mos
     rows:
@@ -409,7 +417,7 @@ analysis:
     alt:
       - {label: "비영업 금융자산을 비관 회수액으로 평가", set: {fin: 471.26}}
       - {label: "비영업 금융자산을 전혀 인정하지 않는 한계 시험", set: {fin: 0}}
-      - {label: "100억원을 3,765원에 모두 매입하는 대안", set: {cash: 59.21, sc: 29.709635}}
+      - {label: "100억원을 4,225원에 모두 매입하는 대안", set: {cash: 59.21, sc: 29.709635}}
       - {label: "비관 영업 경로에서 현재가를 지탱하는 비영업 금융자산", var: fin, name: "비영업 금융자산", lo: 0, hi: 715.94, set: {g1: -5, g2: 1, gr: 2.50, m1: 21, m2: 17, mn: 14.27, s2c: 1.15, xre1: 31.94, roc: 7.30}}
     rejudge:
       - ["C01 미국·유럽 성장과 생산 개선", "계속 공시 중", "역산 마진은 두 지역의 주문이나 베트남 수율을 각각 구분하지 못합니다."]
@@ -493,9 +501,9 @@ quality:
     kd: {status: estimated, ref: A09, at: "정상 이자보상배율과 합성 등급 체계", range: [3.80, 4.30], importance: immaterial, impact_reason: "리스만 이자부부채이며 시가 가중치가 5% 미만입니다."}
     gT: {status: estimated, ref: A10, at: "원화 무위험이자율에서 1%p 차감 및 반올림", range: [2, 3], importance: material, impact_reason: "마지막 해 현금흐름과 재투자 몫을 바꿉니다."}
     roc: {status: estimated, ref: A10, at: "시나리오별 안정기 WACC 및 경쟁 우위 판단", range: [7.30, 7.84], importance: material, impact_reason: "장기 성장에 필요한 유보 현금을 바꿉니다."}
-    sc: {status: verified, ref: A11, at: "한국거래소 12월 9일 상장주식 수 및 분기 주석 11. 신탁 집행 대안은 별도 표시"}
+    sc: {status: verified, ref: A11, at: "한국거래소 12월 24일 상장주식 수 및 분기 주석 11. 신탁 집행 대안은 별도 표시"}
     px: {status: verified, ref: A11, at: "한국거래소 시가총액을 상장주식 수로 나눈 정규장 종가"}
-    days: {status: verified, ref: A11, at: "2026-12-09에서 2026-12-31까지 날짜 차"}
+    days: {status: verified, ref: A11, at: "2026-12-24에서 2026-12-31까지 날짜 차"}
     T: {status: estimated, ref: A12, at: "괴리 해소형 촉매 기간 규칙 및 신탁 계약", range: [3, 5], importance: immaterial, impact_reason: "수렴 수익률 표시용으로 영업 현금흐름에는 영향이 없습니다."}
     pay: {status: estimated, ref: A12, at: "2025년 현금배당과 영업현금에서 자산 취득을 뺀 값", range: [20, 45], importance: immaterial, impact_reason: "대기 수익 표시용으로 지분가치에는 영향이 없습니다."}
     dps: {status: verified, ref: A12, at: "2025년 결산 현금배당 및 납부"}
@@ -510,7 +518,7 @@ quality:
     opt: {status: not_applicable, ref: A16, at: "기본·희석 주식 수와 임원 보상, 최근 반기와 결산 공시", reason: "미행사 주식매수선택권과 잠재주식 공시가 확인되지 않습니다."}
 mos:
   lead: "공시로 확인한 의무와 가정한 영업 경로에서 가격과 가치 사이의 거리를 봅니다."
-  note: "최근 결산 배당 120원은 3,765원에서 약 3.19%입니다. 2025년 실제 배당 38.84억원은 영업현금에서 유·무형 취득을 뺀 99.86억원의 38.9%입니다. 장래 배당은 그보다 조금 낮은 35%를 가정합니다. 자사주 신탁 종료가 12개월 안인 점을 들어 수렴 기간의 참고값은 3년입니다. 종가 수렴이 일어날 확률을 별도로 구하지 않았습니다."
+  note: "최근 결산 배당 120원은 4,225원에서 약 3.19%입니다. 2025년 실제 배당 38.84억원은 영업현금에서 유·무형 취득을 뺀 99.86억원의 38.9%입니다. 장래 배당은 그보다 조금 낮은 35%를 가정합니다. 자사주 신탁 종료가 12개월 안인 점을 들어 수렴 기간의 참고값은 3년입니다. 종가 수렴이 일어날 확률을 별도로 구하지 않았습니다."
   downside:
     scenario_ref: A17
     omitted_ref: S1
@@ -530,14 +538,18 @@ views:
   bear: "작성자 정리. 큰 거래처가 물량을 분산시키고 조합의 자금이 잠기면 매출 증가와 주주가 회수할 현금 사이의 차이가 커집니다. 한국IR협의회의 6월 자료 원문 PDF는 확인할 수 없어 공개된 컨센서스 게시 수치만 비교했습니다."
 conclusion:
   text:
-    - "2026년 12월 9일 정규장 종가 3,765원에서 {{case}} 가치는 {{base_value}}, 시나리오 확률을 반영한 값은 {{weighted}}입니다. 같은 확률가중 가치에 견준 현재 가격은 {{w_ratio}}입니다. 장기 영업이익률의 역산값은 {{implied}}이며 비영업 회수액을 비관 수준으로 두면 {{implied_alt1}}입니다."
+    - "2026년 12월 24일 정규장 종가 4,225원에서 {{case}} 가치는 {{base_value}}, 시나리오 확률을 반영한 값은 {{weighted}}입니다. 같은 확률가중 가치에 견준 현재 가격은 {{w_ratio}}입니다. 장기 영업이익률의 역산값은 {{implied}}이며 비영업 회수액을 비관 수준으로 두면 {{implied_alt1}}입니다."
     - "이 가치를 떠받치는 가정은 미국·유럽 판매가 아시아 감소를 상쇄하고, 영업이익률이 장기 {{in.mn}}%를 유지하며, 비영업자산이 {{in.fin}}억원가량 회수된다는 것입니다. 가장 강한 반론은 검증된 대체 제품이 있어 최대 거래처가 발주를 바꿀 수 있고, 높은 영업이익률도 주주가 회수할 현금으로 남지 않을 수 있다는 것입니다. 비관 영업 경로에서 현재가를 지탱하는 데 필요한 비영업 금융자산은 {{implied_alt4}}입니다."
     - "분포에서 구한 기준은 {{mos_basis}}, 같은 기준에서 현재 안전마진은 {{mos_comparison}}입니다. 새 계열·사모 출자를 수치화하지 못해 전체 위험 기준은 미산출입니다."
   limits: "연말 매출, 정책, 회수율, 경로 확률은 추정입니다. 주요 유통 계약과 고정·변동비 분해, 회사별 관세 부담, 현재 사업만의 장기 투하자본 정보가 공개되면 다시 계산해야 합니다. 이 보고서의 주당가치는 내재가치 추정입니다."
+changelog:
+  log:
+    - ["주가 기준일 변경", "2026-12-28", "주가 기준일을 12월 9일에서 12월 24일로 바꿈. 종가 3,765원 → 4,225원. 기본 주당가치 8,090원 → 8,120원, 확률가중 7,530원 → 7,550원.", "사용자 요청. 영업 가정과 할인율은 작성 당시 그대로이며, 가치가 조금 달라진 것은 주가 기준일까지의 할인 일수가 줄어서임. 본문에 '약 OO원'으로 적은 조건별 계산값은 다시 계산하지 않음(차이 0.5% 이내). 고친 사람은 Claude."]
+
 sources:
   - "[1등급] 엠아이텍 2026년 3분기보고서 20261113001123, 사업 II.1~7, 연결 주석 1·4·7·12~22, 주주 VII·거래 IX (조회 2026-12-10). [DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001123)"
   - "[1등급] 엠아이텍 2025년 사업보고서 20260318001578, 별도·연결 손익 및 배당·감사 (조회 2026-12-10). [DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001578)"
-  - "[1등급] 한국거래소 전종목 시세·시가총액 2026-12-09 (스냅샷 조회 2026-12-10). 52주 장중 범위는 수집기 키움 일봉 고저, 공개 시세와 대조. [KRX 정보데이터시스템](https://data.krx.co.kr/) · [장중 범위 교차 확인](https://alphasquare.co.kr/home/stock-summary?code=179290)"
+  - "[1등급] 한국거래소 전종목 시세·시가총액 2026-12-24 (스냅샷 조회 2026-12-10, 12월 24일 시세는 2026-12-28). 52주 장중 범위는 수집기 키움 일봉 고저, 공개 시세와 대조. [KRX 정보데이터시스템](https://data.krx.co.kr/) · [장중 범위 교차 확인](https://alphasquare.co.kr/home/stock-summary?code=179290)"
   - "[1등급] 엠아이텍 신탁계약 20261126000297, 현금 배당 정정 20260421900102 (조회 2026-12-10). [자사주 신탁](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000297) · [배당](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260421900102)"
   - "[2등급·보도 교차 대조] 한국은행 2026-12-09 일일 금융·외환시장 동향 10년 3.78%, 달러 1,319.9원, 소수 셋째 자리는 금투협 최종호가를 인용한 동시 보도 (조회 2026-12-10). [한국은행 금융·외환시장](https://www.bok.or.kr/portal/bbs/P0001754/list.do?menuNo=200441) · [금리 교차 확인](https://www.yna.co.kr/view/AKR20261209151500008)"
   - "[2등급] 다모다란 세계 업종 BetasGlobal.html, marginGlobal.xls, capexGlobal.xls, waccGlobal.xls (2026-01-05), 합성 등급표 (파일 저장 2026-01-09), 나라별 ERP (2026-07-01, 7월 9일 수정), 로컬 기준값 조회 2026-12-10. [업종 자료](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html) · [국가 위험](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html)"
@@ -564,10 +576,10 @@ assumptions:
   - [A08, "원화 무위험이자율 및 지역 위험", "{{in.rf}}% · {{in.erp}}%", "기준값 3.4% (2026-12-09 국고채 10년 3.776%−한국 등급 스프레드 0.39% = 3.386%), 채택 {{in.rf}}%. 기준값과 같음. 지역은 한국 25.1%×4.81%, 유럽 25.4%×4.20%(독일 대용), 아시아 34.7%×5.07%(일본·중국 수준), 미국 11.9%×4.42%, 기타 2.9%×5.07%로 4.706%. 채택 {{in.erp}}%. 국가별·생산 믹스가 공시되지 않아 지역 대용을 사용했습니다. 베트남 반제품 출하의 위험은 영업 경로에 반영했습니다.", "1·2등급 + 추정"]
   - [A09, "베타·부채 비중·부채비용", "{{in.beta}}배 · {{in.dw}}% · {{in.kd}}%", "기준값 1.15배 (세계 의료기기 현금 보정 비레버드 1.12×[1+(1−0.242)×63.4146÷1,218.5678] = 1.164). 채택 {{in.beta}}. 기준값과 같음. 부채 63.41억원은 리스이며 가중치 4.95%. 9개월 영업이익과 이자비용으로 이자보상 약 63배, 합성 AAA 스프레드 0.40%를 무위험이자율에 더했습니다. 안정기 부채 비중은 현재와 같고 베타는 1.00으로 수렴합니다.", "1·2등급 + 추정"]
   - [A10, "영구성장률·안정기 투자 수익률", "{{in.gT}}% · {{in.roc}}%", "기준값 2.5% (무위험 3.4%−1%p를 0.5%p 단위로 반올림), 채택 {{in.gT}}%. 기준값 7.84% (안정기 베타 1, 현재 부채 비중, 계산 자본비용 7.8416%). 채택 {{in.roc}}%. 둘 다 기준값과 같음. 해자 판단 유보로 안정기 신규 투자의 수익률을 자본비용 수준에 두고 비관에서 7.30%를 적용합니다.", "2등급 + 추정"]
-  - [A11, "주가·주식 수·시점", "{{in.px}}원 · {{in.sc}}백만주", "한국거래소 2026-12-09 시가총액 121,856,777,670원 ÷ 32,365,678주. 분기 주식 수와 일치. 12월 31일까지 22일을 할인하고 자사주 신탁 집행 전 기준을 씁니다.", "1등급"]
+  - [A11, "주가·주식 수·시점", "{{in.px}}원 · {{in.sc}}백만주", "한국거래소 2026-12-24 시가총액 136,744,989,550원 ÷ 32,365,678주. 분기 주식 수와 일치. 12월 31일까지 7일을 할인하고 자사주 신탁 집행 전 기준을 씁니다.", "1등급"]
   - [A12, "수렴 기간과 배당", "{{in.T}}년 · {{in.pay}}% · {{in.dps}}원", "기준값 3년 (12개월 이내 중간 확률의 자사주 신탁 확인). 채택 {{in.T}}년. 기준값과 같음. 2025년 배당 38.84억원 ÷ 현금 99.86억원 = 38.9%. 2026년 투자 증가로 장기 환원율은 35%로 가정했고 주당 120원은 2025년 결산 실적입니다.", "1등급 + 추정"]
   - [A13, "현금", "{{in.cash}}억원", "9월 말 연결 현금 188.2082억원에서 10월 15일 및 11월 3일에 실제 낸 조합 출자 29억원을 차감합니다. 출자 자산은 가치를 평가해 fin에 포함합니다.", "1등급"]
-  - [A14, "기타 금융자산 회수", "{{in.fin}}억원", "금융 수준 1·2 305.47억원, 장기금융 및 리스채권 14.67억원은 장부 기준. 수준 3 181.32억원과 관계기업 185.48억원, 후속 출자 29억원으로 이루어진 395.80억원에는 기본 70%, 비관 40%, 낙관 90%를 적용합니다. 9월 잔여약정 중 실제 납입 후 남은 12억원에 미회수 비율을 적용해 3.60억원을 더 차감합니다. 전액 장부 대안은 715.94억원, 비관 471.26억원, 공개 가격 자산도 줄이는 한계 시험은 315.04억원. 상장 에이치와이티씨의 보유수량과 토러스 일임의 기초 종목이 미공개여서 9월 말 수준 1 평가를 썼습니다. 지엔코 보통주 간접 노출은 약 16.17억원으로 출자 17억원을 대체해 보는 교차값입니다. 턴어라운드 30호의 국면과 동행하므로 회수율을 함께 움직였으며 이미 담긴 자산을 더하지 않았습니다.", "1등급 + 추정"]
+  - [A14, "기타 금융자산 회수", "{{in.fin}}억원", "금융 수준 1·2 305.47억원, 장기금융 및 리스채권 14.67억원은 장부 기준. 수준 3 181.32억원과 관계기업 185.48억원, 후속 출자 29억원으로 이루어진 395.80억원에는 기본 70%, 비관 40%, 낙관 90%를 적용합니다. 9월 잔여약정 중 실제 납입 후 남은 12억원에 미회수 비율을 적용해 3.60억원을 더 차감합니다. 전액 장부 대안은 715.94억원, 비관 471.26억원, 공개 가격 자산도 줄이는 한계 시험은 315.04억원. 상장 에이치와이티씨의 보유수량과 토러스 일임의 기초 종목이 미공개여서 9월 말 수준 1 평가를 썼습니다. 지엔코 보통주 간접 노출은 약 14.84억원으로 출자 17억원을 대체해 보는 교차값입니다. 턴어라운드 30호의 국면과 동행하므로 회수율을 함께 움직였으며 이미 담긴 자산을 더하지 않았습니다.", "1등급 + 추정"]
   - [A15, "평가 시점까지 현금", "{{in.q4}}억원", "기준은 (3분기 누적 영업활동 77.6441−유형 37.7268−무형 19.3688)÷3 = 6.85억원. 배당은 재무활동이며 회계상 리스 원금은 브릿지의 9월 말 부채로 처리합니다. 2025년 4분기 비교 약 45.04억원. 베트남 잔여 투자의 독립 연말 수치가 없어 평균을 사용합니다.", "1등급 + 추정"]
   - [A16, "주주 외 청구권", "리스 {{in.debt}}억원 · 조합 {{in.mi}}억원", "유동·비유동 리스 15.13+48.28억원. 투자조합 비지배 0.1076억원만 장부가 차감. 베트남 공장은 엠아이텍 100% 소유입니다. 미상환 전환성 증권, 미지급 분기배당 및 확정급여 미적립은 별도 금액 없이 확인했습니다.", "1등급"]
   - [A17, "시나리오와 확률", "30% · 50% · 20%", "별도 계속사업 2022~2025년 매출 성장률은 22.52%, -17.49%, 15.88%, 25.05%로 0% 이하 1회, 0~15% 0회, 15% 이상 3회입니다. 2026년 누적 성장 9.9%와 아시아 약세, 최대 거래처 비중을 보고 과거의 낙관 빈도를 낮췄습니다. 압박 대안 45·45·10, 회복 대안 20·45·35는 신규 물량과 자산 회수 기대를 양방향으로 바꾼 판단입니다.", "1등급 + 추정"]
@@ -1350,10 +1362,12 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const peer=recent&&(fullPeers.length>=2||fullPeers.length===1&&note(proof.peer_reason))?
   av(fullPeers.map(series=>av(five.map(r=>series.get(r.year))))):null;
+ // 자격이 되는 동종 기업이 한 곳뿐이고 사유를 적었으면 그 한 곳과 견준 해도 센다 (가이드라인 4.7절, 2026-12-24).
+ const peerMin=peers.size===1&&note(proof.peer_reason)?1:2;
  let peer_years=0,peer_span=0;
  for(const row of long?.rows??[]){
   const comparison=[...peers.values()].filter(series=>series.has(row.year)).map(series=>series.get(row.year));
-  if(comparison.length<2)continue;
+  if(comparison.length<peerMin)continue;
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
@@ -1415,6 +1429,9 @@ function validate(s){
     s.sections.some((x,i)=>!obj(x)||!note(x.title)||!x.title.startsWith((i+1)+'.')||!Array.isArray(x.blocks)||!x.blocks.length||!x.blocks.every(obj))){
   issue('SECTIONS','sections','순서대로 번호가 붙은 필수 장과 각 장의 본문 블록을 적으세요.');
  }
+ // 접는 상자 (2026-12-25). 제목과 본문 블록이 있어야 하고, 안에 접는 상자나 차트를 넣지 않는다.
+ const badFold=b=>obj(b)&&b.fold!==undefined&&(!obj(b.fold)||!note(b.fold.title)||!Array.isArray(b.fold.blocks)||!b.fold.blocks.length||!b.fold.blocks.every(x=>obj(x)&&x.fold===undefined&&x.chart===undefined));
+ if(arr(s.sections).some(x=>obj(x)&&arr(x.blocks).some(badFold)))issue('SECTION_FOLD','sections','접는 상자(fold)에는 제목(title)과 본문 블록(blocks)을 적으세요. 그 안에 접는 상자나 차트는 넣지 못합니다.');
  if(!Array.isArray(s.sources)||!s.sources.length||!s.sources.every(note))issue('SOURCES','sources','확인한 원자료와 위치를 추적할 수 있도록 출처 목록을 적으세요.');
  if(!arr(s.conclusion?.text).length||!arr(s.conclusion.text).every(note))issue('CONCLUSION','conclusion.text','분석 범위에 맞는 결론을 적으세요.');
  if(s.summary!==undefined&&(!Array.isArray(s.summary)||!s.summary.every(note)))issue('SUMMARY','summary','핵심 요약을 문장 배열로 적으세요.');
@@ -1771,6 +1788,7 @@ else if(k==='cols')h+='<div class="g3">'+v.map(c=>'<div class="cd"'+(c.accent?' 
 else if(k==='metrics')h+='<div class="gr" style="margin-top:12px">'+v.map(x=>mc(x[0],esc(x[1]),x[2]?inline(x[2],D):'')).join('')+'</div>';
 else if(k==='list')h+=ul(v,D);
 else if(k==='chart')h+=chartBox(v);
+else if(k==='fold')h+='<details class="fd"><summary>'+inline(v.title,D)+'</summary><div class="fc">'+blocks(v.blocks,D)+'</div></details>';
 }
 return h;
 }
@@ -1813,13 +1831,21 @@ function historyNote(s,c){
 function impactNote(s,c){
  if(!c.impacts?.length)return '';
  const names=lab(s);
- const rows=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>{
-  const amount=(values,fmt)=>values.map(fmt).join(' / ');
-  return [names[f.key][1],f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amount(r.amounts,v=>F(v,2)),
-   amount(r.equity,v=>F(v,2)),amount(r.per_share,W),[f.ref,f.at,f.reason,f.anchor_reason,f.impact_reason].filter(Boolean).join(' · ')];
- }));
- return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">기본 경로의 채택값 / 하한 입력 / 상한 입력입니다. 다른 가정은 고정합니다.</p>'+
-  tbl({text:true,head:['입력','상태','입력값 ('+s.meta.unit+' 또는 입력 단위)','지분가치 ('+s.meta.unit+')','주당가치','근거와 한계'],rows},{})+'</div>';
+ const list=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>({f,r,name:names[f.key][1]})));
+ // 하한·상한 입력에서 주당가치가 채택값의 주당가치보다 얼마나 달라지는지. 채택값의 가치가 0 이하면 비율을 적지 않는다.
+ const move=(x,i)=>x.r.per_share[0]>0&&Number.isFinite(x.r.per_share[i])?x.r.per_share[i]/x.r.per_share[0]-1:NaN;
+ // 입력값에는 단위를 붙인다. 범위의 끝이 채택값과 같으면 값을 되풀이하지 않는다.
+ const amt=(x,i)=>{const u=names[x.f.key][3];return F(x.r.amounts[i],2)+(u?(u==='%'?'':' ')+u:'');};
+ const cell=(x,i)=>x.r.amounts[i]===x.r.amounts[0]?'채택값과 같음':amt(x,i)+'\u00a0→\u00a0'+W(x.r.per_share[i])+(Number.isFinite(move(x,i))?' ('+PC(move(x,i))+')':'');
+ const rows=list.map(x=>[x.name,x.f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amt(x,0),cell(x,1),cell(x,2),
+  [x.f.ref,x.f.at,x.f.reason,x.f.anchor_reason,x.f.impact_reason].filter(Boolean).join(' · ')]);
+ const span=x=>Math.max(...[1,2].map(i=>Number.isFinite(move(x,i))?Math.abs(move(x,i)):0));
+ const top=list.filter(x=>span(x)>0).sort((p,q)=>span(q)-span(p)).slice(0,3);
+ const lead=top.length?'주당가치를 가장 크게 움직이는 입력은 '+top.map(x=>x.name+' ('+[1,2].map(i=>Number.isFinite(move(x,i))?PC(move(x,i)):'-').join(', ')+')').join(' · ')+'입니다. ':'';
+ return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
+  tbl({text:true,head:['입력','상태','채택값','하한 입력 → 주당가치','상한 입력 → 주당가치','근거와 한계'],rows},{})+
+  '<details class="fd"><summary>지분가치로 보기</summary><div class="fc">'+
+  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div>';
 }
 function renderBrief(s,c){
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
@@ -1898,7 +1924,7 @@ h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조�
  '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+
  '"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="시뮬레이션 가치 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div></div>';
 }else h+='<p class="sm" id="mcG">N/A · '+esc(A.mc_note||s.mos?.downside?.omitted_risk||'분포 미산출')+'</p>';
-h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 양의 가치입니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 가치를 기준으로 현재가가 얼마나 낮은지를 잰 값입니다(1 − 가격 ÷ 양의 가치). 음수면 현재가가 그 가치보다 높습니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><p class="sm" id="mosN" style="margin-top:.5rem"></p><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
 h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
 let n=7;
 if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
@@ -1961,7 +1987,7 @@ $('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) 
 $('vC').textContent=W(r.vc);
 const pos=r.vc>0;
 $('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
-$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'가치 ÷ 현재가 − 1':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
 $('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
 let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
 for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
@@ -2024,8 +2050,8 @@ if(!CUR)return;
 const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
 const bt=!Number.isFinite(bear)?'비관 경로 가치 N/A · 계산 입력을 확인하세요.':!bpos?S0.name+' 시나리오에서 주주 몫이 남지 않습니다. 계산상 주당 자본 부족액은 '+W(Math.max(0,-bear))+'입니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높습니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(-bd*100,1)+'% 낮습니다.';
 VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+(modern(SPEC)?'':bt);
-let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV),v=bt;
-if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok&&!wpos?NV:'');
+let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'1 − 현재가 ÷ 가치':NV),v=bt;
+if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok?(wpos?'1 − 현재가 ÷ 가치':NV):'');
 if(modern(SPEC)){
  const d=downside(SPEC,p,MCR,CUR.sv);
  const percent=x=>F(x*100,1)+'%';
@@ -2052,6 +2078,11 @@ else if(MCR){const z=V16(SPEC),lo0=z?MCR.p01<0:MCR.p10<0,req=z?1-MCR.low/MCR.p50
 h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
 v=(z?'요구 안전마진은 분포의 중앙값에서 아래 절반의 평균까지의 거리로 정했고 현재 ':'요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 ')+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?(z?'0 이하로 계산된 값은 0으로 두고 평균했습니다. ':'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. '):'')+(z&&mcMix(SPEC)?'이 분포에는 시나리오의 확률이 들어 있습니다. ':'')+bt;}
 $('mosG').innerHTML=h;$('mosS').textContent=v;
+// 읽는 법 (2026-12-25). 두 비율의 분모가 다르다는 것과 기준의 뜻을 고정 문구로 적는다.
+{const d=modern(SPEC)?downside(SPEC,p,MCR,CUR.sv):{};
+$('mosN').textContent="계산기와 시나리오 표의 '현재가 대비'는 현재가를 기준으로 가치를 잰 값(가치 ÷ 현재가 − 1)이어서, 같은 차이도 안전마진과 숫자가 조금 다릅니다."+
+ (d.type==='model'?' 모형 기반 안전마진 기준은 모의실험으로 얻은 가치 분포에서 아래쪽 절반의 평균이 중앙값보다 얼마나 낮은지를 잰 값입니다(1 − 아래 절반의 평균 ÷ 중앙값). 가정이 불리한 쪽으로 어긋났을 때 가치가 내려가는 폭의 어림이고, 현재 안전마진도 같은 중앙값으로 재서 견줍니다.':
+  d.type==='scenario'?' 시나리오 기반 안전마진 기준은 비관 시나리오 가치가 기본 시나리오 가치보다 얼마나 낮은지를 잰 값입니다(1 − 비관 가치 ÷ 기본 가치). 현재 안전마진도 같은 기본 가치로 재서 견줍니다.':'');}
 $('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
 const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
 h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
@@ -2116,6 +2147,9 @@ dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentEleme
 document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
 })();
+// 접는 상자는 인쇄할 때 모두 펼친다 (docs/DESIGN.md 4장)
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fd:not([open])').forEach(d=>{d.open=true;d.dataset.p='1';}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details.fd[data-p]').forEach(d=>{d.open=false;delete d.dataset.p;}));
 (function(){
 const boot=document.getElementById('boot');
 if(!window.jsyaml||!window.Chart){boot.textContent='필요한 라이브러리(js-yaml, Chart.js)를 불러오지 못했습니다. 새로고침해 보세요.';if(!window.jsyaml)return;}

@@ -84,6 +84,14 @@ body>.rp{max-width:880px;margin:0 auto}
 .rp .fb button[data-tooltip]:not([aria-expanded="true"]):hover::after,.rp .fb button[data-tooltip]:not([aria-expanded="true"]):focus-visible::after{content:attr(data-tooltip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 8px;font-size:var(--fs-xs);line-height:1.4;white-space:nowrap;color:var(--surface-1);background:var(--text-primary);border-radius:6px;pointer-events:none}
 }
 @media print{.rp .fb{display:none}}
+/* 접는 상자: docs/DESIGN.md 4장 */
+.rp details.fd{margin:.75rem 0;border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border)}
+.rp details.fd>summary{padding:.5rem 0;font-size:var(--fs-sm);color:var(--text-secondary);cursor:pointer}
+.rp details.fd>summary:hover,.rp details.fd[open]>summary{color:var(--text-primary)}
+.rp details.fd[open]>summary{font-weight:500}
+.rp details.fd>.fc{padding:0 0 .75rem}
+.rp details.fd+details.fd{margin-top:-.75rem;border-top:0}
+.rp #factImpacts table.t{word-break:keep-all}
 /* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
 @media (max-width:640px){
 :root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
@@ -136,7 +144,7 @@ meta:
   title: "대한약품 가치평가 보고서"
   code: "023910 · 코스닥"
   written: "2026-12-09"
-  price_date: "2026-12-08"
+  price_date: "2026-12-24"
   price_note: "한국거래소 정규시장 종가"
   fin: "2026년 3분기 별도 정기공시 · 분기 감사·검토의견 미기재"
   valuation_date: "2026-12-31"
@@ -144,14 +152,14 @@ meta:
   base_year: 2026
   caveat: "장부 금융자산을 기본으로 인정하고, 장기 영업이익률과 금융자산 인정액에 따른 가치 범위를 함께 제시합니다."
 headline:
-  - ["보통주 주가", "25,950원", "52주 수정주가 장중 23,250~31,200원"]
-  - ["시가총액", "1,557억원", "상장 보통주 600만 주"]
+  - ["보통주 주가", "26,300원", "52주 수정주가 장중 23,250~31,200원"]
+  - ["시가총액", "1,578억원", "상장 보통주 600만 주"]
   - ["최근 12개월 영업이익률", "12.74%", "매출 2,174억원 · 영업이익 277억원"]
-  - ["현금·금융자산", "1,409억원", "9월 말 기준 · 시가총액의 90.5%"]
+  - ["현금·금융자산", "1,409억원", "9월 말 기준 · 시가총액의 89.3%"]
 summary:
   - "대한약품은 병원과 의원에서 쓰는 생리식염수, 포도당 수액, 영양수액과 소용량 주사제를 만들어 의료기관과 의약품 도매상에 팝니다."
   - "허가받은 멸균 설비와 전국 공급망은 새 업체의 진입을 어렵게 합니다. 기존 경쟁사도 증설할 수 있고, 가격이 묶인 상태에서 원가가 올랐습니다. 회사만의 단위 원가나 납품 유지율을 확인하기 전에는 초과이익이 장기적으로 보호된다고 보기 어렵습니다."
-  - "{{case}}의 주당 내재가치는 {{base_value}}, 확률가중 주당가치는 {{weighted}}입니다. 12월 8일 종가 25,950원은 {{case_short}} 가치의 {{ratio}}이고, 평가 범위는 {{range}}입니다."
+  - "{{case}}의 주당 내재가치는 {{base_value}}, 확률가중 주당가치는 {{weighted}}입니다. 12월 24일 종가 26,300원은 {{case_short}} 가치의 {{ratio}}이고, 평가 범위는 {{range}}입니다."
   - "장부 금융자산을 인정한 가격 내포 정상 영업이익률은 {{implied}}입니다. 9월 말 현금·금융자산을 모두 빼면 {{implied_alt1}}로 올라, 주가만으로 영업 전망과 자산에 대한 시장의 할인을 구분하기 어렵습니다."
   - "가치를 바꿀 사건은 보험약가의 실제 품목별 조정(C01)과 새 설비의 비용 절감(C02)입니다. 2027~2028년 건강보험심사평가원 약제 목록과 정기보고서에서 확인합니다. 각각의 확률은 신청 여부와 비용 절감액을 확인할 때까지 판단하기 어렵습니다."
   - "가장 강한 반론은 경쟁사 역시 증설했고 이미 늘어난 감가상각과 원재료비를 판매가로 넘기기 어렵다는 점입니다. 매출 증가에도 매출총이익률이 26% 안팎으로 굳거나 금융자산이 낮은 수익의 투자에 쓰이면 평가를 다시 해야 합니다. 확률가중 가치에 대한 가격의 할인폭은 {{w_mos}}입니다. 비관 경로의 금액과 현재가는 안전마진 장에 함께 표시했습니다."
@@ -172,8 +180,8 @@ sections:
             - ["발행주식", "보통주 600만 주 · 우선주 없음"]
             - ["자기주식", "12만 주 · 주가 안정 및 주주가치 제고 목적의 직접 취득"]
             - ["최대주주", "이윤우 25.08%(12월 4일) · 특별관계인 등을 포함한 분기보고서 합계는 9월 말 39.97%"]
-            - ["시가총액과 외국인 보유", "1,557억원 · 외국인 약 19.9%(12월 8일 매일경제 시세, 거래소 외국인 잔액 원표 미대조)"]
-      - note: "자료는 대한약품 2025년 사업보고서와 2026년 반기·3분기 공시, KRX 12월 8일 스냅샷과 12월 4일 임원 보유상황입니다."
+            - ["시가총액과 외국인 보유", "1,578억원 · 외국인 약 19.9%(12월 8일 매일경제 시세, 거래소 외국인 잔액 원표 미대조)"]
+      - note: "자료는 대한약품 2025년 사업보고서와 2026년 반기·3분기 공시, KRX 12월 24일 스냅샷과 12월 4일 임원 보유상황입니다."
     link:
       - ["영업이 한 법인에 있고 상장 보통주는 600만 주입니다.", "sc, px", "해당 주식 수와 거래소 종가 적용"]
   - title: "2. 사업 부문과 비즈니스 모델"
@@ -351,7 +359,7 @@ sections:
             - ["박환석", "사외이사", "상근", "2029-03-28"]
             - ["김광희", "감사", "상근", "2029-03-28"]
       - p: "9월 말 최대주주와 특수관계인의 공시 지분은 39.97%입니다. 12월 4일 회장 보유 공시는 개인 지분 25.08%를 보여 줍니다. 3분기 주석은 특수관계자 영업 거래와 채권·채무가 없고 특수관계인 배당 23.64억원은 지급됐다고 설명합니다. 이사회는 사내이사 3인과 사외이사 1인으로 구성되고 감사가 별도로 있습니다. 별도 기업가치 제고 계획은 DART·KIND와 회사 투자 메뉴 검색에서 확인되지 않았습니다."
-      - p: "순이익 기준 배당 하한과 최근 현금배당의 실제 지급 규모는 구분했습니다. 환원율은 15% 정책을 최근 12개월 순이익 244.58억원에 적용한 36.69억원을 평가 모형의 다음 해 영업 잉여현금 추정치로 나눠 정했습니다. 실제 직전 주당 배당 1,000원은 12월 8일 종가의 3.85%입니다."
+      - p: "순이익 기준 배당 하한과 최근 현금배당의 실제 지급 규모는 구분했습니다. 환원율은 15% 정책을 최근 12개월 순이익 244.58억원에 적용한 36.69억원을 평가 모형의 다음 해 영업 잉여현금 추정치로 나눠 정했습니다. 실제 직전 주당 배당 1,000원은 12월 24일 종가의 3.80%입니다."
     link:
       - ["실제 지급 배당과 향후 배당 가정을 구분하고 자기주식은 소각 결의 전에 포함합니다.", "sc, div, T, pay, dps", "공시 확인과 조건부 소각"]
       - ["금융자산의 장부가와 주주에게 돌아오는 시점을 구분합니다.", "cash, fin", "장부 기본 · 조건부 역산"]
@@ -381,8 +389,8 @@ story:
     - ["금융자산과 영업의 구분", "현금·단기 금융과 장기 금융을 각각 장부 기준으로 인정", "분기 주석 11·14", "—"]
   check: "가능성은 수액 제작과 국내 판매가 이어지는 경로입니다. 개연성은 2026년 9개월 기초수액 매출과 높은 공장 가동에서 확인합니다. 확률 판단은 최근 수익성 약화에 하방 무게를 더 두고 장기 수익성 회복에는 공시로 확인해야 할 조건을 붙였습니다."
 valuation:
-  lead: "영업의 가치에 현금·금융자산을 더하고 리스와 미적립 퇴직급여를 뺍니다. 2026년 말 평가액은 12월 8일로 할인해 주가와 비교합니다."
-  intro: "단일 의약품 제조 법인에 원화 기업 잉여현금흐름 할인법을 적용했습니다. 기업 잉여현금흐름은 세후 영업이익에서 설비와 재고 등에 추가로 들어가는 순투자를 뺀 돈입니다. 1~3년차는 성장률과 이익률을 직접 놓고, 2029년 이후 성숙 경로를 적용합니다. 매출 감소 시 운전자본 일부가 회수될 수 있으나 설비도 같은 비율로 즉시 줄어들지는 않습니다. 비관의 매출 감소 연도에는 모형의 순재투자를 0으로 제한했습니다. 2026년 4분기 영업현금 조정은 브릿지에 넣었고 신규사업을 별도로 뗄 확정 사업은 없습니다. 내포 영업가치는 다음 해 영업이익의 {{ev_ebit}} 및 세후영업이익의 {{ev_nopat}}입니다. 12월 8일 KRX 시가총액을 2025년 별도 순이익으로 나눈 주가수익배수는 대한약품 5.63배, JW생명과학 6.50배, HK이노엔 15.33배입니다. 주가수익배수는 금융자산·이자와 사업 구성도 반영하므로 영업가치 배수와 함께 참고합니다."
+  lead: "영업의 가치에 현금·금융자산을 더하고 리스와 미적립 퇴직급여를 뺍니다. 2026년 말 평가액은 12월 24일로 할인해 주가와 비교합니다."
+  intro: "단일 의약품 제조 법인에 원화 기업 잉여현금흐름 할인법을 적용했습니다. 기업 잉여현금흐름은 세후 영업이익에서 설비와 재고 등에 추가로 들어가는 순투자를 뺀 돈입니다. 1~3년차는 성장률과 이익률을 직접 놓고, 2029년 이후 성숙 경로를 적용합니다. 매출 감소 시 운전자본 일부가 회수될 수 있으나 설비도 같은 비율로 즉시 줄어들지는 않습니다. 비관의 매출 감소 연도에는 모형의 순재투자를 0으로 제한했습니다. 2026년 4분기 영업현금 조정은 브릿지에 넣었고 신규사업을 별도로 뗄 확정 사업은 없습니다. 내포 영업가치는 다음 해 영업이익의 {{ev_ebit}} 및 세후영업이익의 {{ev_nopat}}입니다. 12월 24일 KRX 시가총액을 2025년 별도 순이익으로 나눈 주가수익배수는 대한약품 5.71배, JW생명과학 6.46배, HK이노엔 15.98배입니다. 주가수익배수는 금융자산·이자와 사업 구성도 반영하므로 영업가치 배수와 함께 참고합니다."
 model:
   explicit_years: 3
   cyclical: true
@@ -418,8 +426,8 @@ inputs:
   "주가 비교":
     rows:
       - [sc, "보통주 수", 6, "백만주", 0.01, A09]
-      - [px, "12월 8일 종가", 25950, "원", 50, A09]
-      - [days, "평가 시점까지의 시차", 23, "일", 1, A09]
+      - [px, "12월 24일 종가", 26300, "원", 50, A09]
+      - [days, "평가 시점까지의 시차", 7, "일", 1, A09]
   "환원과 수렴 가정":
     place: mos
     rows:
@@ -478,7 +486,7 @@ analysis:
     benchmark_label: "2016~2025년 10년 단순평균"
     context: "역산은 현재가를 설명하는 장기 마진입니다. 4분기 추정과 명시 연도 수익률·성장률, 할인율을 고정하고 장기 마진만 움직였습니다."
     judge: false
-    note: "9월 말 현금·금융자산이 시가총액의 약 90.5%입니다. 가격이 영업 쇠퇴, 금융자산 할인, 또는 가격 수렴 지연 가운데 무엇을 반영하는지 하나의 가격에서 분리할 수 없습니다."
+    note: "9월 말 현금·금융자산이 시가총액의 약 89.3%입니다. 가격이 영업 쇠퇴, 금융자산 할인, 또는 가격 수렴 지연 가운데 무엇을 반영하는지 하나의 가격에서 분리할 수 없습니다."
     alt:
       - {label: "9월 말 현금과 금융자산 장부가를 모두 빼는 경우", set: {cash: 0, fin: 0}}
       - {label: "장기금융자산 장부가만 빼는 경우", set: {fin: 0}}
@@ -586,7 +594,7 @@ quality:
     roc: {status: estimated, ref: A07, at: "안정기 명목 원화 자본비용", range: [8.3, 10.3], importance: material, impact_reason: "안정기 신규 투자 수익률에는 장기 재투자의 지속성이 달려 있습니다."}
     sc: {status: verified, ref: A09, at: "주석 15~16, KRX 상장 수량 및 12월 소유상황 보고"}
     px: {status: verified, ref: A09, at: "KRX 시가총액 ÷ 상장 보통주 수"}
-    days: {status: verified, ref: A09, at: "12월 8일부터 12월 31일까지 달력 일수"}
+    days: {status: verified, ref: A09, at: "12월 24일부터 12월 31일까지 달력 일수"}
     T: {status: estimated, ref: A10, at: "가치와 가격의 수렴 기간 규칙", range: [3, 7], importance: immaterial, impact_reason: "기간은 연환산 기대수익을 바꾸며 내재가치를 바꾸지 않습니다."}
     pay: {status: estimated, ref: A10, at: "순이익 15%를 잉여현금흐름 대비로 환산", range: [15, 35], importance: immaterial, impact_reason: "가정 환원율은 대기 수익률의 표시용입니다."}
     dps: {status: verified, ref: A10, at: "2025년 결산 배당결정과 3분기 주석 17-2"}
@@ -623,7 +631,7 @@ views:
   bear: "작성자 정리. 최근 마진이 설비 증설 이전보다 낮고, 저가 규제 품목에서 원가 상승이 남으면 외형 성장이 이익과 함께 오르지 않을 수 있습니다. 금융자산의 환원 시기도 가치와 가격의 격차에 영향을 줍니다."
 conclusion:
   text:
-    - "{{case}}의 주당 내재가치는 {{base_value}}, 확률가중 주당가치는 {{weighted}}입니다. 12월 8일 종가 25,950원은 {{case_short}} 가치의 {{ratio}}입니다. 확률가중 기준은 {{w_mos}}입니다."
+    - "{{case}}의 주당 내재가치는 {{base_value}}, 확률가중 주당가치는 {{weighted}}입니다. 12월 24일 종가 26,300원은 {{case_short}} 가치의 {{ratio}}입니다. 확률가중 기준은 {{w_mos}}입니다."
     - "영업자산 가치는 {{op_value}}입니다. 향후 10년 누적 재투자는 {{reinv10}}, 10년차 투하자본이익률은 {{roic10}}입니다. 10년 누적 재투자는 늘어나는 매출을 위한 순설비와 운전자본이며, 기존 설비 대체는 감가상각과 유지투자가 상쇄된다고 봤습니다. 10년 누적 순재투자는 2023~2025년 유형자산 현금 취득 622억원보다 큽니다. 2036년 매출 규모는 현재의 약 1.4배이며 같은 범위의 시장규모가 없어 점유율로 환산하지 않았습니다. 2027~2031년에는 매출이 늘어도 이익률이 하락해 매출 증가분 중 이익이 되는 비율이 약 2%에 그칩니다. 2016~2025년 전체의 13.7%보다 낮은 경로입니다."
     - "시장이 반영한 정상 영업이익률은 장부 금융자산을 인정할 때 {{implied}}, 9월 말 현금·금융자산을 빼면 {{implied_alt1}}입니다. 장부 가치만큼 돌려받는 시점이 확인되지 않았으므로 두 수치를 함께 봐야 합니다."
     - "가장 강한 반론은 가동 시간이 이미 높고, 입찰 가격과 보험 상한이 경직적인 가운데 경쟁사가 추가 공급할 수 있다는 점입니다. 주요 수액 가격이 그대로인데 총이익률이 26% 안팎에 머물거나, 금융자산이 낮은 수익의 투자로 바뀌면 분석을 다시 해야 합니다. 반대로 동일 규격의 단위 제조·배송비 우위나 다년 납품 유지율이 확인되면 해자 판정도 달라집니다."
@@ -636,7 +644,7 @@ sources:
   - "[1등급] 대한약품 과거 감사 재무제표. 조회 2026-12-09. [2020](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20210316000540) · [2021](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20220321000548) · [2022](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230317000898) · [2023](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240320000471) · [2024](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250318000608)"
   - "[1등급] JW생명과학 사업보고서, 별도 손익 및 사업의 내용(조회 2026-12-09). [2025년](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001371) · [2023년](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240318000767) · [2025년 KIND 본문](https://kind.krx.co.kr/external/2026/03/18/001959/20260318009034/11011.htm)"
   - "[1등급] HK이노엔 2025년 사업보고서의 별도 손익과 수액 매출 및 회사 IR(조회 2026-12-09). [20260318000705](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000705) · [2025년 2분기 IR](https://kind.krx.co.kr/external/dst/irReference/17459/2Q25_HK%EC%9D%B4%EB%85%B8%EC%97%94_IR_presentation_Kor_vF_de.pdf)"
-  - "[1등급] 한국거래소 2026-12-08 시세 스냅샷의 시가총액과 상장 주식 수. 12월 9일 스냅샷은 조회 시 0건. 52주 장중 범위는 키움 2025-12-09~2026-12-08 수정 일봉. [KRX 정보데이터시스템](https://data.krx.co.kr)"
+  - "[1등급] 한국거래소 2026-12-24 시세 스냅샷의 시가총액과 상장 주식 수(2026-12-28 조회). 52주 장중 범위는 키움 2025-12-09~2026-12-08 수정 일봉. [KRX 정보데이터시스템](https://data.krx.co.kr)"
   - "[2등급] 한국은행 금융시장국·국제국 2026-12-08 일일 금융·외환시장 동향, 10년 국고채 수익률 3.84%. 종가 3.843%는 연합인포맥스 인용표로도 대조. 제공받은 한국은행 12월 8일자 금융시장 주요지표 XLSX는 표의 관측일이 12월 7일까지이고 10년물 항목이 없어 해당 수치는 일일 동향에서 확인했습니다. [한국은행](https://www.bok.or.kr) · [12월 8일 마감 보도](https://www.yna.co.kr/view/AKR20261208153100008)"
   - "[2등급] 다모다란 세계 업종 기준 Drugs (Pharmaceutical), 2026-01-05. BetasGlobal, marginGlobal, capexGlobal, waccGlobal, fundgrEBGlobal. 2026-07-01 나라별 위험 자료(7월 9일 스프레드 수정), 2026-01-09 저장 합성등급표. [Damodaran Data](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html)"
   - "[2등급] 보건복지부 약제 결정·조정 기준 제2026-161호(2026-08-01 시행), 심평원 12월 퇴장방지의약품(2026-11-27). [개정 고시](https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283422&amp;chrClsCd=010202&amp;urlMode=admRulRvsInfoR) · [심평원 목록](https://www.hira.or.kr/bbsDummy.do?brdBltNo=366&amp;brdScnBltNo=4&amp;pgmid=HIRAA030019000000)"
@@ -654,7 +662,7 @@ assumptions:
   - [A06, "실효·한계세율", "{{in.tax}}% · {{in.taxT}}%", "기준 21.94182%(2021~2025 법인세비용 386.39474 ÷ 세전이익 1,760.99692) · 채택 21.94% · 기준값과 같음. 손실 연도 없음. 2026년 9개월 실효세율은 22.09%. 안정기 최고 법인세 25% + 지방세 2.5%를 적용합니다.", "1·2 + 추정"]
   - [A07, "영구성장률과 안정기 자본수익률", "{{in.gT}}% · {{in.roc}}%", "영구성장 기준 2.50%(원화 무위험 3.50 − 1.00 = 2.50, 0.5%p 단위) · 채택 2.50% · 기준값과 같음. 신규 자본수익률 기준 안정기 자본비용 8.29836% · 채택 8.30% · 기준값과 같음. 다모다란 세계 업종의 자본수익률 14.74% 및 달러 자본비용 9.22%, 원화 무차입 자본비용 8.30%를 비교했습니다. 세계 자본비용과의 차이는 통화·금리·프리미엄과 업종 평균 차입구성입니다.", "2 + 추정"]
   - [A08, "원화 할인율", "현재·안정기 약 8.30%", "무위험 기준 3.453%(국고채 마감 3.843 − 국가 스프레드 0.39) · 채택 3.50% · 기준값과 같음. 한국은행은 당일 3.84%로 표시합니다. ERP 기준 한국 4.81%(내수 98.21%, 생산 안산, 수출 세부 지역 비중 미공시) · 채택 4.80%. 현금 보정 비레버드 베타 1.00 × [1+(1−0.275)×0.53756/1,557] = 1.00025 · 채택 1.00. 부채비중 0.0345% · 채택 0.03%. 안정기 부채 비중은 유지. 합성 Aaa/AAA 스프레드 0.40%를 무위험이자율에 더합니다.", "1·2 + 추정"]
-  - [A09, "주식·주가·시차", "{{in.sc}}백만 주 · {{in.px}}원 · {{in.days}}일", "12월 8일 KRX 시가총액 1,557억원 ÷ 600만 주. 자기주식 12만 주는 소각 결의 미확인으로 유지. 2026년 12월 31일과 12월 8일의 차이는 23일입니다.", "1"]
+  - [A09, "주식·주가·시차", "{{in.sc}}백만 주 · {{in.px}}원 · {{in.days}}일", "12월 24일 KRX 시가총액 1,578억원 ÷ 600만 주. 자기주식 12만 주는 소각 결의 미확인으로 유지. 2026년 12월 31일과 12월 24일의 차이는 7일입니다.", "1"]
   - [A10, "수렴과 현금배당", "{{in.T}}년 · {{in.pay}}% · {{in.dps}}원", "기준 5년(12개월 안에 시점과 확률을 확인한 괴리 해소형 촉매 없음) · 채택 5년 · 기준값과 같음. 공시 순익 기준 15% × 최근 12개월 순익 244.58415억원 ÷ 다음 해 영업 잉여현금 약 181억원. 직전 결산 주당 1,000원은 2026년 4월 지급.", "1 + 추정"]
   - [A11, "현금·장단기 금융자산", "{{in.cash}}억원 · {{in.fin}}억원", "주석 11·14. 현금 612.28907631 + 단기금융 537.36765146 = 1,149.65672777억원, 장기금융 259.57668798억원. 9월 말 기준. 단기 중금채 등 508.41, 단기 보험 등 28.96, 장기 정기예적금 등 70.00, 장기 보험 등 189.58억원. 기본은 장부 전액, 장기 금융이나 전체 현금성 금융을 빼는 경로도 별도 점검.", "1"]
   - [A12, "4분기 현금 조정", "{{in.q4}}억원", "3분기 현금흐름표 기준 (308.55207131−83.85350035) ÷ 3 = 74.89952365억원. 배당은 재무활동에 분류됐고 이미 지급. 소진 범위는 0억원, 110억원 상단은 9개월 분기평균 영업현금 102.85억원 부근의 저투자 분기를 고려한 추정입니다.", "1 + 추정"]
@@ -679,7 +687,9 @@ changelog:
     - - "빠진 위험의 출처"
       - "2026-12-10"
       - "빠진 하방 위험을 이 회사의 공시에서 확인되는 노출(반월공장 한 곳에 모인 생산)로 좁히고 출처를 달았습니다. 금융자산의 대규모 훼손은 어느 회사에나 해당하는 극단이어서 빠진 위험에서 빼고 모형 한계에만 남겼습니다. 정상 영업이익률 변동 ±0.50%p는 과거 10년 평균의 오차(±0.81%p)로 바꾸지 않았습니다. 이 보고서의 정상 이익률은 10년 평균이 아니라 최근 수준에서 정한 값이어서 그 오차가 근거가 되지 못합니다. 입력값과 주당가치는 그대로입니다."
-      - "검사 경고를 정리했습니다 (사용자 요청). 고친 사람은 Claude입니다."</textarea>
+      - "검사 경고를 정리했습니다 (사용자 요청). 고친 사람은 Claude입니다."
+    - ["주가 기준일 변경", "2026-12-28", "주가 기준일을 12월 8일에서 12월 24일로 바꿈. 종가 25,950원 → 26,300원. 기본 주당가치 69,800원 → 70,000원, 확률가중 68,500원 → 68,700원.", "사용자 요청. 영업 가정과 할인율은 작성 당시 그대로이며, 가치가 조금 달라진 것은 주가 기준일까지의 할인 일수가 줄어서임. 본문에 '약 OO원'으로 적은 조건별 계산값은 다시 계산하지 않음(차이 0.5% 이내). 고친 사람은 Claude."]
+</textarea>
 <div style="margin:.5rem 0"><button id="reb">이 YAML로 렌더링</button></div>
 <nav class="fb" id="fb" aria-label="문서 이동">
 <div class="tc" id="fbC" hidden></div>
@@ -1457,10 +1467,12 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const peer=recent&&(fullPeers.length>=2||fullPeers.length===1&&note(proof.peer_reason))?
   av(fullPeers.map(series=>av(five.map(r=>series.get(r.year))))):null;
+ // 자격이 되는 동종 기업이 한 곳뿐이고 사유를 적었으면 그 한 곳과 견준 해도 센다 (가이드라인 4.7절, 2026-12-24).
+ const peerMin=peers.size===1&&note(proof.peer_reason)?1:2;
  let peer_years=0,peer_span=0;
  for(const row of long?.rows??[]){
   const comparison=[...peers.values()].filter(series=>series.has(row.year)).map(series=>series.get(row.year));
-  if(comparison.length<2)continue;
+  if(comparison.length<peerMin)continue;
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
@@ -1522,6 +1534,9 @@ function validate(s){
     s.sections.some((x,i)=>!obj(x)||!note(x.title)||!x.title.startsWith((i+1)+'.')||!Array.isArray(x.blocks)||!x.blocks.length||!x.blocks.every(obj))){
   issue('SECTIONS','sections','순서대로 번호가 붙은 필수 장과 각 장의 본문 블록을 적으세요.');
  }
+ // 접는 상자 (2026-12-25). 제목과 본문 블록이 있어야 하고, 안에 접는 상자나 차트를 넣지 않는다.
+ const badFold=b=>obj(b)&&b.fold!==undefined&&(!obj(b.fold)||!note(b.fold.title)||!Array.isArray(b.fold.blocks)||!b.fold.blocks.length||!b.fold.blocks.every(x=>obj(x)&&x.fold===undefined&&x.chart===undefined));
+ if(arr(s.sections).some(x=>obj(x)&&arr(x.blocks).some(badFold)))issue('SECTION_FOLD','sections','접는 상자(fold)에는 제목(title)과 본문 블록(blocks)을 적으세요. 그 안에 접는 상자나 차트는 넣지 못합니다.');
  if(!Array.isArray(s.sources)||!s.sources.length||!s.sources.every(note))issue('SOURCES','sources','확인한 원자료와 위치를 추적할 수 있도록 출처 목록을 적으세요.');
  if(!arr(s.conclusion?.text).length||!arr(s.conclusion.text).every(note))issue('CONCLUSION','conclusion.text','분석 범위에 맞는 결론을 적으세요.');
  if(s.summary!==undefined&&(!Array.isArray(s.summary)||!s.summary.every(note)))issue('SUMMARY','summary','핵심 요약을 문장 배열로 적으세요.');
@@ -1878,6 +1893,7 @@ else if(k==='cols')h+='<div class="g3">'+v.map(c=>'<div class="cd"'+(c.accent?' 
 else if(k==='metrics')h+='<div class="gr" style="margin-top:12px">'+v.map(x=>mc(x[0],esc(x[1]),x[2]?inline(x[2],D):'')).join('')+'</div>';
 else if(k==='list')h+=ul(v,D);
 else if(k==='chart')h+=chartBox(v);
+else if(k==='fold')h+='<details class="fd"><summary>'+inline(v.title,D)+'</summary><div class="fc">'+blocks(v.blocks,D)+'</div></details>';
 }
 return h;
 }
@@ -1920,13 +1936,21 @@ function historyNote(s,c){
 function impactNote(s,c){
  if(!c.impacts?.length)return '';
  const names=lab(s);
- const rows=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>{
-  const amount=(values,fmt)=>values.map(fmt).join(' / ');
-  return [names[f.key][1],f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amount(r.amounts,v=>F(v,2)),
-   amount(r.equity,v=>F(v,2)),amount(r.per_share,W),[f.ref,f.at,f.reason,f.anchor_reason,f.impact_reason].filter(Boolean).join(' · ')];
- }));
- return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">기본 경로의 채택값 / 하한 입력 / 상한 입력입니다. 다른 가정은 고정합니다.</p>'+
-  tbl({text:true,head:['입력','상태','입력값 ('+s.meta.unit+' 또는 입력 단위)','지분가치 ('+s.meta.unit+')','주당가치','근거와 한계'],rows},{})+'</div>';
+ const list=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>({f,r,name:names[f.key][1]})));
+ // 하한·상한 입력에서 주당가치가 채택값의 주당가치보다 얼마나 달라지는지. 채택값의 가치가 0 이하면 비율을 적지 않는다.
+ const move=(x,i)=>x.r.per_share[0]>0&&Number.isFinite(x.r.per_share[i])?x.r.per_share[i]/x.r.per_share[0]-1:NaN;
+ // 입력값에는 단위를 붙인다. 범위의 끝이 채택값과 같으면 값을 되풀이하지 않는다.
+ const amt=(x,i)=>{const u=names[x.f.key][3];return F(x.r.amounts[i],2)+(u?(u==='%'?'':' ')+u:'');};
+ const cell=(x,i)=>x.r.amounts[i]===x.r.amounts[0]?'채택값과 같음':amt(x,i)+'\u00a0→\u00a0'+W(x.r.per_share[i])+(Number.isFinite(move(x,i))?' ('+PC(move(x,i))+')':'');
+ const rows=list.map(x=>[x.name,x.f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amt(x,0),cell(x,1),cell(x,2),
+  [x.f.ref,x.f.at,x.f.reason,x.f.anchor_reason,x.f.impact_reason].filter(Boolean).join(' · ')]);
+ const span=x=>Math.max(...[1,2].map(i=>Number.isFinite(move(x,i))?Math.abs(move(x,i)):0));
+ const top=list.filter(x=>span(x)>0).sort((p,q)=>span(q)-span(p)).slice(0,3);
+ const lead=top.length?'주당가치를 가장 크게 움직이는 입력은 '+top.map(x=>x.name+' ('+[1,2].map(i=>Number.isFinite(move(x,i))?PC(move(x,i)):'-').join(', ')+')').join(' · ')+'입니다. ':'';
+ return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
+  tbl({text:true,head:['입력','상태','채택값','하한 입력 → 주당가치','상한 입력 → 주당가치','근거와 한계'],rows},{})+
+  '<details class="fd"><summary>지분가치로 보기</summary><div class="fc">'+
+  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div>';
 }
 function renderBrief(s,c){
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
@@ -2005,7 +2029,7 @@ h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조�
  '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+
  '"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="시뮬레이션 가치 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div></div>';
 }else h+='<p class="sm" id="mcG">N/A · '+esc(A.mc_note||s.mos?.downside?.omitted_risk||'분포 미산출')+'</p>';
-h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 양의 가치입니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 가치를 기준으로 현재가가 얼마나 낮은지를 잰 값입니다(1 − 가격 ÷ 양의 가치). 음수면 현재가가 그 가치보다 높습니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><p class="sm" id="mosN" style="margin-top:.5rem"></p><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
 h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
 let n=7;
 if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
@@ -2068,7 +2092,7 @@ $('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) 
 $('vC').textContent=W(r.vc);
 const pos=r.vc>0;
 $('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
-$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'가치 ÷ 현재가 − 1':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
 $('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
 let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
 for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
@@ -2131,8 +2155,8 @@ if(!CUR)return;
 const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
 const bt=!Number.isFinite(bear)?'비관 경로 가치 N/A · 계산 입력을 확인하세요.':!bpos?S0.name+' 시나리오에서 주주 몫이 남지 않습니다. 계산상 주당 자본 부족액은 '+W(Math.max(0,-bear))+'입니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높습니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(-bd*100,1)+'% 낮습니다.';
 VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+(modern(SPEC)?'':bt);
-let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV),v=bt;
-if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok&&!wpos?NV:'');
+let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'1 − 현재가 ÷ 가치':NV),v=bt;
+if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok?(wpos?'1 − 현재가 ÷ 가치':NV):'');
 if(modern(SPEC)){
  const d=downside(SPEC,p,MCR,CUR.sv);
  const percent=x=>F(x*100,1)+'%';
@@ -2159,6 +2183,11 @@ else if(MCR){const z=V16(SPEC),lo0=z?MCR.p01<0:MCR.p10<0,req=z?1-MCR.low/MCR.p50
 h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
 v=(z?'요구 안전마진은 분포의 중앙값에서 아래 절반의 평균까지의 거리로 정했고 현재 ':'요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 ')+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?(z?'0 이하로 계산된 값은 0으로 두고 평균했습니다. ':'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. '):'')+(z&&mcMix(SPEC)?'이 분포에는 시나리오의 확률이 들어 있습니다. ':'')+bt;}
 $('mosG').innerHTML=h;$('mosS').textContent=v;
+// 읽는 법 (2026-12-25). 두 비율의 분모가 다르다는 것과 기준의 뜻을 고정 문구로 적는다.
+{const d=modern(SPEC)?downside(SPEC,p,MCR,CUR.sv):{};
+$('mosN').textContent="계산기와 시나리오 표의 '현재가 대비'는 현재가를 기준으로 가치를 잰 값(가치 ÷ 현재가 − 1)이어서, 같은 차이도 안전마진과 숫자가 조금 다릅니다."+
+ (d.type==='model'?' 모형 기반 안전마진 기준은 모의실험으로 얻은 가치 분포에서 아래쪽 절반의 평균이 중앙값보다 얼마나 낮은지를 잰 값입니다(1 − 아래 절반의 평균 ÷ 중앙값). 가정이 불리한 쪽으로 어긋났을 때 가치가 내려가는 폭의 어림이고, 현재 안전마진도 같은 중앙값으로 재서 견줍니다.':
+  d.type==='scenario'?' 시나리오 기반 안전마진 기준은 비관 시나리오 가치가 기본 시나리오 가치보다 얼마나 낮은지를 잰 값입니다(1 − 비관 가치 ÷ 기본 가치). 현재 안전마진도 같은 기본 가치로 재서 견줍니다.':'');}
 $('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
 const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
 h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
@@ -2223,6 +2252,9 @@ dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentEleme
 document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
 })();
+// 접는 상자는 인쇄할 때 모두 펼친다 (docs/DESIGN.md 4장)
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fd:not([open])').forEach(d=>{d.open=true;d.dataset.p='1';}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details.fd[data-p]').forEach(d=>{d.open=false;delete d.dataset.p;}));
 (function(){
 const boot=document.getElementById('boot');
 if(!window.jsyaml||!window.Chart){boot.textContent='필요한 라이브러리(js-yaml, Chart.js)를 불러오지 못했습니다. 새로고침해 보세요.';if(!window.jsyaml)return;}

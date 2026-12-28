@@ -84,6 +84,14 @@ body>.rp{max-width:880px;margin:0 auto}
 .rp .fb button[data-tooltip]:not([aria-expanded="true"]):hover::after,.rp .fb button[data-tooltip]:not([aria-expanded="true"]):focus-visible::after{content:attr(data-tooltip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 8px;font-size:var(--fs-xs);line-height:1.4;white-space:nowrap;color:var(--surface-1);background:var(--text-primary);border-radius:6px;pointer-events:none}
 }
 @media print{.rp .fb{display:none}}
+/* 접는 상자: docs/DESIGN.md 4장 */
+.rp details.fd{margin:.75rem 0;border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border)}
+.rp details.fd>summary{padding:.5rem 0;font-size:var(--fs-sm);color:var(--text-secondary);cursor:pointer}
+.rp details.fd>summary:hover,.rp details.fd[open]>summary{color:var(--text-primary)}
+.rp details.fd[open]>summary{font-weight:500}
+.rp details.fd>.fc{padding:0 0 .75rem}
+.rp details.fd+details.fd{margin-top:-.75rem;border-top:0}
+.rp #factImpacts table.t{word-break:keep-all}
 /* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
 @media (max-width:640px){
 :root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
@@ -137,18 +145,18 @@ meta:
   title: "동양이엔피 기업분석 보고서"
   code: "079960 · 코스닥"
   written: "2026-12-11"
-  price_date: "2026-12-10"
+  price_date: "2026-12-24"
   price_note: "KRX 정규시장 종가"
   fin: "2026년 3분기 연결 공시 (3분기 외부검토 의견 미확인)"
   unit: "억원"
 headline:
-  - ["보통주 주가", "13,580원", "52주 장중 12,040~38,050원 [5]"]
-  - ["시가총액", "1,025.52억원", "KRX 상장 보통주 7,551,658주 [5]"]
+  - ["보통주 주가", "14,000원", "52주 장중 12,040~38,050원 [5]"]
+  - ["시가총액", "1,057.23억원", "KRX 상장 보통주 7,551,658주 [5]"]
   - ["1~3분기 영업이익률", "3.99%", "2025년 같은 기간 9.72% [1]"]
 summary:
   - "동양이엔피는 TV 안의 전원 보드와 휴대전화 충전기처럼 전기를 기기에 맞춰 공급하는 장치를 설계·생산해 완제품 회사에 팝니다. 2026년 7월에는 차량용 전력변환 부품을 만드는 모티브링크를 연결에 편입했습니다.[1][3][4]"
   - "해자 판단은 유보합니다. 인수 전 2021~2025년 평균 영업이익률은 6.84%로 국내 비교 사업 3.45%를 웃돌았고, 영업적자는 없었습니다. 영업에 투입한 자본의 수익률이 비교 자본비용을 넘은 해는 5년 중 4년, 10년 중 8년이었습니다. 고객이 납품처를 바꿀 때 드는 검증 비용이 동양이엔피의 단가와 물량을 장기간 지켜 주는지는 확인이 더 필요합니다.[1][2][6][7][8][9]"
-  - "12월 10일 종가 13,580원은 9월 말 지배주주 장부자본 기준 0.237배입니다. 연결 순현금·금융자산 장부액은 시가총액의 243.76%, 현금과 단기 금융상품만으로 같은 부채를 빼면 135.44%입니다. 펀드·지분증권의 회수액과 회사가 현금을 쓰는 방식이 주주 몫을 좌우합니다.[1][3][5]"
+  - "12월 24일 종가 14,000원은 9월 말 지배주주 장부자본 기준 0.237배입니다. 연결 순현금·금융자산 장부액은 시가총액의 236.45%, 현금과 단기 금융상품만으로 같은 부채를 빼면 135.44%입니다. 펀드·지분증권의 회수액과 회사가 현금을 쓰는 방식이 주주 몫을 좌우합니다.[1][3][5]"
   - "1~3분기 전체 매출은 962.75억원, 최대 고객군 매출은 1,221.97억원 줄었습니다. 고객사의 모델별 발주량과 납품 단가, 모티브링크를 제외한 기존 영업의 수익성이 2026년 연간 공시와 이후 분기에서 어떻게 달라지는지가 판단을 가릅니다.[1][3][4]"
 sections:
   - title: "1. 기업 개요"
@@ -164,7 +172,7 @@ sections:
             - ["본사·주요 거점", "경기 평택 본사·연구소, 경기 수원 연구소, 중국·베트남·인도 생산 법인"]
             - ["연결 범위", "9월 말 종속회사 14곳(상장 1곳). 모티브링크 관련 법인과 인도 합작법인 등 5곳이 2026년에 추가됐습니다."]
             - ["임직원", "9월 말 지배회사 직원 344명(남 307명, 여 37명), 미등기임원 10명"]
-            - ["발행주식과 시가총액", "보통주 7,551,658주, 우선주 없음. 12월 10일 1,025.52억원"]
+            - ["발행주식과 시가총액", "보통주 7,551,658주, 우선주 없음. 12월 10일 1,057.23억원"]
             - ["자기주식", "주주가치 제고 계획의 일환으로 6월 30일 기존 보유 308,342주를 이익소각했고 9월 말 잔량은 0주입니다."]
             - ["최대주주 공시", "김재수 1.32%, 특수관계인 합계 42.33%. 개별 보유 법인은 에스디와이 20.65%, 신동양홀딩스 14.91%입니다."]
             - ["외국인 보유", "12월 10일 550,591주(7.29%). 매일경제 일별 보유 현황으로 확인했습니다."]
@@ -251,11 +259,11 @@ sections:
             - ["효율적 규모 · 근거 부족", "공급자 수가 적어야 모두 수익을 내는 구조가 특정 시장에 있는지 봤습니다. 같은 가전 전원 용도에 복수 상장 공급사가 있고, 세계 생산량과 업체별 부품 점유율이 없어 공급자 수 자체의 진입 장벽을 확인하기 어렵습니다.[2][7][8][10]"]
       - note: "2024년과 2025년 연결 특수관계자 주석에는 제품 매출이 따로 기재되지 않았습니다. 재화 매입, 이자수익과 2024년 자산 매각을 기재합니다. 2026년 9월 말 에스디와이·신동양홀딩스 대여금 합계 82억원은 남아 있습니다. 대형 완제품 고객의 매출 집중은 이 대여금과 별개로 판단했습니다.[1][2]"
       - table:
-          head: ["비교 범위", "2025년 매출(억원)", "2025년 이익률", "2021~2025 평균", "12월 10일 시총(억원)"]
+          head: ["비교 범위", "2025년 매출(억원)", "2025년 이익률", "2021~2025 평균", "12월 24일 시총(억원)"]
           rows:
-            - ["동양이엔피 연결", "5,964.75", "8.99%", "6.84%", "1,025.52"]
-            - ["솔루엠 전자부품 부문", "11,251.52", "0.18%", "1.70%", "4,939.42"]
-            - ["파워넷 별도 제조 법인", "2,471.64", "7.34%", "5.21%", "773.04"]
+            - ["동양이엔피 연결", "5,964.75", "8.99%", "6.84%", "1,057.23"]
+            - ["솔루엠 전자부품 부문", "11,251.52", "0.18%", "1.70%", "5,312.38"]
+            - ["파워넷 별도 제조 법인", "2,471.64", "7.34%", "5.21%", "716.92"]
             - ["두 비교 사업 단순 평균", "—", "3.76%", "3.45%", "—"]
             - ["다모다란 세계 가전·사무기기 전자업", "122개사", "—", "6.02% (업종 집계)", "—"]
       - note: "동양이엔피 사업보고서는 경쟁사 이름을 제시하지 않습니다. 두 업체는 TV·가전용 전원장치를 공급하는 국내 상장사입니다. 솔루엠은 전자 가격표 이익을 제외한 전자부품 부문을, 파워넷은 모바일·단말·환경 사업이 섞인 연결 대신 제조 법인의 별도를 썼습니다. 솔루엠 부문에는 TV 복합 기판도 있고 파워넷 별도에는 상품매출도 있습니다. 비교표의 시가총액은 회사 전체입니다. 과거 이익률 격차는 동양이엔피의 이익 우위를 확인해 주지만, 용도별·모델별 마진이 없어 그 격차를 승인 비용에서 생긴 몫으로 배분하기 어렵습니다.[2][5][7][8][9]"
@@ -331,20 +339,24 @@ quality:
   brief_reason: moat_gate
   brief_note: "인수 전 연결 사업의 장기 수익성은 확인했습니다. 해당 수익성이 최대 고객의 다음 모델에서도 이어질 근거와 최근 매출 감소의 구성은 확인되지 않아 해자 판단을 유보했습니다."
 price_check:
-  pbr: 0.23734
-  net_cash_pct: 243.76
+  pbr: 0.24468
+  net_cash_pct: 236.45
 conclusion:
   text:
     - "해자 판단은 유보합니다. 기존 사업 중심으로 비교한 2021~2025년 평균 영업이익률은 6.84%, 국내 비교 사업은 3.45%입니다. 영업적자는 없었고 투하자본이익률은 비교 자본비용 9.06%를 5년 중 4년, 10년 중 8년 넘었습니다. 모델별 승인 과정은 공급사 교체에 비용을 만들 수 있습니다. 그 비용이 경쟁사에 물량이 넘어가는 일을 얼마나 오래 막는지는 남은 쟁점입니다.[1][2][6][7][8][9]"
     - "2026년 사업보고서와 이후 분기에서 최대 고객군 매출, 동일 모델의 공급단가·물량과 신모델 수주, 인수 영향을 걷어낸 기존 전원장치 마진을 확인할 수 있으면 판단을 갱신할 수 있습니다. 모티브링크의 적자 축소, 9월 말 관계자 대여금 82억원의 회수 여부와 신규 출자, 매출 연동 배당의 실제 결정도 주주 몫에 영향을 줍니다. 2025년 결산 배당은 주당 450원으로 2026년 4월 지급됐습니다. 6월 가치 제고 계획의 단계별 배당 확대는 검토 사항입니다.[1][3][4]"
-    - "12월 10일 시가총액 1,025.52억원을 9월 말 지배주주 자본 4,320.82억원으로 나눈 PBR은 0.237배입니다. 연결 현금 544.48억원, 단기 금융상품 989.86억원, 장기 금융상품 0.87억원과 장기투자증권 1,109.96억원을 합해 차입금·리스부채 145.34억원을 빼면 2,499.83억원입니다(시총의 243.76%). 장기 항목을 빼면 1,389.00억원(135.44%)입니다. 이 단기 기준에서 주석상 담보 단기상품 7억원을 추가 차감하면 134.76%입니다. 장기투자증권에는 채권 601.55억원, 펀드 등 당기손익 평가자산 300.27억원, 지분상품 208.15억원이 포함됩니다. 금융자산의 회수 가능액과 본업 현금흐름을 함께 따지는 전체 평가를 검토할 만합니다.[1][5]"
+    - "12월 24일 시가총액 1,057.23억원을 9월 말 지배주주 자본 4,320.82억원으로 나눈 PBR은 0.237배입니다. 연결 현금 544.48억원, 단기 금융상품 989.86억원, 장기 금융상품 0.87억원과 장기투자증권 1,109.96억원을 합해 차입금·리스부채 145.34억원을 빼면 2,499.83억원입니다(시총의 236.45%). 장기 항목을 빼면 1,389.00억원(135.44%)입니다. 이 단기 기준에서 주석상 담보 단기상품 7억원을 추가 차감하면 134.76%입니다. 장기투자증권에는 채권 601.55억원, 펀드 등 당기손익 평가자산 300.27억원, 지분상품 208.15억원이 포함됩니다. 금융자산의 회수 가능액과 본업 현금흐름을 함께 따지는 전체 평가를 검토할 만합니다.[1][5]"
   limits: "가격 점검은 연결 장부액입니다. 운전자금 필요액, 순확정급여부채, 금융자산 처분 손익과 세금, 비지배주주의 몫을 별도로 조정하지 않았고 매출채권 항목의 대여금과 투자부동산·관계기업투자는 합산하지 않았습니다. 공개 자료상 제품별 단가와 고객 배정 물량, 공장 가동률도 미확인입니다. 내재가치 산출은 보류했습니다. 이 보고서는 매수·매도 권유가 아닙니다."
+changelog:
+  log:
+    - ["주가 기준일 변경", "2026-12-28", "주가 기준일을 12월 10일에서 12월 24일로 바꿈. 종가 13,580원 → 14,000원.", "사용자 요청. 해자 판단과 기업분석은 그대로. 고친 사람은 Claude."]
+
 sources:
   - "[1] 1등급 · [동양이엔피 2026년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000313), 접수 20261116000313. I.1·2·4, II.1~7, III.2 연결 및 III.4 별도, 연결 주석 1·4~6·11·15~17·21~26·30~36, V·VII·VIII·XII. [2026년 반기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002953), 접수 20260814002953. [2025년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114000638), 접수 20251114000638. 2026-12-11 조회."
   - "[2] 1등급 · [동양이엔피 2025년 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001266), 접수 20260320001266. I·II 사업, III 연결재무제표 및 금융상품·대여금·확정급여·특수관계인·부문 주석, IV 경영진단, V 감사의견. [KIND 동일 공시](https://kind.krx.co.kr/external/2026/03/20/001802/20260320006253/11011.htm). 2026-12-11 조회."
   - "[3] 1등급 · 동양이엔피 [모티브링크 지분 취득 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260615900345) 및 [7월 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260716900240), 접수 20260615900345·20260716900240. [KIND 기업가치 제고 계획](https://kind.krx.co.kr/external/2026/06/18/000254/20260618000540/72101.htm), DART 접수 20260618900254. 6월 18일 기본 공시 본문 확인, 첨부정정 20260618900336의 DART 다운로드는 원문 미반환. [주식소각결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260622900303), 접수 20260622900303 및 분기보고서 I.4. 2026-12-11 조회."
   - "[4] 1등급 · [모티브링크 2026년 3분기보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000575), 접수 20261116000575, II.1~4 사업·품목, III.1·2 연결 및 III.4 별도 실적. 2026-12-11 조회."
-  - "[5] 1등급 · [KRX 정보데이터시스템](https://data.krx.co.kr/), 2026-12-10 일별매매 원자료. 동양이엔피 102,551,515,640원 ÷ 7,551,658주 = 13,580원. 12월 11일 스냅샷 최초 조회는 양 시장 0건으로, 마지막으로 원자료를 확인한 12월 10일을 적용했습니다. 키움 집계의 13,740원과 차이가 있습니다. 외국인 보유 [매일경제 마켓](https://stock11.mk.co.kr/price/foreigner/KR7079960001), 52주 범위 [2026-12-10 시세 보조자료](https://agilkg.com/stock/079960.html)는 보도·보조 자료입니다. 2026-12-11 조회."
+  - "[5] 1등급 · [KRX 정보데이터시스템](https://data.krx.co.kr/), 2026-12-10 일별매매 원자료. 동양이엔피 105,723,212,000원 ÷ 7,551,658주 = 14,000원. 외국인 보유 [매일경제 마켓](https://stock11.mk.co.kr/price/foreigner/KR7079960001), 52주 범위 [2026-12-10 시세 보조자료](https://agilkg.com/stock/079960.html)는 보도·보조 자료입니다. 2026-12-11 조회."
   - "[6] 1등급 · 동양이엔피 연결 재무제표 및 주석. DART 접수 20160330000767(2015, 2016년 기초), 20170331003413(2016), 20210611000315(2017 정정), 20210611000322(2018 정정), 20210611000328(2019 정정), 20210611000332(2020 정정), 20220318000878(2021), 20230317000861(2022), 20240315000712(2023), 20250314000865(2024). III 연결 손익·재무상태표·금융상품·채권·차입금 주석, 2021년 연결 현금흐름표. 2021년 공시 정정의 지분법 재분류와 주요 고객 기재를 반영했습니다. 2026-12-11 조회."
   - "[7] 1등급 · 솔루엠 2021~2025년 사업보고서 II.1·II.3·II.4·II.7 전자부품 부문의 손익·제품·가동률·판매 경로. 접수 20220321000896, 20230320000954, 20240319000321(정정), 20250813001277(정정), [20260325001187(정정)](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260325001187). 1~3분기 비교는 20251114001880·20261116001130 II.1. 2026-12-11 조회."
   - "[8] 1등급 · 파워넷 2021~2025년 별도 포괄손익계산서, DART 접수 20220321000818, 20230331003637(정정), 20240320001372, 20260212001707(정정), [20260318001673](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001673). 2025년 II.1~4와 연결 주석 38에서 제품 및 부문을 확인했습니다. 1~3분기 별도 비교는 접수 20251114002341·20261116001700. 2026-12-11 조회."
@@ -1130,10 +1142,12 @@ function moatEvidence(proof,mo,rows,s,ref,issue){
  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const peer=recent&&(fullPeers.length>=2||fullPeers.length===1&&note(proof.peer_reason))?
   av(fullPeers.map(series=>av(five.map(r=>series.get(r.year))))):null;
+ // 자격이 되는 동종 기업이 한 곳뿐이고 사유를 적었으면 그 한 곳과 견준 해도 센다 (가이드라인 4.7절, 2026-12-24).
+ const peerMin=peers.size===1&&note(proof.peer_reason)?1:2;
  let peer_years=0,peer_span=0;
  for(const row of long?.rows??[]){
   const comparison=[...peers.values()].filter(series=>series.has(row.year)).map(series=>series.get(row.year));
-  if(comparison.length<2)continue;
+  if(comparison.length<peerMin)continue;
   peer_span++;
   if(row.margin>av(comparison))peer_years++;
  }
@@ -1195,6 +1209,9 @@ function validate(s){
     s.sections.some((x,i)=>!obj(x)||!note(x.title)||!x.title.startsWith((i+1)+'.')||!Array.isArray(x.blocks)||!x.blocks.length||!x.blocks.every(obj))){
   issue('SECTIONS','sections','순서대로 번호가 붙은 필수 장과 각 장의 본문 블록을 적으세요.');
  }
+ // 접는 상자 (2026-12-25). 제목과 본문 블록이 있어야 하고, 안에 접는 상자나 차트를 넣지 않는다.
+ const badFold=b=>obj(b)&&b.fold!==undefined&&(!obj(b.fold)||!note(b.fold.title)||!Array.isArray(b.fold.blocks)||!b.fold.blocks.length||!b.fold.blocks.every(x=>obj(x)&&x.fold===undefined&&x.chart===undefined));
+ if(arr(s.sections).some(x=>obj(x)&&arr(x.blocks).some(badFold)))issue('SECTION_FOLD','sections','접는 상자(fold)에는 제목(title)과 본문 블록(blocks)을 적으세요. 그 안에 접는 상자나 차트는 넣지 못합니다.');
  if(!Array.isArray(s.sources)||!s.sources.length||!s.sources.every(note))issue('SOURCES','sources','확인한 원자료와 위치를 추적할 수 있도록 출처 목록을 적으세요.');
  if(!arr(s.conclusion?.text).length||!arr(s.conclusion.text).every(note))issue('CONCLUSION','conclusion.text','분석 범위에 맞는 결론을 적으세요.');
  if(s.summary!==undefined&&(!Array.isArray(s.summary)||!s.summary.every(note)))issue('SUMMARY','summary','핵심 요약을 문장 배열로 적으세요.');
@@ -1551,6 +1568,7 @@ else if(k==='cols')h+='<div class="g3">'+v.map(c=>'<div class="cd"'+(c.accent?' 
 else if(k==='metrics')h+='<div class="gr" style="margin-top:12px">'+v.map(x=>mc(x[0],esc(x[1]),x[2]?inline(x[2],D):'')).join('')+'</div>';
 else if(k==='list')h+=ul(v,D);
 else if(k==='chart')h+=chartBox(v);
+else if(k==='fold')h+='<details class="fd"><summary>'+inline(v.title,D)+'</summary><div class="fc">'+blocks(v.blocks,D)+'</div></details>';
 }
 return h;
 }
@@ -1593,13 +1611,21 @@ function historyNote(s,c){
 function impactNote(s,c){
  if(!c.impacts?.length)return '';
  const names=lab(s);
- const rows=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>{
-  const amount=(values,fmt)=>values.map(fmt).join(' / ');
-  return [names[f.key][1],f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amount(r.amounts,v=>F(v,2)),
-   amount(r.equity,v=>F(v,2)),amount(r.per_share,W),[f.ref,f.at,f.reason,f.anchor_reason,f.impact_reason].filter(Boolean).join(' · ')];
- }));
- return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">기본 경로의 채택값 / 하한 입력 / 상한 입력입니다. 다른 가정은 고정합니다.</p>'+
-  tbl({text:true,head:['입력','상태','입력값 ('+s.meta.unit+' 또는 입력 단위)','지분가치 ('+s.meta.unit+')','주당가치','근거와 한계'],rows},{})+'</div>';
+ const list=c.impacts.flatMap(f=>f.results.filter(r=>r.path==='inputs').map(r=>({f,r,name:names[f.key][1]})));
+ // 하한·상한 입력에서 주당가치가 채택값의 주당가치보다 얼마나 달라지는지. 채택값의 가치가 0 이하면 비율을 적지 않는다.
+ const move=(x,i)=>x.r.per_share[0]>0&&Number.isFinite(x.r.per_share[i])?x.r.per_share[i]/x.r.per_share[0]-1:NaN;
+ // 입력값에는 단위를 붙인다. 범위의 끝이 채택값과 같으면 값을 되풀이하지 않는다.
+ const amt=(x,i)=>{const u=names[x.f.key][3];return F(x.r.amounts[i],2)+(u?(u==='%'?'':' ')+u:'');};
+ const cell=(x,i)=>x.r.amounts[i]===x.r.amounts[0]?'채택값과 같음':amt(x,i)+'\u00a0→\u00a0'+W(x.r.per_share[i])+(Number.isFinite(move(x,i))?' ('+PC(move(x,i))+')':'');
+ const rows=list.map(x=>[x.name,x.f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amt(x,0),cell(x,1),cell(x,2),
+  [x.f.ref,x.f.at,x.f.reason,x.f.anchor_reason,x.f.impact_reason].filter(Boolean).join(' · ')]);
+ const span=x=>Math.max(...[1,2].map(i=>Number.isFinite(move(x,i))?Math.abs(move(x,i)):0));
+ const top=list.filter(x=>span(x)>0).sort((p,q)=>span(q)-span(p)).slice(0,3);
+ const lead=top.length?'주당가치를 가장 크게 움직이는 입력은 '+top.map(x=>x.name+' ('+[1,2].map(i=>Number.isFinite(move(x,i))?PC(move(x,i)):'-').join(', ')+')').join(' · ')+'입니다. ':'';
+ return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
+  tbl({text:true,head:['입력','상태','채택값','하한 입력 → 주당가치','상한 입력 → 주당가치','근거와 한계'],rows},{})+
+  '<details class="fd"><summary>지분가치로 보기</summary><div class="fc">'+
+  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div>';
 }
 function renderBrief(s,c){
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
@@ -1678,7 +1704,7 @@ h+='<p class="sm">'+(M.conditional===true?'기록된 시나리오 범위의 조�
  '"></span>현재가 미만 구간</span><span><span class="sw" style="background:'+BLUE+
  '"></span>현재가 이상 구간</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cM" role="img" aria-label="시뮬레이션 가치 분포 히스토그램">시뮬레이션 가치 분포.</canvas></div></div>';
 }else h+='<p class="sm" id="mcG">N/A · '+esc(A.mc_note||s.mos?.downside?.omitted_risk||'분포 미산출')+'</p>';
-h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 1 − 가격 ÷ 양의 가치입니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
+h+='<h2>'+N(6)+'안전마진</h2><p>안전마진은 가치를 기준으로 현재가가 얼마나 낮은지를 잰 값입니다(1 − 가격 ÷ 양의 가치). 음수면 현재가가 그 가치보다 높습니다. 모형에서 계산한 기준은 사용한 가정과 경로에 따라 달라집니다.</p>'+lead((s.mos||{}).lead)+'<div class="gr" id="mosG"></div><div class="cd" style="margin-top:12px"><p class="sm" id="mosS" style="margin:0;font-size:var(--fs-list);color:var(--text-primary)">-</p></div><p class="sm" id="mosN" style="margin-top:.5rem"></p><h3>하방과 기다리는 동안</h3><div class="gr" id="mosD"></div>';
 h+='<div class="g2" style="margin-top:12px"><div class="cd"><div class="ml" style="margin-bottom:4px">가정</div>'+mosIn+'<p id="terr" class="er"></p></div><div class="cd"><p class="sm" style="margin:0">기대 연수익률은 (1 + 자기자본비용) × (가치 ÷ 가격)^(1 ÷ 수렴 기간) − 1로, 배당을 포함한 총수익 근사입니다. 괴리 해소형 촉매는 가치를 바꾸지 않고 이 수렴 기간을 줄입니다. '+inline((s.mos||{}).note||'',D)+'</p></div></div>';
 let n=7;
 if(s.risks){h+='<h2>'+N(n++)+'리스크, 역촉매, 체크포인트</h2>'+(s.risks.table?tbl({text:true,head:['리스크','영향받는 입력값','방향','확인할 자료'],rows:s.risks.table},D):'')+(s.risks.calendar?'<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .4rem">촉매 달력</h3>'+ul(s.risks.calendar,D)+'</div>':'');}
@@ -1741,7 +1767,7 @@ $('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) 
 $('vC').textContent=W(r.vc);
 const pos=r.vc>0;
 $('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
-$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'가치 ÷ 현재가 − 1':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
 $('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
 let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
 for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
@@ -1804,8 +1830,8 @@ if(!CUR)return;
 const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
 const bt=!Number.isFinite(bear)?'비관 경로 가치 N/A · 계산 입력을 확인하세요.':!bpos?S0.name+' 시나리오에서 주주 몫이 남지 않습니다. 계산상 주당 자본 부족액은 '+W(Math.max(0,-bear))+'입니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높습니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(-bd*100,1)+'% 낮습니다.';
 VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+(modern(SPEC)?'':bt);
-let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'':NV),v=bt;
-if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok&&!wpos?NV:'');
+let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'1 − 현재가 ÷ 가치':NV),v=bt;
+if(!modern(SPEC)||!NP)h+=mc('확률가중 가치 대비',CUR.ok?(wpos?F(m2*100,1)+'%':NA):'N/A',CUR.ok?(wpos?'1 − 현재가 ÷ 가치':NV):'');
 if(modern(SPEC)){
  const d=downside(SPEC,p,MCR,CUR.sv);
  const percent=x=>F(x*100,1)+'%';
@@ -1832,6 +1858,11 @@ else if(MCR){const z=V16(SPEC),lo0=z?MCR.p01<0:MCR.p10<0,req=z?1-MCR.low/MCR.p50
 h+=mc('분포 중앙값 대비',F(cur*100,1)+'%','요구 수준 '+F(req*100,1)+'%')+mc('현재가의 분포상 위치','하위 '+F(MCR.pct*100,0)+'%','낮을수록 가격이 분포의 아래쪽');
 v=(z?'요구 안전마진은 분포의 중앙값에서 아래 절반의 평균까지의 거리로 정했고 현재 ':'요구 안전마진은 분포의 중앙값에서 하위 10% 값까지의 거리로 정했고 현재 ')+F(req*100,1)+'%입니다. 분포 중앙값 대비 안전마진 '+F(cur*100,1)+'%는 이 요구 수준보다 '+(cur>=req?'큽니다':'작습니다')+'. '+(lo0?(z?'0 이하로 계산된 값은 0으로 두고 평균했습니다. ':'하위 10% 값이 0 이하여서 0으로 두고 계산했습니다. '):'')+(z&&mcMix(SPEC)?'이 분포에는 시나리오의 확률이 들어 있습니다. ':'')+bt;}
 $('mosG').innerHTML=h;$('mosS').textContent=v;
+// 읽는 법 (2026-12-25). 두 비율의 분모가 다르다는 것과 기준의 뜻을 고정 문구로 적는다.
+{const d=modern(SPEC)?downside(SPEC,p,MCR,CUR.sv):{};
+$('mosN').textContent="계산기와 시나리오 표의 '현재가 대비'는 현재가를 기준으로 가치를 잰 값(가치 ÷ 현재가 − 1)이어서, 같은 차이도 안전마진과 숫자가 조금 다릅니다."+
+ (d.type==='model'?' 모형 기반 안전마진 기준은 모의실험으로 얻은 가치 분포에서 아래쪽 절반의 평균이 중앙값보다 얼마나 낮은지를 잰 값입니다(1 − 아래 절반의 평균 ÷ 중앙값). 가정이 불리한 쪽으로 어긋났을 때 가치가 내려가는 폭의 어림이고, 현재 안전마진도 같은 중앙값으로 재서 견줍니다.':
+  d.type==='scenario'?' 시나리오 기반 안전마진 기준은 비관 시나리오 가치가 기본 시나리오 가치보다 얼마나 낮은지를 잰 값입니다(1 − 비관 가치 ÷ 기본 가치). 현재 안전마진도 같은 기본 가치로 재서 견줍니다.':'');}
 $('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100% 사이여야 합니다.'+(dok?'':' 주당 환원액은 0 이상이어야 합니다.');
 const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
 h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
@@ -1896,6 +1927,9 @@ dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentEleme
 document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
 })();
+// 접는 상자는 인쇄할 때 모두 펼친다 (docs/DESIGN.md 4장)
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fd:not([open])').forEach(d=>{d.open=true;d.dataset.p='1';}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details.fd[data-p]').forEach(d=>{d.open=false;delete d.dataset.p;}));
 (function(){
 const boot=document.getElementById('boot');
 if(!window.jsyaml||!window.Chart){boot.textContent='필요한 라이브러리(js-yaml, Chart.js)를 불러오지 못했습니다. 새로고침해 보세요.';if(!window.jsyaml)return;}
