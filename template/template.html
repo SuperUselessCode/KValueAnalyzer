@@ -1073,7 +1073,7 @@ function validate(s){
   const gap=(Date.parse(valuationDate(s))-Date.parse(isoDay(s.meta.price_date)))/864e5;
   if(p.days< -ROLL_DAYS)issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+ROLL_DAYS+'일 넘게 지났습니다. 새 사업보고서로 기준 연도와 입력값을 다시 잡으세요.');
   else if(gap!==p.days)issue('VALUATION_DATE','inputs.days','음수 days는 평가 시점('+valuationDate(s)+')에서 주가 기준일(meta.price_date)까지 지난 일수와 같아야 합니다.');
-  else issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+(-p.days)+'일 지나 그만큼 가치를 늘렸습니다. 그 사이 배당 기준일이 지났으면 미지급 배당을 브릿지에서 빼세요.','WARN');
+  else issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+(-p.days)+'일 지나 그만큼 가치를 늘렸습니다. 그 사이 배당 기준일이 지났으면 미지급 배당을 브릿지에서 빼세요(공시된 금액, 공시 전이면 전년도 배당금).','WARN');
  }
  const impacts=validateFacts(s,p,ref,issue);
  validateScenarios(s,p,ref,issue);
