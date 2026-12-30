@@ -347,7 +347,7 @@ if (brief) {
   if (N.acronyms.length) console.log('  풀이 없이 처음 나온 영문 약어 (1~5장, 확인용): ' + N.acronyms.slice(0, 20).join(', ') + (N.acronyms.length > 20 ? ' 외 ' + (N.acronyms.length - 20) + '종' : ''));
   if (lints.length) lints.forEach(x => console.log('  점검: ' + x));
   else console.log('문장·구성 점검: 지적 없음');
-  console.log('전체 보고서로 이어 가려면 stage와 price_check를 지우고 작업 A의 5단계부터 진행합니다.');
+  console.log('전체 보고서로 이어 가려면 stage와 price_check를 지우고 작업 A의 3단계(전체 평가)부터 진행합니다.');
   return;
 }
 

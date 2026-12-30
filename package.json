@@ -8,11 +8,12 @@
   },
   "scripts": {
     "check": "node tools/check.js",
-    "test": "node tools/regress.js && node --test tests/phase1.test.js tests/screen.test.js && .venv/bin/python -I tests/reprice_test.py && .venv/bin/python -I tests/index_test.py && node tools/render.js",
+    "test": "node tools/regress.js && node --test tests/phase1.test.js tests/screen.test.js tests/pins.test.js && .venv/bin/python -I tests/reprice_test.py && .venv/bin/python -I tests/index_test.py && node tools/render.js",
     "render": "node tools/render.js",
     "anchors": "node tools/anchors.js",
     "build": "node tools/build.js",
     "screen": "node tools/screen.js",
+    "pins": "node tools/pins.js",
     "index": ".venv/bin/python -I tools/make_index.py",
     "reprice": ".venv/bin/python -I tools/reprice.py",
     "venv": "uv sync",

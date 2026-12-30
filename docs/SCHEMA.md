@@ -1,6 +1,6 @@
 # SCHEMA.md — report.yaml 스키마
 
-> template_version: 1.9 · 2026-12-09
+> template_version: 1.9 · 최근 변경 2026-12-30 (10장)
 > 용도: 보고서를 쓸 때 `가이드라인.md`와 함께 읽는다. 이 문서의 틀에 맞춰 `report.yaml` 한 장을 만들면 `template.html`이 보고서와 계산기를 그린다.
 
 ## 1. 원칙
