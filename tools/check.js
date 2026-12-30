@@ -354,7 +354,7 @@ if (brief) {
 const s = loaded.spec, p = res.p, r = res.r, { F, W, PC } = VE;
 const pad = (t, n) => t + ' '.repeat(Math.max(0, n - [...t].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0)));
 const line = (name, v) => console.log('  ' + pad(name, 18) + W(v).padStart(12) + '   ' + (v > 0 ? '현재가 대비 ' + PC(v / p.px - 1) : '가치 0 이하'));
-console.log('회사: ' + (s.meta.company || '(이름 없음)') + ' · 단위 ' + s.meta.unit + ' · 기준 연도 ' + s.meta.base_year + ' · 현재가 ' + F(p.px) + '원');
+console.log('회사: ' + (s.meta.company || '(이름 없음)') + ' · 단위 ' + s.meta.unit + (VE.isLtm(s) ? ' · 출발 실적 최근 12개월(' + VE.ltmEnd(s) + '까지)' : ' · 기준 연도 ' + s.meta.base_year) + ' · 현재가 ' + F(p.px) + '원');
 console.log('주당가치 (100원 단위 반올림)');
 line('입력 기본값', res.base);
 res.scenarios.forEach(x => line(x.name + (res.noProb ? '' : ' (' + x.prob + '%)'), x.value));
@@ -401,7 +401,7 @@ if (r.px) console.log('가격·환율 배수 ' + F(r.fm, 3) + '배 (환율 ' + F
 if (r.pj) console.log('신규 사업 블록 ' + F(r.pj.val, 2) + s.meta.unit + (r.pj.sret !== null ? ', 단순 세후 수익률 ' + F(r.pj.sret * 100, 1) + '% (투자 합계 ' + F(r.pj.cap, 2) + s.meta.unit + ')' : ''));
 const U = s.meta.unit, mult = v => v === null ? '해당 없음' : F(v, 1) + '배';
 console.log('현실성 점검값 (가이드라인 10장): 영업가치 ' + F(checks.operating_value, 0) + U + ', 10년 누적 재투자 ' + F(checks.reinvestment_10y, 0) + U
-  + ', ' + (s.meta.base_year + 10) + '년 매출은 기준 연도의 ' + F(checks.revenue_10y_ratio * 100, 0) + '%, 투하자본이익률 ' + F(checks.roic_10y * 100, 1) + '% (안정기 자본비용의 ' + F(checks.roic_10y_to_wacc, 1) + '배)');
+  + ', ' + VE.yearName(s, 10) + ' 매출은 ' + (VE.isLtm(s) ? '최근 12개월의 ' : '기준 연도의 ') + F(checks.revenue_10y_ratio * 100, 0) + '%, 투하자본이익률 ' + F(checks.roic_10y * 100, 1) + '% (안정기 자본비용의 ' + F(checks.roic_10y_to_wacc, 1) + '배)');
 console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(checks.ev_ebit_y1) + ', ÷ 1년차 세후영업이익 ' + mult(checks.ev_nopat_y1)
   + '. 브릿지 합계 ' + (checks.bridge_sum >= 0 ? '+' : '') + F(checks.bridge_sum, 0) + U
   + (checks.nci_value !== null ? ', 비지배지분 차감 ' + F(checks.nci_value, 0) + U + ' (영업가치의 ' + F(p.nci, 1) + '%)' : ''));
@@ -410,11 +410,11 @@ console.log('  내포 배수: 영업가치 ÷ 1년차 영업이익 ' + mult(chec
   const pm = v => (v >= 0 ? '+' : '') + F(v, 1);
   const one = x => x.label + ' ' + (x.inc === null ? '구하지 않음(매출 ' + pm(x.growth) + '%, 이익률 ' + pm(x.margin_to - x.margin_from) + '%p)' : F(x.inc, 1) + '%' + (x.growth < 0 ? '(매출 감소)' : ''));
   const span = x => (x.inc === null ? '구하지 않음' : F(x.inc, 1) + '%' + (x.growth < 0 ? '(매출 감소)' : '')) + ' (매출 ' + pm(x.growth) + '%, 이익률 ' + F(x.margin_from, 1) + '% → ' + F(x.margin_to, 1) + '%)';
-  const P = inc.projected, by = s.meta.base_year;
+  const P = inc.projected, yr = n => VE.isLtm(s) ? n + '년차' : s.meta.base_year + n;
   console.log('증분 이익률 (영업이익 증가분 ÷ 매출 증가분. 가이드라인 7.3절. 참고값이며 매출 변화가 ' + inc.min_growth + '% 미만인 구간은 구하지 않음)');
-  console.log('  가정 ' + (by + 1) + '~' + (by + 5) + ': ' + P.steps.filter(x => x.label <= by + 5).map(one).join(' · ') + ' → 구간 ' + P.y1_5.label + ' ' + span(P.y1_5));
-  console.log('  가정 ' + (by + 6) + '~' + (by + 10) + ': 구간 ' + P.y6_10.label + ' ' + span(P.y6_10));
-  if (!P.linked) console.log('  1년차(' + (by + 1) + ')는 뺐습니다: ' + P.why + '.');
+  console.log('  가정 ' + yr(1) + '~' + yr(5) + ': ' + P.steps.slice(0, -5).map(one).join(' · ') + ' → 구간 ' + P.y1_5.label + ' ' + span(P.y1_5));
+  console.log('  가정 ' + yr(6) + '~' + yr(10) + ': 구간 ' + P.y6_10.label + ' ' + span(P.y6_10));
+  if (!P.linked) console.log('  1년차(' + yr(1) + ')는 뺐습니다: ' + P.why + '.');
   if (inc.history) console.log('  과거 ' + inc.history.total.label.replace('→', '~') + ': ' + inc.history.steps.map(one).join(' · ') + ' → 구간 ' + inc.history.total.label + ' ' + span(inc.history.total));
   else if (VE.modern(s)) console.log('  과거값: 같은 범위의 연속 비교 실적이 부족합니다.');
   else console.log(inc.issues.length ? '  과거값: analysis.history의 모양이 달라 견주지 못했습니다 (아래 점검).' : '  과거값: analysis.history가 없어 견주지 못했습니다. 연도별 매출과 영업이익을 적으면 나란히 찍습니다 (SCHEMA.md 6.6절).');

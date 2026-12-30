@@ -227,7 +227,7 @@ function incStep(label, rev0, op0, rev1, op1) {
 }
 function incrementalMargin(spec, p, r, VE) {
   const out = { min_growth: INC_MIN_GROWTH, issues: [], projected: null, history: null };
-  const by = spec.meta.base_year, H = spec.analysis && spec.analysis.history;
+  const by = spec.meta.base_year, ltm = VE && VE.isLtm(spec), H = spec.analysis && spec.analysis.history;
   let hist = null;
   if (H !== undefined) {
     const n = H && Array.isArray(H.years) ? H.years.length : 0;
@@ -246,7 +246,8 @@ function incrementalMargin(spec, p, r, VE) {
   }
   // 기준 연도의 영업이익. history의 마지막 해가 기준 연도이고 그 매출이 rev0와 1% 안에서 같을 때만 1년차를 잇는다.
   let op0 = null, why = null;
-  if (!hist) why = (H === undefined ? 'analysis.history가 없어' : 'analysis.history의 모양이 달라') + ' 기준 연도의 영업이익을 알 수 없습니다';
+  if (ltm) op0 = VE.ltmSum(spec, 'op');
+  else if (!hist) why = (H === undefined ? 'analysis.history가 없어' : 'analysis.history의 모양이 달라') + ' 기준 연도의 영업이익을 알 수 없습니다';
   else {
     const i = hist.years.length - 1;
     if (hist.years[i] !== by) why = 'analysis.history의 마지막 해(' + hist.years[i] + ')가 기준 연도(' + by + ')와 다릅니다';
@@ -256,8 +257,9 @@ function incrementalMargin(spec, p, r, VE) {
   const pts = [{ rev: p.rev0, op: op0 }].concat(r.rows.map(x => ({ rev: x.rev, op: x.ebit })));
   const step = (a, b, label) => incStep(label, pts[a].rev, pts[a].op, pts[b].rev, pts[b].op);
   const first = op0 === null ? 1 : 0, steps = [];
-  for (let y = first + 1; y <= 10; y++) steps.push(step(y - 1, y, by + y));
-  out.projected = { linked: op0 !== null, why, steps, y1_5: step(first, 5, (by + first) + '→' + (by + 5)), y6_10: step(5, 10, (by + 5) + '→' + (by + 10)) };
+  for (let y = first + 1; y <= 10; y++) steps.push(step(y - 1, y, ltm ? y + '년차' : by + y));
+  const at = y => ltm ? (y ? y + '년차' : '최근 12개월') : by + y;
+  out.projected = { linked: op0 !== null, why, steps, y1_5: step(first, 5, at(first) + '→' + at(5)), y6_10: step(5, 10, at(5) + '→' + at(10)) };
   if (hist && hist.years.length>=2) {
     const hs = [], n = hist.years.length;
     for (let i = 1; i < n; i++) if (hist.years[i] === hist.years[i - 1] + 1) hs.push(incStep(hist.years[i], hist.rev[i - 1], hist.op[i - 1], hist.rev[i], hist.op[i]));

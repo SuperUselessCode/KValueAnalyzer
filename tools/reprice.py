@@ -202,6 +202,7 @@ class Move:
     peers: dict = field(default_factory=dict)  # 본문에 나오는 다른 상장사 {이름: (옛 시세, 새 시세)}
     pref: tuple = None                         # 우선주 (옛 종가, 새 종가)
     today: str = ''
+    ltm: bool = False                          # 최근 12개월 방식. 주가 기준일이 평가 시점이라 주가가 바뀌어도 가치는 그대로다
     year: str = ''                             # 보고서를 쓴 해. 다른 해의 날짜에는 연도를 붙인다
 
     def say(self, d):
@@ -764,7 +765,13 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
         if round(at(p)) != old.px:
             raise Stop(f'보고서의 종가 {fmt(at(p))}원이 {od} KRX 종가 {fmt(old.px)}원과 다릅니다.')
         nums[p] = new.px
-    if 'days' in keyed:
+    ex_dividend = Note(0, '배당락', f'{od} 뒤 {nd}까지 배당 기준일이 지났으면 주가는 배당만큼 낮아졌으므로, 아직 지급하지 않은 배당을 브릿지(div)에서 뺌')
+    if meta.get('valuation_basis') == 'ltm':
+        mv.ltm = True
+        r.notes.append(Note(0, '재무제표 날짜 뒤의 사건', f'{nd}까지 공시된 증자, 소각, 인수, 배당 지급이 있으면 주식 수와 브릿지에 반영'))
+        if (date(int(od[:4]), 12, 31) - date.fromisoformat(nd)).days <= 2:
+            r.notes.append(ex_dividend)
+    elif 'days' in keyed:
         val = str(meta.get('valuation_date') or f'{meta.get("base_year")}-12-31')
         left = (date.fromisoformat(val) - date.fromisoformat(nd)).days
         if left < -ROLL_DAYS:
@@ -777,7 +784,7 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
             raise Stop('평가 시점 뒤의 기준일을 앞으로 되돌리지 못합니다. 늘린다고 적은 문장을 되돌려 쓸 수 없습니다. git에서 옛 파일을 되살리세요.')
         nums[p] = left
         if left <= 2:   # 12월 결산 회사의 결산 배당락(폐장일 하루 전)부터
-            r.notes.append(Note(0, '배당락', f'{od} 뒤 {nd}까지 배당 기준일이 지났으면 주가는 배당만큼 낮아졌으므로, 아직 지급하지 않은 배당을 브릿지(div)에서 뺌'))
+            r.notes.append(ex_dividend)
     if 'pp' in keyed:
         p, c = keyed['pp'] + (2,), code[:5] + '5'
         a, b = prices.day(od).get(c), prices.day(nd).get(c)
@@ -872,6 +879,9 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
             raise Stop('고치기 전부터 발행 검사에 걸립니다(BLOCK). 먼저 해결하세요.')
         if not b.get('ok'):
             raise Stop('고친 뒤 발행 검사에 걸립니다(BLOCK). ' + ' / '.join(b.get('errors', []))[:300])
+        for x in b.get('issues', []):
+            if x.get('rule') == 'LTM_STALE':
+                r.notes.append(Note(0, '새 정기보고서 확인', x['message']))
         if a.get('base') is not None:
             pairs = [(x['name'], x['value'], y['value']) for x, y in zip(a['scenarios'], b['scenarios'])]
             if a.get('weighted') is not None:
@@ -900,7 +910,8 @@ def log_row(mv, a, b):
         msg += f'. 기본 주당가치 {won(a["base"])} → {won(b["base"])}'
         if a.get('weighted') is not None:
             msg += f', 확률가중 {won(a["weighted"])} → {won(b["weighted"])}'
-    why = '직전 거래일 종가로 갱신. ' + ('영업 가정과 할인율은 그대로이며, 가치가 조금 달라진 것은 ' +
+    why = '직전 거래일 종가로 갱신. ' + ('영업 가정, 할인율, 출발 실적은 그대로. '
+                               "'약 OO원'으로 적은 조건별 계산값은 다시 계산하지 않음. " if mv.ltm else'영업 가정과 할인율은 그대로이며, 가치가 조금 달라진 것은 ' +
                                ('할인 일수가 바뀌어서임. ' if (mv.ndays or 0) >= 0 else f'평가 시점에서 지난 {-mv.ndays}일만큼 가치를 늘려서임. ') +
                                "'약 OO원'으로 적은 조건별 계산값은 다시 계산하지 않음. " if full or mv.odays is not None
                                else '해자 판단과 기업분석은 그대로. ') + 'tools/reprice.py로 고침'

@@ -271,6 +271,21 @@ class NextYear(Base):
             self.assertIn(want, b)
 
 
+class Ltm(Base):
+    def test_no_days(self):
+        import re
+        t = report().replace('  base_year: 2026\n', '  base_year: 2026\n  valuation_basis: ltm\n')
+        t = re.sub(r'    - \[days, .*\n|    days: \{.*\n', '', t)
+        for nd, ex in ((NEW, False), ('2027-01-04', True), ('2027-04-01', True)):
+            r = self.go(t, nd)
+            self.assertIn(f'price_date: "{nd}"', r.after)
+            self.assertNotIn('할인 일수', r.after)
+            self.assertIn('출발 실적은 그대로', r.after)
+            why = [n.why for n in r.notes]
+            self.assertIn('재무제표 날짜 뒤의 사건', why)
+            self.assertEqual('배당락' in why, ex)
+
+
 class Command(Base):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

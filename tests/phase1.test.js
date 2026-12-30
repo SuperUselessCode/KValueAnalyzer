@@ -961,3 +961,62 @@ test('평가 시점을 지난 주가 기준일: 지난 일수만큼 가치를 �
   blocked(at('2026-01-05', -4), 'VALUATION_DATE');
   blocked(at(undefined, -4), 'VALUATION_DATE');
 });
+
+// 견본을 최근 12개월 방식으로 바꾼다. 2025년 9월 말까지의 매출 100 = 96 + 76 − 72
+const ltm = edit => current(s => {
+  Object.assign(s.meta, { valuation_basis: 'ltm', price_date: '2025-11-28' });
+  s.analysis.ltm = { end: '2025-09-30', rev: [96, 76, 72], op: [9.5, 7.6, 7.1], ref: 'A01' };
+  s.inputs.계산 = s.inputs.계산.filter(r => r[0] !== 'days');
+  s.bridge.rows = s.bridge.rows.filter(r => r[0] !== 'q4');
+  delete s.quality.facts.days; delete s.quality.facts.q4;
+  edit?.(s);
+});
+const rule = (c, r) => c.issues.filter(i => i.rule === r).map(i => i.severity);
+
+test('최근 12개월 방식: 할인 일수 없이 같은 식으로 계산하고 연차로 표시한다', () => {
+  const s = ltm(), c = evaluate(VE, s), base = evaluate(VE, current());
+  assert.notEqual(c.status, 'BLOCK', JSON.stringify(c.issues.filter(i => i.severity === 'BLOCK')));
+  near(c.base, base.base);
+  near(c.r.vc, c.r.vcY);
+  assert.deepEqual([1, 2, 10].map(n => VE.yearCell(s, n)), ['1년차 (2025.10~2026.9)', '2년차 (2026.10~2027.9)', '10년차 (2034.10~2035.9)']);
+  assert.equal(VE.yearCell(current(), 1), 2026);
+  near(VE.ltmSum(s, 'op'), 10);
+  near(VE.ltmSum(ltm(x => { x.analysis.ltm.rev = [90, 76, 72]; Object.assign(x.analysis.ltm, { adjust: [6, 0.6], reason: '인수 전 실적' }); }), 'rev'), 100);
+  // 사업보고서 기준이면 연간 값 하나이고 1년차는 1월부터 센다
+  const annual = ltm(x => { x.meta.price_date = '2026-04-10'; x.analysis.ltm = { end: '2025-12-31', rev: [100], op: [10], ref: 'A01' }; }), year = evaluate(VE, annual);
+  assert.notEqual(year.status, 'BLOCK');
+  assert.equal(VE.yearCell(annual, 1), '1년차 (2026.1~2026.12)');
+  assert.deepEqual(rule(year, 'LTM_STALE'), []);
+});
+
+test('최근 12개월 방식: 어긋난 입력은 막고 지난 정기보고서는 알린다', () => {
+  blocked(ltm(s => { s.inputs.계산.push(['days', '일수', 0, '일', 1, 'A01']); }), 'LTM_BASIS');
+  blocked(ltm(s => { s.bridge.rows.push(['q4', '4분기 현금', 5, 1, 'A01']); }), 'LTM_BASIS');
+  blocked(ltm(s => { s.meta.valuation_date = '2025-12-31'; }), 'LTM_BASIS');
+  blocked(ltm(s => { delete s.analysis.ltm; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.analysis.ltm.rev = [96, 76, 70]; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.analysis.ltm.rev = [96, 4]; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.analysis.ltm.rev = [90, 76, 72]; s.analysis.ltm.adjust = [6, 0.6]; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.analysis.ltm.end = '2025-09-29'; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.meta.price_date = '2025-09-29'; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.meta.price_date = '2026-04-20'; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.meta.base_year = 2024; }), 'LTM_BASIS');
+  blocked(ltm(s => { s.template_version = 1.8; s.inputs.계산.push(['days', '일수', 0, '일', 1, 'A01']); }), 'VALUATION_BASIS');
+  blocked(current(s => { s.meta.valuation_basis = 'LTM'; }), 'VALUATION_BASIS');
+  blocked(current(s => { s.analysis.ltm = { end: '2025-09-30' }; }), 'VALUATION_BASIS');
+  assert.deepEqual(rule(evaluate(VE, ltm(s => { s.meta.price_date = '2026-03-31'; })), 'LTM_STALE'), []);
+  assert.deepEqual(rule(evaluate(VE, ltm(s => { s.meta.price_date = '2026-04-01'; })), 'LTM_STALE'), ['WARN']);
+});
+
+test('최근 12개월 방식: 빌드한 화면에 연차와 평가 시점을 보인다', t => {
+  const dir = directory(t), doc = rendered(t, build(write(dir, ltm(), 'ltm'), path.join(dir, 'ltm.html'))).document;
+  doc.querySelectorAll('script, style').forEach(x => x.remove());
+  const text = doc.body.textContent;
+  assert.match(text, /평가 시점은 주가 기준일 · 출발 실적 최근 12개월\(2024\.10~2025\.9\)/);
+  assert.match(text, /1년차 \(2025\.10~2026\.9\)/);
+  assert.match(text, /10년차 매출 .*최근 12개월의 100%/);
+  assert.doesNotMatch(text, /평가 시점 기준 가치|일 할인 전|NaN|undefined/);
+  const out = run('check', write(dir, ltm(), 'ltm')).stdout;
+  assert.match(out, /가정 1년차~5년차: 1년차 /);
+  assert.doesNotMatch(out, /는 뺐습니다|NaN|undefined/);
+});
