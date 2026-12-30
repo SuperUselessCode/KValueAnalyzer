@@ -12,6 +12,8 @@
 - 상단 고정: 폴더 안의 pinned.txt에 파일 이름을 한 줄에 하나씩 적는다 (* 와일드카드 가능).
 - 주당가치: 보고서에 들어 있는 계산 엔진을 Node.js로 그대로 실행해 구한다.
   PyYAML(저장소의 .venv에 들어 있다)이나 node가 없으면 이 칸만 비운다.
+- 주가 기준일: 주당가치 아래에 "12월 30일 종가 대비 +122.3%"처럼 meta.price_date를 적는다. `npm run reprice`로
+  기준일을 옮기고 다시 빌드하면 새 날짜가 나온다. 목록을 만든 해와 다른 해의 종가면 연도도 적는다.
 - 작성 모델: 보고서 YAML의 meta.model을 "Fable 5.2 작성"처럼 제목 아래에 적는다.
   meta.model이 없으면 파일 이름의 작성자 자리로 정한다. Claude는 Fable 5.2, Codex는 GPT-6.2-Sol이고
   (2026-12-15, 사용자 결정) 그 밖의 작성자(EXAONE 등)는 이름을 그대로 쓴다.
@@ -164,13 +166,13 @@ def pin_rank(rel, pins):
 
 
 def parse_report(text):
-    """보고서에서 작성일(meta.written), 주당가치 계산 작업, 해자 판단, 작성 모델(meta.model), 제목을 꺼낸다.
+    """보고서에서 작성일(meta.written), 주당가치 계산 작업, 해자 판단, 작성 모델(meta.model), 제목, 주가 기준일(meta.price_date)을 꺼낸다.
 
-    (작성일, 작업, "narrow"·"wide", 모델, 제목)을 돌려주고 찾지 못한 것은 None이다.
+    (작성일, 작업, "narrow"·"wide", 모델, 제목, 주가 기준일)을 돌려주고 찾지 못한 것은 None이다.
     """
     y = YAML_RE.search(text)
     if not y:
-        return None, None, None, None, None
+        return None, None, None, None, None, None
     source = html.unescape(y.group(1))
 
     spec = None
@@ -183,9 +185,10 @@ def parse_report(text):
         if not isinstance(spec, dict):
             spec = None
 
-    written = model = title = None
+    written = model = title = priced = None
     if spec is not None and isinstance(spec.get("meta"), dict):
         written = to_date(spec["meta"].get("written"))
+        priced = to_date(spec["meta"].get("price_date"))
         company = spec["meta"].get("company")
         if isinstance(company, str) and company.strip():
             kind = "간이 기업분석 보고서" if spec.get("stage") == "brief" else "기업분석 및 가치평가 보고서"
@@ -215,7 +218,7 @@ def parse_report(text):
                    "publication": marker.group(1) if marker else None}
         except (ValueError, TypeError):
             job = None
-    return written, job, moat, model, title
+    return written, job, moat, model, title, priced
 
 
 def run_engines(jobs):
@@ -242,10 +245,17 @@ def run_engines(jobs):
     return results if isinstance(results, list) and len(results) == len(jobs) else empty
 
 
-def value_html(v):
+def close_label(priced, year):
+    """주가 기준일을 "12월 30일 종가"로 적는다. 목록을 만든 해(year)와 다르면 연도를 붙인다."""
+    if priced is None:
+        return "기준일 종가"
+    return (f"{priced.year}년 " if priced.year != year else "") + f"{priced.month}월 {priced.day}일 종가"
+
+
+def value_html(v, priced=None, year=None):
     if not v:
         return '<span class="val"></span>'
-    change = f'분석일 종가 대비 {v["up"]}' if v.get("up") else "가치 0 이하"
+    change = f'{close_label(priced, year or date.today().year)} 대비 {v["up"]}' if v.get("up") else "가치 0 이하"
     cls = "up" if v.get("above") else "down"
     return ('<span class="val"><span class="val-top">'
             f'<span class="val-label">{VALUE_LABEL}</span>'
@@ -304,7 +314,7 @@ def row_html(r, flat=False):
         title=html.escape(r["title"]),
         moat=moat_html(r["moat"]),
         byline=f'<span class="file">{html.escape(r["model"])} 작성</span>' if r["model"] else "",
-        value=value_html(r["value"]),
+        value=value_html(r["value"], r["priced"]),
     )
 
 
@@ -672,7 +682,7 @@ def main():
             text = p.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        written, job, moat, model, title = parse_report(text)
+        written, job, moat, model, title, priced = parse_report(text)
         if model is None:
             # meta.model이 없으면 파일 이름의 작성자 자리로 정한다.
             a = AUTHOR_RE.search(rel)
@@ -683,6 +693,7 @@ def main():
             # 작성일이 없는 보고서는 파일 수정 날짜를 쓴다.
             "when": written or datetime.fromtimestamp(st.st_mtime).date(),
             "written": written is not None,
+            "priced": priced,
             "mtime": st.st_mtime,
             "pin": pin_rank(rel, pins),
             "moat": moat,
