@@ -1020,3 +1020,33 @@ test('최근 12개월 방식: 빌드한 화면에 연차와 평가 시점을 보
   assert.match(out, /가정 1년차~5년차: 1년차 /);
   assert.doesNotMatch(out, /는 뺐습니다|NaN|undefined/);
 });
+
+test('평가 시점의 작성자용 경고는 검사 명령에만 나오고 독자 화면에는 나오지 않는다', t => {
+  const dir = directory(t);
+  const cases = { VALUATION_BASIS: current(s => { s.meta.written = '2026-12-30'; }), LTM_STALE: ltm(s => { s.meta.price_date = '2026-04-01'; }),
+    VALUATION_DATE: current(s => { s.meta.price_date = '2026-01-04'; s.inputs.계산.find(r => r[0] === 'days')[2] = -4; }) };
+  for (const [name, spec] of Object.entries(cases)) {
+    const file = write(dir, spec, name), message = evaluate(VE, spec).issues.find(i => i.rule === name).message;
+    assert.ok(run('check', file).stdout.includes(name));
+    const doc = rendered(t, build(file, path.join(dir, name + '.html'))).document;
+    assert.ok(!doc.getElementById('verr').textContent.includes(message));
+    assert.ok(doc.getElementById('rep').textContent.length > 500);
+  }
+});
+
+test('평가 시점의 방식을 빠뜨린 새 전체 보고서는 경고한다', () => {
+  const at = (written, basis, version) => evaluate(VE, current(s => {
+    s.meta.written = written;
+    if (basis) s.meta.valuation_basis = basis;
+    if (version) s.template_version = version;
+  }));
+  const c = at('2026-12-30');
+  assert.deepEqual(rule(c, 'VALUATION_BASIS'), ['WARN']);
+  assert.notEqual(c.status, 'BLOCK');
+  assert.equal(c.base, at('2026-12-29').base);
+  assert.deepEqual(rule(at('2026-12-29'), 'VALUATION_BASIS'), []);
+  assert.deepEqual(rule(at('2026-12-30', 'year_end'), 'VALUATION_BASIS'), []);
+  assert.deepEqual(rule(at('2026-12-30', null, 1.8), 'VALUATION_BASIS'), []);
+  assert.deepEqual(rule(evaluate(VE, ltm(s => { s.meta.written = '2026-12-30'; })), 'VALUATION_BASIS'), []);
+  assert.deepEqual(rule(evaluate(VE, current(s => { brief(s); s.meta.written = '2026-12-30'; })), 'VALUATION_BASIS'), []);
+});

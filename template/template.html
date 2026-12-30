@@ -559,6 +559,7 @@ function validateReference(s,issue){
 function validateBasis(s,p,ref,issue){
  const b=s.meta.valuation_basis,L=s.analysis?.ltm,DAY=864e5;
  if(b!==undefined&&!(b==='year_end'||b==='ltm'&&latest(s)))issue('VALUATION_BASIS','meta.valuation_basis','year_end 또는 ltm으로 적으세요. ltm은 1.9부터 쓸 수 있습니다.');
+ if(b===undefined&&latest(s)&&isoDay(s.meta.written)>='2026-12-30')issue('VALUATION_BASIS','meta.valuation_basis','평가 시점의 방식이 없어 회계연도 말 방식으로 계산했습니다. 새 전체 보고서는 ltm(최근 12개월 방식)으로 적으세요. 이미 발행한 보고서를 고쳐 쓰면서 옛 방식을 지키려면 year_end로 적으세요.','WARN');
  if(!isLtm(s)){if(L!==undefined)issue('VALUATION_BASIS','analysis.ltm','analysis.ltm은 meta.valuation_basis: ltm일 때만 적습니다.');return;}
  const bad=(path,message)=>issue('LTM_BASIS',path,message);
  if('days' in p)bad('inputs.days','최근 12개월 방식은 주가 기준일이 평가 시점이므로 days를 적지 않습니다. 행을 지우세요.');
@@ -1715,7 +1716,7 @@ if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습�
 let s;
 try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
 const c=validate(s);
-const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS'].includes(x.rule)).map(x=>x.path+' · '+x.message);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS','VALUATION_BASIS','VALUATION_DATE','LTM_BASIS','LTM_STALE'].includes(x.rule)).map(x=>x.path+' · '+x.message);
 if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
 if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
 try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
