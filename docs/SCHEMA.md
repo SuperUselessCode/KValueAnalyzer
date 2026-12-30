@@ -60,7 +60,7 @@ meta:
   price_note: "KRX 종가"
   fin: "YYYY년 x분기 (검토 완료 | 잠정)"
   valuation_date: "YYYY-MM-DD"   # 평가 시점. 생략하면 base_year의 12월 31일. ltm이면 적지 않는다
-  valuation_basis: year_end      # 선택(1.9). year_end(생략하면 이 값) | ltm(최근 12개월 방식). 6.2절
+  valuation_basis: ltm           # 1.9. 새 전체 보고서는 ltm(최근 12개월 방식)으로 적는다. 생략하면 year_end(이미 발행한 보고서의 방식). 6.2절
   unit: 조원            # 조원 | 억원 | 백만원
   base_year: 2026       # 예측 직전 연도. 1년차는 base_year + 1. ltm이면 최근 12개월이 끝난 해
   disclaimer: "..."     # 생략하면 가이드라인 14.6절 문구
@@ -293,7 +293,7 @@ FCFF_y       = 매출 × 이익률 × (1 − 세율) − 재투자
 
 `days`가 음수이면 위 식의 마지막 인수가 1보다 커져, 평가 시점의 가치를 지난 일수만큼 자기자본비용으로 늘린다(1.8·1.9. 1.7 이하는 계산하지 않는다). 발행 검사의 `VALUATION_DATE`가 이때만 작동한다. 평가 시점을 90일 넘게 지났거나, 음수 `days`가 `meta.price_date`와 평가 시점의 날짜 차와 다르면 막는다. 맞으면 배당을 확인하라는 경고를 낸다 (가이드라인 8.2절).
 
-**최근 12개월 방식** (`meta.valuation_basis: ltm`. 1.9, 선택 항목. 가이드라인 8.2절). 주가 기준일이 평가 시점이고 최근 12개월 실적에서 출발한다. 위 식은 같고 `days`를 0으로 본다. 출발 실적의 근거를 `analysis.ltm`에 적는다.
+**최근 12개월 방식** (`meta.valuation_basis: ltm`. 1.9. 새로 쓰는 전체 보고서의 기본이다. 생략하면 회계연도 말 방식으로 계산하므로 반드시 적는다. 가이드라인 8.2절). 주가 기준일이 평가 시점이고 최근 12개월 실적에서 출발한다. 위 식은 같고 `days`를 0으로 본다. 출발 실적의 근거를 `analysis.ltm`에 적는다.
 
 ```yaml
 meta: {valuation_basis: ltm, price_date: "2026-12-24", base_year: 2026}
