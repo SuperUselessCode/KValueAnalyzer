@@ -92,6 +92,9 @@ body>.rp{max-width:880px;margin:0 auto}
 .rp details.fd>.fc{padding:0 0 .75rem}
 .rp details.fd+details.fd{margin-top:-.75rem;border-top:0}
 .rp #factImpacts table.t{word-break:keep-all}
+/* 겹친 상자의 아래 선은 바깥 상자의 것 하나만 둔다 */
+.rp #factImpacts>details>.fc{padding-bottom:0}
+.rp #factImpacts details details{margin-bottom:0;border-bottom:0}
 /* 좁은 화면(폭 640px 이하): docs/DESIGN.md 10장. 넓은 화면의 값은 바꾸지 않는다 */
 @media (max-width:640px){
 :root{--fs-body:17px;--fs-list:16px;--fs-sm:15px;--fs-label:14px;--fs-tbl:14px;--fs-xs:13px;
@@ -2268,7 +2271,7 @@ function impactNote(s,c){
  // 하한·상한 입력에서 주당가치가 채택값의 주당가치보다 얼마나 달라지는지. 채택값의 가치가 0 이하면 비율을 적지 않는다.
  const move=(x,i)=>x.r.per_share[0]>0&&Number.isFinite(x.r.per_share[i])?x.r.per_share[i]/x.r.per_share[0]-1:NaN;
  // 입력값에는 단위를 붙인다. 범위의 끝이 채택값과 같으면 값을 되풀이하지 않는다.
- const amt=(x,i)=>{const u=names[x.f.key][3];return F(x.r.amounts[i],2)+(u?(u==='%'?'':' ')+u:'');};
+ const amt=(x,i)=>{const u=names[x.f.key][3];return F(x.r.amounts[i],2)+(u?(u==='%'?'':'\u00a0')+u:'');};
  const cell=(x,i)=>x.r.amounts[i]===x.r.amounts[0]?'채택값과 같음':amt(x,i)+'\u00a0→\u00a0'+W(x.r.per_share[i])+(Number.isFinite(move(x,i))?' ('+PC(move(x,i))+')':'');
  const rows=list.map(x=>[x.name,x.f.status==='unknown'?'미확인 · 조건부 기준점':'추정',amt(x,0),cell(x,1),cell(x,2),
   [x.f.ref,x.f.at,x.f.reason,x.f.anchor_reason,x.f.impact_reason].filter(Boolean).join(' · ')]);
@@ -2318,7 +2321,7 @@ if(m.caveat)h+='<p class="sm" style="color:var(--text-warning)">'+esc(m.caveat)+
 h+='<p class="sm" id="stateNote" style="color:var(--text-warning)"></p>';
 h+='<div class="gr" style="margin:1rem 0">'+arr(s.headline).map(x=>mc(x[0],esc(x[1]),x[2]?esc(x[2]):'')).join('')+'<div class="mc"><div class="ml"><span data-k="case_label">-</span></div><div class="mv"><span data-k="base_value">-</span></div><div class="sm"><span data-k="base_up">-</span></div></div>'+(omitted?mc('확률가중 주당가치','미산출','<a href="#probabilityReason">시나리오 확률을 생략한 이유</a>'):mc('확률가중 주당가치','<span data-k="weighted">-</span>','<span data-k="w_mos">-</span>'))+'</div>';
 if(s.summary)h+='<div class="cd"><h3 style="margin:0 0 .5rem">핵심 요약</h3><ul class="b">'+s.summary.map(x=>'<li>'+inline(x,D)+'</li>').join('')+'</ul></div>';
-const lead=x=>x?'<div class="cd" style="margin-top:12px;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0"><b>이 장에서 볼 것</b> '+inline(x,D)+'</p></div>':'';
+const lead=x=>x?'<div class="cd" style="margin:12px 0;border-left:2px solid var(--border-accent);border-radius:0"><p class="sm" style="margin:0"><b>이 장에서 볼 것</b> '+inline(x,D)+'</p></div>':'';
 if(arr(cl.changes).length)h+='<div class="cd" style="margin-top:12px"><h3 style="margin:0 0 .5rem">이번 개정에서 바뀐 것</h3>'+ul(cl.changes,D)+'</div>';
 for(const x of arr(s.sections))h+='<h2>'+esc(x.title)+'</h2>'+blocks(x.blocks,D)+(arr(x.link).length?'<h3>가치평가와의 연결</h3>'+tbl({text:true,head:['이 장에서 확인한 것','영향받는 입력값·촉매','방향'],rows:x.link.map(r=>[String(r[0]),String(r[1]).split(/[,\s]+/).filter(Boolean).map(q=>Lb[q]?Lb[q][1]:q).join(' · '),String(r[2])])},D):'');
 h+=historyNote(s,check)+'<h2>'+N(1)+'촉매 진단</h2><p>'+(modern(s)?'가치 변화형 사건과 구조적 불확실성은 시나리오의 경제적 경로에 반영합니다. 괴리 해소형 사건은 가격의 수렴 기간에 반영합니다.':'촉매는 가격이 가치로 수렴하게 만드는 사건이나 변화입니다. 가치 변화형은 시나리오 확률로, 괴리 해소형은 수렴 기간으로 반영합니다.')+'</p>'+lead(cn.lead);
