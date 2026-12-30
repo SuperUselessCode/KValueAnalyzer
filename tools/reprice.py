@@ -765,7 +765,7 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
         if round(at(p)) != old.px:
             raise Stop(f'보고서의 종가 {fmt(at(p))}원이 {od} KRX 종가 {fmt(old.px)}원과 다릅니다.')
         nums[p] = new.px
-    ex_dividend = Note(0, '배당락', f'{od} 뒤 {nd}까지 배당 기준일이 지났으면 주가는 배당만큼 낮아졌으므로, 아직 지급하지 않은 배당을 브릿지(div)에서 뺌. 공시된 금액을 쓰고, 공시되지 않았으면 전년도 배당금을 씀 (가이드라인 8.5절)')
+    ex_dividend = Note(0, '배당락', f'{od} 뒤 {nd}까지 배당락일이 지났으면 주가는 배당만큼 낮아졌으므로, 아직 지급하지 않은 배당을 브릿지(div)에서 뺌. 공시된 금액을 쓰고, 공시되지 않았으면 전년도 배당금을 씀 (가이드라인 8.5절)')
     if meta.get('valuation_basis') == 'ltm':
         mv.ltm = True
         r.notes.append(Note(0, '재무제표 날짜 뒤의 사건', f'{nd}까지 공시된 증자, 소각, 인수, 배당 지급이 있으면 주식 수와 브릿지에 반영'))

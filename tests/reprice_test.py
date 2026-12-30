@@ -232,6 +232,7 @@ class NextYear(Base):
                      '2026-12-09 조회(2027년 1월 4일 시세는 2026-12-28 조회)', '12월 8일에서 2027년 1월 4일로 바꿈'):
             self.assertIn(want, r.after)
         self.assertIn('배당락', [n.why for n in r.notes])
+        self.assertIn('배당락일이 지났으면', next(n.text for n in r.notes if n.why == '배당락'))
         self.assertIn('전년도 배당금', next(n.text for n in r.notes if n.why == '배당락'))
         self.assertNotIn('배당락', [n.why for n in self.go(report()).notes])
 
