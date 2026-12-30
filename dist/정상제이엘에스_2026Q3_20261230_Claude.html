@@ -1704,7 +1704,7 @@ function validate(s){
   const gap=(Date.parse(valuationDate(s))-Date.parse(isoDay(s.meta.price_date)))/864e5;
   if(p.days< -ROLL_DAYS)issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+ROLL_DAYS+'일 넘게 지났습니다. 새 사업보고서로 기준 연도와 입력값을 다시 잡으세요.');
   else if(gap!==p.days)issue('VALUATION_DATE','inputs.days','음수 days는 평가 시점('+valuationDate(s)+')에서 주가 기준일(meta.price_date)까지 지난 일수와 같아야 합니다.');
-  else issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+(-p.days)+'일 지나 그만큼 가치를 늘렸습니다. 그 사이 배당 기준일이 지났으면 미지급 배당을 브릿지에서 빼세요.','WARN');
+  else issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+(-p.days)+'일 지나 그만큼 가치를 늘렸습니다. 그 사이 배당락일이 지났으면 미지급 배당을 브릿지에서 빼세요(공시된 금액, 공시 전이면 전년도 배당금).','WARN');
  }
  const impacts=validateFacts(s,p,ref,issue);
  validateScenarios(s,p,ref,issue);
@@ -2070,10 +2070,10 @@ function impactNote(s,c){
  const span=x=>Math.max(...[1,2].map(i=>Number.isFinite(move(x,i))?Math.abs(move(x,i)):0));
  const top=list.filter(x=>span(x)>0).sort((p,q)=>span(q)-span(p)).slice(0,3);
  const lead=top.length?'주당가치를 가장 크게 움직이는 입력은 '+top.map(x=>x.name+' ('+[1,2].map(i=>Number.isFinite(move(x,i))?PC(move(x,i)):'-').join(', ')+')').join(' · ')+'입니다. ':'';
- return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
+ return '<div id="factImpacts"><details class="fd"><summary>발행 가정의 영향</summary><div class="fc"><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
   tbl({text:true,head:['입력','상태','채택값','하한 입력 → 주당가치','상한 입력 → 주당가치','근거와 한계'],rows},{})+
   '<details class="fd"><summary>지분가치로 보기</summary><div class="fc">'+
-  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div>';
+  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div></details></div>';
 }
 function renderBrief(s,c){
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
@@ -2375,6 +2375,8 @@ dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentEleme
 document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
 })();
+// 보고서 위쪽의 "입력별 영향 보기"를 누르면 닫힌 상자를 펼치고 그 자리로 간다
+document.addEventListener('click',e=>{if(e.target.closest?.('a[href="#factImpacts"]')){const d=document.querySelector('#factImpacts>details');if(d)d.open=true;}});
 // 접는 상자는 인쇄할 때 모두 펼친다 (docs/DESIGN.md 4장)
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fd:not([open])').forEach(d=>{d.open=true;d.dataset.p='1';}));
 window.addEventListener('afterprint',()=>document.querySelectorAll('details.fd[data-p]').forEach(d=>{d.open=false;delete d.dataset.p;}));

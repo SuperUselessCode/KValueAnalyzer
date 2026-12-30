@@ -956,7 +956,7 @@ if(b[3]!==1&&b[3]!==-1)e.push(at+' ('+b[0]+'): 부호는 1 또는 -1이어야 �
 if(keys[b[0]])e.push(at+': key '+b[0]+'가 중복됩니다.');keys[b[0]]=1;});
 const k=s.model.explicit_years;
 if(!(k>=1&&k<=10))e.push('model.explicit_years는 1~10이어야 합니다.');
-const need=['rev0','gr','mn','s2c','tax','taxT','ic0','rf','beta','erp','betaT','gT','roc','sc','px','days','T','pay'];
+const need=['rev0','gr','mn','s2c','tax','taxT','ic0','rf','beta','erp','betaT','gT','roc','sc','px','days','T','pay'].filter(k=>k!=='days'||!isLtm(s));
 for(let y=1;y<=k;y++)need.push('g'+y,'m'+y);
 if(keys.dw||keys.dwT)need.push('kd');
 if(keys.sp)need.push('vp','pp');
@@ -1008,6 +1008,18 @@ if(pa.length!==2||want.some((v,i)=>v.some((x,j)=>Math.abs(x-pa[i][j])>0.5)))w.pu
 if(s.changelog){if(typeof s.changelog!=='object'||Array.isArray(s.changelog))e.push('changelog는 changes와 log를 가진 맵이어야 합니다.');else arr(s.changelog.log).forEach((c,i)=>{if(!Array.isArray(c)||c.length<3)e.push('changelog.log '+(i+1)+'번째 행: [버전, 날짜, 변경 내용, 사유] 순서의 배열이어야 합니다.');});}
 return {e,w};
 }
+// 평가 시점(valuation_date, 없으면 기준 연도의 12월 31일)을 지난 주가 기준일. days를 음수로 적고 지난 일수만큼 자기자본비용으로 가치를 늘린다.
+// 90일이면 이듬해 3월 31일이다. 그 뒤에는 사업보고서로 기준 연도와 입력값을 다시 잡는다.
+const ROLL_DAYS=90;
+// 최근 12개월 방식(meta.valuation_basis: ltm). 주가 기준일이 평가 시점이라 할인 일수가 없고, 연도는 최근 12개월이 끝난 다음 달부터 12개월씩 센다.
+const isLtm=s=>latest(s)&&s.meta?.valuation_basis==='ltm';
+const ltmEnd=s=>isoDay(s.analysis?.ltm?.end);
+function monthSpan(s,from){const [y,m]=ltmEnd(s).split('-').map(Number),at=n=>Math.floor((y*12+m-1+n)/12)+'.'+((y*12+m-1+n)%12+1);return at(from+1)+'~'+at(from+12);}
+const yearName=(s,n)=>isLtm(s)?n+'년차':(s.meta.base_year+n)+'년';
+const yearCell=(s,n)=>isLtm(s)?n+'년차 ('+monthSpan(s,(n-1)*12)+')':s.meta.base_year+n;
+const ltmSum=(s,k)=>{const L=s.analysis?.ltm,v=arr(L?.[k]);return v[0]+(v[1]??0)-(v[2]??0)+(L?.adjust?.[k==='rev'?0:1]??0);};
+const isoDay=x=>x instanceof Date?x.toISOString().slice(0,10):String(x??'').slice(0,10);   // 따옴표 없이 적은 날짜는 YAML이 Date로 읽는다
+const valuationDate=s=>s.meta.valuation_date?isoDay(s.meta.valuation_date):s.meta.base_year+'-12-31';
 function engine(s,p){
 if(modern(s)&&(!Object.values(p).every(num)||(p.nci>0&&p.mi!==0)))return null;
 const k=s.model.explicit_years,cyc=s.model.cyclical,c=Math.max(5,k);
@@ -1015,7 +1027,9 @@ const coe=(p.rf+p.beta*p.erp)/100,coeT=(p.rf+p.betaT*p.erp)/100,gT=p.gT/100;
 const dw=(p.dw||0)/100,dwT=(p.dwT===undefined?(p.dw||0):p.dwT)/100;
 const kd=(dw||dwT)?p.kd/100*(1-p.taxT/100):0;
 const w0=dw?coe*(1-dw)+kd*dw:coe,wT=dwT?coeT*(1-dwT)+kd*dwT:coeT;
-if(!(wT>gT)||!(p.s2c>0)||!(p.roc>0)||!(p.sc>0)||!(p.px>0)||!(p.days>=0))return null;
+if(!(wT>gT)||!(p.s2c>0)||!(p.roc>0)||!(p.sc>0)||!(p.px>0))return null;
+const days=isLtm(s)?0:p.days;
+if(!(days>=(modern(s)?-ROLL_DAYS:0)))return null;
 const hfx=p.fx!==undefined||p.fx0!==undefined;
 if(hfx&&!(p.fx>0&&p.fx0>0))return null;
 if(p.pxs!==undefined&&!(p.pxs>-100))return null;
@@ -1053,7 +1067,7 @@ pj={pv:a,tv:tvp,val:(a+tvp)*p.pj_own/100,rows:pr,cap:cs,sret:cs>0?p.pj_rev*pfx*p
 const op=pj?opb+pj.val:opb;
 let adj=0;for(const b of brows(s))adj+=b[3]*p[b[0]];
 const hn=p.nci!==undefined,nci=hn?opb*p.nci/100:0;
-const eqY=hn?op+adj-nci:op+adj,stub=Math.pow(1+coe,-p.days/365),eq=eqY*stub,vp=(p.vp||0)/100,den=p.sp>0?p.sc+p.sp/(1+vp):p.sc,u=UNIT[s.meta.unit]/1e6,vc=eq*u/den;
+const eqY=hn?op+adj-nci:op+adj,stub=Math.pow(1+coe,-days/365),eq=eqY*stub,vp=(p.vp||0)/100,den=p.sp>0?p.sc+p.sp/(1+vp):p.sc,u=UNIT[s.meta.unit]/1e6,vc=eq*u/den;
 const result={fm:Fm,fxr,pxr,madj:mA,px:hfx||p.pxs!==undefined||p.fixc!==undefined||p.mshock!==undefined,rows,coe,w0,wT,rr,f11,n11,pvtv,pv,opb,op,adj,nci,reinv:ic,eqY,eq,vc,vcY:eqY*u/den,vpf:p.sp>0?vc/(1+vp):null,roic:L.nopat/(p.ic0+ic),den,u,pj,f1:pj?rows[0].f+pj.rows[0].f*p.pj_own/100:rows[0].f};
 return modern(s)&&(!num(result.vc)||!num(result.eq)||!num(result.roic)||!rows.every(x=>Object.values(x).every(num)))?null:result;
 }
@@ -1208,13 +1222,37 @@ function validateReference(s,issue){
  }
 }
 
+// 평가 시점의 방식 (SCHEMA 6.2절, 가이드라인 8.2절)
+function validateBasis(s,p,ref,issue){
+ const b=s.meta.valuation_basis,L=s.analysis?.ltm,DAY=864e5;
+ if(b!==undefined&&!(b==='year_end'||b==='ltm'&&latest(s)))issue('VALUATION_BASIS','meta.valuation_basis','year_end 또는 ltm으로 적으세요. ltm은 1.9부터 쓸 수 있습니다.');
+ if(b===undefined&&latest(s)&&isoDay(s.meta.written)>='2026-12-30')issue('VALUATION_BASIS','meta.valuation_basis','평가 시점의 방식이 없어 회계연도 말 방식으로 계산했습니다. 새 전체 보고서는 ltm(최근 12개월 방식)으로 적으세요. 이미 발행한 보고서를 고쳐 쓰면서 옛 방식을 지키려면 year_end로 적으세요.','WARN');
+ if(!isLtm(s)){if(L!==undefined)issue('VALUATION_BASIS','analysis.ltm','analysis.ltm은 meta.valuation_basis: ltm일 때만 적습니다.');return;}
+ const bad=(path,message)=>issue('LTM_BASIS',path,message);
+ if('days' in p)bad('inputs.days','최근 12개월 방식은 주가 기준일이 평가 시점이므로 days를 적지 않습니다. 행을 지우세요.');
+ if('q4' in p&&p.q4!==0)bad('bridge.q4','최근 12개월 방식은 재무제표 날짜 뒤의 현금흐름을 추정해 더하지 않습니다. q4 행을 지우세요.');
+ if(s.meta.valuation_date!==undefined)bad('meta.valuation_date','최근 12개월 방식의 평가 시점은 meta.price_date입니다. valuation_date를 지우세요.');
+ if(!obj(L)||!ref(L.ref)){bad('analysis.ltm','최근 12개월의 끝(end), 매출(rev)과 영업이익(op)의 [연간, 당해 누적, 전년 누적], 출처(ref)를 적으세요.');return;}
+ const row=v=>Array.isArray(v)&&(v.length===1||v.length===3)&&v.every(num);
+ if(!row(L.rev)||!row(L.op)||L.rev.length!==L.op.length)bad('analysis.ltm','rev와 op는 [연간, 당해 누적, 전년 누적] 세 값으로 적으세요. 사업보고서 기준이면 [연간] 하나만 적습니다.');
+ else if(L.adjust!==undefined&&!(Array.isArray(L.adjust)&&L.adjust.length===2&&L.adjust.every(num)&&note(L.reason)))bad('analysis.ltm.adjust','연결 범위 조정은 [매출, 영업이익]과 사유(reason)로 적으세요.');
+ else if(!(p.rev0>0)||Math.abs(ltmSum(s,'rev')/p.rev0-1)>0.001)bad('inputs.rev0','기준 매출이 최근 12개월 매출(연간 + 당해 누적 − 전년 누적) '+F(ltmSum(s,'rev'),2)+s.meta.unit+'과 다릅니다.');
+ const end=ltmEnd(s),t=Date.parse(end),next=n=>new Date(Date.UTC(+end.slice(0,4),+end.slice(5,7)+n,0)),price=Date.parse(isoDay(s.meta.price_date));
+ if(!/^\d{4}-\d\d-\d\d$/.test(end)||!(t===next(0).getTime())){bad('analysis.ltm.end','최근 12개월의 마지막 날을 월말 날짜(YYYY-MM-DD)로 적으세요.');return;}
+ if(L.rev?.length===1&&end.slice(5,7)!=='12')issue('LTM_BASIS','analysis.ltm.rev','12월이 아닌 달에 끝나는데 연간 값 하나만 적었습니다. 결산월이 이 달인지 확인하세요.','WARN');
+ if(s.meta.base_year!==+end.slice(0,4))bad('meta.base_year','최근 12개월이 끝난 해('+end.slice(0,4)+')를 적으세요.');
+ const due=next(3).getTime()+(next(3).getUTCMonth()===11?90:45)*DAY;
+ if(!(price>=t))bad('meta.price_date','주가 기준일은 최근 12개월이 끝난 날보다 앞설 수 없습니다.');
+ else if(price-t>200*DAY)bad('analysis.ltm.end','최근 12개월이 끝난 지 200일이 넘었습니다. 새 정기보고서로 출발 실적과 재무상태표를 바꾸세요.');
+ else if(price>due)issue('LTM_STALE','analysis.ltm.end','다음 정기보고서의 제출 기한(12월 결산 기준 '+new Date(due).toISOString().slice(0,10)+')이 지났습니다. 새 보고서가 나왔으면 출발 실적과 재무상태표를 바꾸세요.','WARN');
+}
 function validateFacts(s,p,ref,issue){
  const facts=s.quality?.facts;
  if(!obj(facts)){issue('FACTS','quality.facts','입력값과 브릿지의 상태 및 근거를 적으세요.');return [];}
  const impacts=[], bridge=new Map(brows(s).map(row=>[row[0],row]));
  const inputs=new Map(Object.values(s.inputs).flatMap(grows).map(row=>[row[0],row]));
  for(const k of inputs.keys())if(!engineKey(k,s.model))issue('INPUT_UNUSED','inputs.'+k,'모형이 지원하는 입력값 key로 고치세요.');
- for(const k of [...Object.keys(BRIDGE_SIGNS).filter(k=>k!=='cash'&&k!=='nc'),bridge.has('nc')?'nc':'cash']){
+ for(const k of [...Object.keys(BRIDGE_SIGNS).filter(k=>k!=='cash'&&k!=='nc'&&!(k==='q4'&&isLtm(s))),bridge.has('nc')?'nc':'cash']){
   if(!bridge.has(k))issue('BRIDGE_MISSING','bridge.'+k,'표준 브릿지 행을 추가하고 금액 및 확인 상태를 적으세요.');
  }
  if(bridge.has('nc')&&(bridge.has('cash')||p.dw||p.dwT||p.debt!==0)){
@@ -1697,6 +1735,13 @@ function validate(s){
  if(shape.e.length)return finish({history});
  const p=flat(s);
  if(!Number.isInteger(s.meta.base_year)||!Object.keys(p).every(idOK))issue('INPUT_KEYS','meta.base_year / inputs','정수 기준 연도와 올바른 입력값 ID를 적으세요.');
+ validateBasis(s,p,ref,issue);
+ if(!isLtm(s)&&p.days<0){
+  const gap=(Date.parse(valuationDate(s))-Date.parse(isoDay(s.meta.price_date)))/864e5;
+  if(p.days< -ROLL_DAYS)issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+ROLL_DAYS+'일 넘게 지났습니다. 새 사업보고서로 기준 연도와 입력값을 다시 잡으세요.');
+  else if(gap!==p.days)issue('VALUATION_DATE','inputs.days','음수 days는 평가 시점('+valuationDate(s)+')에서 주가 기준일(meta.price_date)까지 지난 일수와 같아야 합니다.');
+  else issue('VALUATION_DATE','inputs.days','주가 기준일이 평가 시점을 '+(-p.days)+'일 지나 그만큼 가치를 늘렸습니다. 그 사이 배당락일이 지났으면 미지급 배당을 브릿지에서 빼세요(공시된 금액, 공시 전이면 전년도 배당금).','WARN');
+ }
  const impacts=validateFacts(s,p,ref,issue);
  validateScenarios(s,p,ref,issue);
  validateAnalysisSettings(s,p,ref,issue);
@@ -1902,10 +1947,10 @@ const req=modern(s)?downside(s,p,m.p50===undefined&&!m.invalid?null:m,sv).criter
 return {vc:r.vc,vpf:r.vpf,eq:r.eq,tvs:r.pvtv/r.op,roic:r.roic,bear:sv[S[0].id],bull:sv[S[S.length-1].id],wv,m1:1-p.px/r.vc,m2:1-p.px/wv,imv:im.v,p10:m.p10,p50:m.p50,p90:m.p90,pct:m.pct,req,ret:(1+r.coe)*Math.pow(r.vc/p.px,1/p.T)-1,carry:p.pay/100*r.f1*r.u/r.den/p.px};
 }
 function warnings(s,p,r){
-const ws=[],by=s.meta.base_year;
+const ws=[];
 if(p.gT>p.rf)ws.push('영구성장률이 무위험이자율보다 높습니다.');
 if(r.pvtv/r.opb>0.75)ws.push('터미널 가치 비중이 75%를 넘습니다.');
-if(r.roic>0.5)ws.push((by+10)+'년 투하자본이익률이 50%를 넘습니다.');
+if(r.roic>0.5)ws.push(yearName(s,10)+' 투하자본이익률이 50%를 넘습니다.');
 if(r.pj&&p.pj_start+p.pj_ramp-1>10)ws.push('신규 사업이 10년 안에 정상 가동에 이르지 못합니다.');
 if(r.eq<=0)ws.push('자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0입니다.');
 return ws;
@@ -1922,13 +1967,13 @@ const a=REF.run(),b=summary(spec,flat(spec)),bad=[];let n=0,tot=0;
 for(const k in a){tot++;const d=Math.abs(a[k]-b[k]);if(d<=1e-9*Math.max(1,Math.abs(a[k])))n++;else bad.push(REF.names[k]||k);}
 return {tot,n,bad,ref:a,tpl:b};
 }
-return {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,defProb,isBrief,validateBrief,validate,validProb,comparable,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,REFERENCE_GAP,marginError,marginRuns,summary,warnings,selfCheck};
+return {VER,isLtm,ltmEnd,ltmSum,monthSpan,yearName,yearCell,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,defProb,isBrief,validateBrief,validate,validProb,comparable,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,REFERENCE_GAP,marginError,marginRuns,summary,warnings,selfCheck};
 })();
 </script>
 <!-- 화면. 위 블록의 VE를 쓴다. -->
 <script id="ui">
 function TPL(){
-const {VER,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,isBrief,validate,validProb,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,marginError,warnings}=VE;
+const {VER,isLtm,monthSpan,yearName,yearCell,F,W,PC,UNIT,grows,brows,arr,flat,lab,noProb,V16,modern,mcMix,isBrief,validate,validProb,engine,implied,impliedX,scen,wavg,wfloor,mcRun,downside,probFrequency,marginError,warnings}=VE;
 const NA='해당 없음',NV='가치 0 이하';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2061,10 +2106,10 @@ function impactNote(s,c){
  const span=x=>Math.max(...[1,2].map(i=>Number.isFinite(move(x,i))?Math.abs(move(x,i)):0));
  const top=list.filter(x=>span(x)>0).sort((p,q)=>span(q)-span(p)).slice(0,3);
  const lead=top.length?'주당가치를 가장 크게 움직이는 입력은 '+top.map(x=>x.name+' ('+[1,2].map(i=>Number.isFinite(move(x,i))?PC(move(x,i)):'-').join(', ')+')').join(' · ')+'입니다. ':'';
- return '<div class="cd" id="factImpacts"><h3>발행 가정의 영향</h3><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
+ return '<div id="factImpacts"><details class="fd"><summary>발행 가정의 영향</summary><div class="fc"><p class="sm">'+esc(lead)+'입력 하나를 범위의 하한과 상한으로 바꿨을 때의 주당가치이고, 괄호는 채택값일 때의 주당가치와 견준 변화입니다. 다른 가정은 고정합니다.</p>'+
   tbl({text:true,head:['입력','상태','채택값','하한 입력 → 주당가치','상한 입력 → 주당가치','근거와 한계'],rows},{})+
   '<details class="fd"><summary>지분가치로 보기</summary><div class="fc">'+
-  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div>';
+  tbl({head:['입력','채택값일 때 지분가치 ('+s.meta.unit+')','하한 입력일 때','상한 입력일 때'],rows:list.map(x=>[x.name,...x.r.equity.map(v=>F(v))])},{})+'</div></details></div></details></div>';
 }
 function renderBrief(s,c){
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};cP=cM=null;
@@ -2095,7 +2140,7 @@ if(isBrief(s))return renderBrief(s,check);
 SPEC=s;CH.forEach(c=>c.destroy());CH=[];PEND=[];MCR=null;CUR=null;VALS={};
 const m=s.meta,U=m.unit,D=flat(s),Lb=lab(s),n0=arr(s.sections).length,N=i=>(n0+i)+'. ',cn=s.catalyst_notes||{},st=s.story||{},va=s.valuation||{},A=s.analysis,M=A.monte_carlo,R=A.reverse_dcf,S=s.scenarios,by=m.base_year;
 SEED=M?.seed;NP=noProb(s);const cl=s.changelog||{},omitted=modern(s)&&NP;
-let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(m.valuation_date?'평가 시점 '+m.valuation_date+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
+let h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem">'+[m.code,m.written&&'작성일 '+m.written,m.price_date&&'주가 기준일 '+m.price_date+(m.price_note?' ('+m.price_note+')':''),m.fin&&'재무 기준 '+m.fin,(isLtm(s)?'평가 시점은 주가 기준일 · 출발 실적 최근 12개월('+monthSpan(s,-12)+') · ':m.valuation_date||modern(s)?'평가 시점 '+(m.valuation_date||by+'-12-31')+' · ':'')+'단위 '+U+', 원'].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>';
 h+='<h1 style="font-size:var(--fs-h1);font-weight:700;line-height:1.35;margin:.25rem 0 .5rem">'+esc(m.company+' 기업분석 및 가치평가 보고서')+'</h1>';
 h+=statusNote(s,check);
 if(check.impacts?.length)h+='<p class="sm">'+F(check.impacts.length)+'개 입력의 범위별 가치 영향을 계산했습니다. <a href="#factImpacts">입력별 영향 보기</a></p>';
@@ -2123,7 +2168,7 @@ h+='<div class="cd"><div class="ml" style="margin-bottom:4px">'+esc(g)+'</div>'+
 h+='<div class="cd"><div class="ml" style="margin-bottom:4px">주주 몫으로 넘어가기 (자본 브릿지)</div>'+brows(s).map(b=>row('in_'+b[0],(b[3]<0?'− ':'+ ')+inputName(b[0],b[1]),D[b[0]],U,'any')).join('')+(Array.isArray(s.bridge)?'':arr(s.bridge.note).map(x=>'<p class="sm" style="margin:.4rem 0 0">'+inline(x,D)+'</p>').join(''))+'</div></div>';
 h+='<p id="err" class="er"></p><p id="warn" style="font-size:var(--fs-sm);color:var(--text-warning);margin:.25rem 0 0"></p>';
 h+='<h3>가치 구성과 현실성 점검 ('+U+')</h3><div class="gr" id="bG"></div><h3>연도별 추정 ('+U+')</h3><div class="tw"><table class="t" id="ptb"></table></div><div id="pjw"></div>';
-h+='<div id="forecastChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+(by+1)+'년부터 '+(by+10)+'년까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div></div>';
+h+='<div id="forecastChart"><div class="lg" style="margin-top:1rem"><span><span class="sw" style="background:'+BLUE+'"></span>매출 (채움)</span><span><span class="sw" style="background:transparent;border:2px solid '+ORG+'"></span>잉여현금흐름 FCFF (테두리)</span></div><div style="position:relative;width:100%;height:240px"><canvas id="cP" role="img" aria-label="'+yearName(s,1)+'부터 '+yearName(s,10)+'까지 추정 매출과 잉여현금흐름 막대그래프">계산기 가정에 따른 연도별 매출과 잉여현금흐름.</canvas></div></div>';
 h+='<h2>'+N(4)+'시장 가격이 내포한 기대와 촉매 재판정</h2><div class="cd"><p style="margin:0" id="impS">-</p>'+(arr(R.alt).length?'<ul class="b" id="impA" style="font-size:var(--fs-sm);margin-top:.5rem"></ul>':'')+'</div>'+(R.rejudge?'<h3>촉매가 가격에 반영되었는가</h3>'+tbl({text:true,head:['촉매','시장 인지도','재판정'],rows:R.rejudge},D):'');
 h+='<h2>'+N(5)+'민감도, 시나리오, 시뮬레이션</h2>'+lead(A.lead)+'<h3>민감도: '+esc(Lb[A.sensitivity.row[0]][1])+' × '+esc(Lb[A.sensitivity.col[0]][1])+' (보통주 1주당 가치, 원)</h3><p class="sm">'+(V16(s)?'세로는 '+esc(Lb[A.sensitivity.row[0]][1])+', 가로는 '+esc(Lb[A.sensitivity.col[0]][1])+'을(를) 바꾼 값이고 칸의 숫자는 그때의 1주당 가치입니다. ':'')+'위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다. 나머지 가정은 계산기 값을 따릅니다.</p><div class="tw"><table class="t" id="sens"></table></div>';
 if(arr(A.oneway).length)h+='<h3>한 변수씩 바꾼 민감도 (보통주 1주당 가치, 원)</h3><p class="sm">한 번에 한 입력값만 바꾼 값입니다. 나머지 가정은 계산기 값을 따릅니다. 위쪽 삼각형은 현재가 이상, 아래쪽 삼각형은 현재가 미만입니다.</p><div class="tw"><table class="t" id="onew"></table></div>';
@@ -2198,7 +2243,7 @@ if(!r){invalidCalculation('계산할 수 없는 입력입니다. 자본비용과
 E.textContent='';
 if(s.analysis.monte_carlo)clearMc('N/A · 새 입력으로 분포 계산 대기');
 $('forecastChart').hidden=false;
-const U=s.meta.unit,dd=U==='조원'?1:0,A=v=>F(v,dd),Lb=lab(s),ws=warnings(s,p,r),by=s.meta.base_year,S=s.scenarios,c=caseOf(p);
+const U=s.meta.unit,dd=U==='조원'?1:0,A=v=>F(v,dd),Lb=lab(s),ws=warnings(s,p,r),by=s.meta.base_year,LT=isLtm(s),S=s.scenarios,c=caseOf(p);
 $('warn').textContent=ws.length?'참고: '+ws.join(' '):'';
 $('stateNote').textContent=c.base?'':'계산기가 기본 가정과 다릅니다 ('+c.name+' 적용 중). 요약, 안전마진, 결론의 수치는 지금 계산기 값으로 다시 계산된 것입니다. 기본 가정으로 돌아가려면 계산기의 "처음 값으로"를 누르세요.';
 const up=r.vc/p.px-1,ratio=p.px/r.vc;
@@ -2206,16 +2251,16 @@ $('vLbl').textContent='보통주 1주당 내재가치 (주가 기준일 기준) 
 $('vC').textContent=W(r.vc);
 const pos=r.vc>0;
 $('vMsg').textContent=pos?'현재 가격은 이 가정에서 계산한 가치의 '+F(ratio*100,0)+'% 수준입니다. 이 비율은 가정이 맞을 때만 의미가 있습니다.':'이 가정에서 계산한 자기자본 가치가 0 이하입니다. 주주의 책임은 유한하므로 실제 가치의 하한은 0이고, 음수의 크기는 채권자 몫이 줄어드는 정도를 뜻합니다.';
-$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'가치 ÷ 현재가 − 1':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+mc('평가 시점 기준 가치',W(r.vcY),F(p.days,0)+'일 할인 전')+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
-$('bG').innerHTML=mc((by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc((by+10)+'년 투하자본이익률',F(r.roic*100,1)+'%',(by+10)+'년 매출 '+F(r.rows[9].rev,0)+U+' ('+by+'년의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
+$('vG').innerHTML=mc('현재가 대비',pos?PC(up):NA,pos?'가치 ÷ 현재가 − 1':NV)+mc('가격 ÷ 가치',pos?F(ratio*100,0)+'%':NA,pos?'':NV)+(LT?'':mc('평가 시점 기준 가치',W(r.vcY),p.days<0?'지난 '+F(-p.days,0)+'일만큼 늘리기 전':F(p.days,0)+'일 할인 전'))+(r.vpf!==null?mc('우선주 가치',W(r.vpf),p.pp>0?'현재가 대비 '+PC(r.vpf/p.pp-1):''):'')+mc('자기자본비용',F(r.coe*100,2)+'%',(r.w0!==r.coe?'자본비용 '+F(r.w0*100,2)+'%, ':'')+'안정기 '+F(r.wT*100,2)+'%');
+$('bG').innerHTML=mc(LT?'앞으로 10년 현금흐름 현재가치':(by+1)+'~'+(by+10-2000)+'년 현금흐름 현재가치',A(r.pv))+mc('터미널 가치 현재가치',A(r.pvtv),'영업자산 가치의 '+F(r.pvtv/r.opb*100,0)+'%')+mc(r.pj?'기존 사업 가치':'영업자산 가치',A(r.opb))+(r.pj?mc('신규 사업 블록',A(r.pj.val),'지분율 '+F(p.pj_own,0)+'% 반영'):'')+(r.pj&&r.pj.sret!==null?mc('신규 사업 단순 세후 수익률',F(r.pj.sret*100,1)+'%','정상 가동 세후 영업이익 ÷ 투자 합계 '+A(r.pj.cap)+U+'. 안정기 자본비용 '+F(r.wT*100,2)+'%'):'')+(r.px?mc('가격·환율 배수',F(r.fm,3)+'배','환율 '+F(r.fxr,3)+' × 가격 '+F(r.pxr,3)+'. 이익률 조정 '+(r.madj>=0?'+':'')+F(r.madj,2)+'%p'):'')+(p.nci!==undefined?mc('비지배지분 차감','−'+A(r.nci),'영업자산 가치의 '+F(p.nci,1)+'%'):'')+mc('현금·비영업자산 등 조정',(r.adj>=0?'+':'')+A(r.adj),'주당 약 '+W(r.adj*r.u/r.den))+mc('자기자본 가치 (주가 기준일)',A(r.eq))+mc(yearName(s,10)+' 투하자본이익률',F(r.roic*100,1)+'%',yearName(s,10)+' 매출 '+F(r.rows[9].rev,0)+U+' ('+(LT?'최근 12개월':by+'년')+'의 '+F(r.rows[9].rev/p.rev0*100,0)+'%)');
 let h='<tr><th>연도</th><th>매출</th><th>성장률</th><th>이익률</th><th>영업이익</th><th>세후 영업이익</th><th>재투자</th><th>FCFF</th><th>할인율</th><th>현재가치</th></tr>';
-for(const x of r.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
-h+='<tr><td>터미널</td><td colspan="6" style="text-align:left;color:var(--text-secondary)">'+(by+11)+'년 세후영업이익 '+A(r.n11)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+A(r.f11)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+A(r.pvtv)+'</td></tr>';
+for(const x of r.rows)h+='<tr><td>'+yearCell(s,x.y-by)+'</td><td>'+A(x.rev)+'</td><td>'+F(x.g,1)+'%</td><td>'+F(x.m,1)+'%</td><td>'+A(x.ebit)+'</td><td>'+A(x.nopat)+'</td><td>'+A(x.re)+'</td><td>'+A(x.f)+'</td><td>'+F(x.w*100,2)+'%</td><td>'+A(x.pvy)+'</td></tr>';
+h+='<tr><td>터미널</td><td colspan="6" style="text-align:left;color:var(--text-secondary)">'+yearName(s,11)+' 세후영업이익 '+A(r.n11)+', 재투자율 '+F(r.rr*100,1)+'%</td><td>'+A(r.f11)+'</td><td>'+F(r.wT*100,2)+'%</td><td>'+A(r.pvtv)+'</td></tr>';
 $('ptb').innerHTML=h;
 if(r.pj){h='<h3>신규 사업 블록 ('+U+')</h3><div class="tw"><table class="t"><tr><th>연도</th><th>매출</th><th>이익률</th><th>세후 영업이익</th><th>투자</th><th>FCFF</th><th>현재가치</th></tr>';
-for(const x of r.pj.rows)h+='<tr><td>'+x.y+'</td><td>'+A(x.rev)+'</td><td>'+F(x.m,1)+'%</td><td>'+A(x.nop)+'</td><td>'+A(x.cap)+'</td><td>'+A(x.f)+'</td><td>'+A(x.pv)+'</td></tr>';
+for(const x of r.pj.rows)h+='<tr><td>'+yearCell(s,x.y-by)+'</td><td>'+A(x.rev)+'</td><td>'+F(x.m,1)+'%</td><td>'+A(x.nop)+'</td><td>'+A(x.cap)+'</td><td>'+A(x.f)+'</td><td>'+A(x.pv)+'</td></tr>';
 $('pjw').innerHTML=h+'<tr><td>터미널</td><td colspan="5" style="text-align:left;color:var(--text-secondary)">지분율 적용 전</td><td>'+A(r.pj.tv)+'</td></tr></table></div>';}else $('pjw').innerHTML='';
-if(cP){cP.data.labels=r.rows.map(x=>String(x.y));cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*10)/10);cP.update('none');}
+if(cP){cP.data.labels=r.rows.map(x=>LT?yearName(s,x.y-by):String(x.y));cP.data.datasets[0].data=r.rows.map(x=>Math.round(x.rev*10)/10);cP.data.datasets[1].data=r.rows.map(x=>Math.round(x.f*10)/10);cP.update('none');}
 const im=implied(s,p),R=s.analysis.reverse_dcf,base=p[R.var],B=R.benchmark,nm=R.name||Lb[R.var][1],bl=R.benchmark_label||'비교 기준';
 $('impS').textContent='다른 가정을 그대로 두면 현재 주가가 정당화되는 값은 '+nm+' '+im.t+'입니다. '+(s.price_state?'현재 주가를 기준으로 한 상태('+Object.keys(s.price_state).map(k=>Lb[k][1]+' '+F(s.price_state[k],Math.abs(s.price_state[k])<100?2:0)+Lb[k][3]).join(', ')+')에서 계산했습니다. ':'')+(R.context||'');
 const fmtX=x=>{if(x.v===null)return 'N/A';const u=Lb[x.k][3],t=u==='%'?F(x.v,x.edge?0:1)+'%':F(x.v,Math.abs(x.v)<100?1:0)+esc(u);return t+(x.edge<0?' 이하':x.edge>0?' 이상':'');};
@@ -2266,7 +2311,7 @@ mos();
 }
 function mos(){
 if(!CUR)return;
-const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,by=SPEC.meta.base_year;
+const p=CUR.p,r=CUR.r,S=SPEC.scenarios,S0=S[0],cs=CUR.c.short,bear=CUR.sv[S0.id],pos=r.vc>0,wpos=CUR.ok&&CUR.wv>0,bpos=bear>0,m1=1-p.px/r.vc,m2=CUR.ok?1-p.px/CUR.wv:NaN,bd=p.px/bear-1,dok=!('dps' in p)||p.dps>=0,tok=p.T>0&&p.pay>=0&&p.pay<=100&&dok,Y1=yearName(SPEC,1);
 const bt=!Number.isFinite(bear)?'비관 경로 가치 N/A · 계산 입력을 확인하세요.':!bpos?S0.name+' 시나리오에서 주주 몫이 남지 않습니다. 계산상 주당 자본 부족액은 '+W(Math.max(0,-bear))+'입니다.':bd>=0?'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(bd*100,1)+'% 높습니다.':'현재가는 '+S0.name+' 시나리오 가치('+W(bear)+')보다 '+F(-bd*100,1)+'% 낮습니다.';
 VALS.mos_summary=cs+' 가치 대비 '+(pos?F(m1*100,1)+'%':NA+'('+NV+')')+(CUR.ok?', 확률가중 가치 대비 '+(wpos?F(m2*100,1)+'%':NA+'('+NV+')'):'')+'입니다. '+(modern(SPEC)?'':bt);
 let h=mc(cs+' 가치 대비',pos?F(m1*100,1)+'%':NA,pos?'1 − 현재가 ÷ 가치':NV),v=bt;
@@ -2306,8 +2351,8 @@ $('terr').textContent=tok?'':'수렴 기간은 0보다 크고 환원율은 0~100
 const rP=SPEC.price_state?(engine(SPEC,Object.assign({},p,SPEC.price_state))||r):r,psn=SPEC.price_state?' (현재 주가 기준 상태)':'';
 h=mc(S0.name+' 시나리오 가치 대비 현재가',bpos?PC(bd):NA,S0.name+' 가치 '+W(bear)+(bpos?'':' (0 이하)'))+(rP.adj>=0?mc('주당 현금·비영업자산',W(rP.adj*rP.u/rP.den),'영업가치를 0으로 볼 때의 하한'+psn):mc('주당 순차입 등 조정',W(rP.adj*rP.u/rP.den),'순차입 상태여서 영업가치를 0으로 보면 주주 몫이 남지 않음'+psn));
 if(tok){const ret=T=>(1+r.coe)*Math.pow(r.vc/p.px,1/T)-1;
-if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc((by+1)+'년 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+(by+1)+'년 FCFF의 '+F(p.pay,0)+'%');}
-else h+=mc((by+1)+'년 환원 수익률 (가정)','해당 없음',(by+1)+'년 FCFF가 음수 (투자기)');
+if(r.f1>0){const cy=p.pay/100*r.f1*r.u/r.den;h+=mc(Y1+' 환원 수익률 (가정)',F(cy/p.px*100,1)+'%','주당 약 '+W(cy)+', '+Y1+' FCFF의 '+F(p.pay,0)+'%');}
+else h+=mc(Y1+' 환원 수익률 (가정)','해당 없음',Y1+' FCFF가 음수 (투자기)');
 if('dps' in p)h+=mc('환원 수익률 (주당 환원액 기준)',F(p.dps/p.px*100,1)+'%','연간 주당 '+F(p.dps)+'원 ÷ 현재가');
 h+=pos?mc('수렴 시 기대 연수익률',PC(ret(p.T)),F(p.T,1)+'년 수렴 기준. 2년 '+PC(ret(2),0)+', 5년 '+PC(ret(5),0)):mc('수렴 시 기대 연수익률',NA,NV);}
 $('mosD').innerHTML=h;
@@ -2338,7 +2383,7 @@ if(!text||!text.trim()){V.innerHTML='<p class="er">YAML 원문이 비어 있습�
 let s;
 try{s=jsyaml.load(text);}catch(e){V.innerHTML='<p class="er">YAML 문법 오류: '+esc(e.message)+'</p>';return false;}
 const c=validate(s);
-const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS'].includes(x.rule)).map(x=>x.path+' · '+x.message);
+const displayedWarnings=c.e.length?c.w:c.issues.filter(x=>x.severity==='WARN'&&!['FACT_RANGE','FACT_IMPORTANCE_ORDER','MOAT_DEFERRED_SCOPE','MOS_OMITTED_BASIS','VALUATION_BASIS','VALUATION_DATE','LTM_BASIS','LTM_STALE'].includes(x.rule)).map(x=>x.path+' · '+x.message);
 if(displayedWarnings.length)V.innerHTML='<p class="sm" style="color:var(--text-warning)">'+displayedWarnings.map(esc).join(' ')+'</p>';
 if(c.e.length){V.innerHTML+='<div class="cd"><div class="ml">YAML 검사에서 '+c.e.length+'개 문제를 찾았습니다. 고친 뒤 다시 렌더링하세요.</div><ul class="b er">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';return false;}
 try{render(s,c);}catch(e){$('rep').innerHTML='';V.innerHTML+='<p class="er">렌더링 오류: '+esc(e.message)+'</p>';return false;}
@@ -2366,6 +2411,8 @@ dn.addEventListener('click',()=>{shut();window.scrollTo(0,document.documentEleme
 document.addEventListener('click',e=>{if(!tc.hidden&&!g('fb').contains(e.target))shut();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tc.hidden){shut();tb.focus();}});
 })();
+// 보고서 위쪽의 "입력별 영향 보기"를 누르면 닫힌 상자를 펼치고 그 자리로 간다
+document.addEventListener('click',e=>{if(e.target.closest?.('a[href="#factImpacts"]')){const d=document.querySelector('#factImpacts>details');if(d)d.open=true;}});
 // 접는 상자는 인쇄할 때 모두 펼친다 (docs/DESIGN.md 4장)
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fd:not([open])').forEach(d=>{d.open=true;d.dataset.p='1';}));
 window.addEventListener('afterprint',()=>document.querySelectorAll('details.fd[data-p]').forEach(d=>{d.open=false;delete d.dataset.p;}));

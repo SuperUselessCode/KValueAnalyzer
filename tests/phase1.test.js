@@ -770,7 +770,7 @@ test('T15–T19, T22: check·build의 판정, 간이 범위, 화면에서 실패
   assert.match(noMetricsDoc.querySelector('#verr').textContent, /중요한 미확인 항목이 있어 조건부 가치로 표시합니다: 전환 상환금/);
   assert.match(noMetricsDoc.querySelector('a[href="#factImpacts"]').parentElement.textContent, new RegExp(ranges + '개 입력'));
   assert.equal(noMetricsDoc.querySelector('#factImpacts table').querySelectorAll('tr').length, ranges + 1);
-  assert.equal(noMetricsDoc.querySelector('#factImpacts details.fd table').querySelectorAll('tr').length, ranges + 1);
+  assert.equal(noMetricsDoc.querySelector('#factImpacts details.fd details.fd table').querySelectorAll('tr').length, ranges + 1);
   assert.equal(noMetricsDoc.querySelector('[data-k="weighted"]').textContent, '8,300원');
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /조건부 모형 기반 안전마진 기준\d/);
   assert.match(noMetricsDoc.querySelector('#mosG').textContent, /전체 위험 기준미산출/);
@@ -925,8 +925,17 @@ test('접는 상자는 값을 바꾸지 않고, 영향 표와 안전마진에는
   assert.match(cells[2].textContent, /^-?[\d,.]+%$/);
   assert.match(cells[3].textContent, /^-?[\d,.]+%\s→\s[\d,]+원 \([+-][\d.]+%\)$/);
   assert.match(cells[4].textContent, /^-?[\d,.]+%\s→\s[\d,]+원 \([+-][\d.]+%\)$/);
-  assert.equal(impact.querySelector('details.fd').open, false);
-  assert.match(impact.querySelector('details.fd summary').textContent, /지분가치로 보기/);
+  // 카드 전체가 접혀 있고, 그 안의 지분가치 표도 따로 접혀 있다. 위쪽 링크를 누르면 바깥 상자만 열린다.
+  const outer = impact.querySelector(':scope > details.fd'), inner = outer.querySelector('details.fd');
+  assert.equal(impact.children.length, 1);
+  assert.equal(outer.open, false);
+  assert.equal(outer.querySelector('summary').textContent, '발행 가정의 영향');
+  assert.equal(inner.open, false);
+  assert.equal(inner.querySelector('summary').textContent, '지분가치로 보기');
+  assert.match(top, /\[접힘: 발행 가정의 영향\]/);
+  doc.querySelector('a[href="#factImpacts"]').click();
+  assert.equal(outer.open, true);
+  assert.equal(inner.open, false);
   assert.match(doc.querySelector('#mosG').textContent, /1 − 현재가 ÷ 가치/);
   assert.match(doc.querySelector('#vG').textContent, /가치 ÷ 현재가 − 1/);
   assert.match(doc.querySelector('#mosN').textContent, /가치 ÷ 현재가 − 1.*아래쪽 절반의 평균이 중앙값보다/);
