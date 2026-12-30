@@ -27,7 +27,8 @@ def make_db(path):
     c.execute('create table prices_daily (stock_code text, trade_date text, market_cap integer, shares_outstanding integer)')
     names = {'000100': '가상기업', '000200': '비교산업'} | {f'9{i:05d}': f'채움회사{i}' for i in range(20)}
     c.executemany('insert into companies values (?,?)', names.items())
-    for d, a, b in ((OLD, 2690, 10000), ('2026-12-23', 2800, 10500), (NEW, 2815, 11000), ('2027-01-04', 2900, 11000)):
+    for d, a, b in ((OLD, 2690, 10000), ('2026-12-23', 2800, 10500), (NEW, 2815, 11000), ('2027-01-04', 2900, 11000),
+                    ('2027-01-05', 2950, 11200), ('2027-04-01', 3000, 11000)):
         for code in names:
             px, sh = (a, SHARES) if code == '000100' else (b, 10_000_000)
             c.execute('insert into prices_daily values (?,?,?,?)', (code, d, px * sh, sh))
@@ -197,8 +198,10 @@ class Whole(Base):
         self.assertEqual(self.go(report(version=1.7)).status, '건너뜀')
 
     def test_stops(self):
-        with self.assertRaisesRegex(rp.Stop, '평가 시점'):
-            self.go(report(), '2027-01-04')
+        with self.assertRaisesRegex(rp.Stop, '90일 넘게'):
+            self.go(report(), '2027-04-01')
+        with self.assertRaisesRegex(rp.Stop, '되돌리지'):
+            self.go(self.go(report(), '2027-01-04').after, NEW)
         with self.assertRaisesRegex(rp.Stop, 'KRX 종가'):
             self.go(report(px=2700))
         with self.assertRaisesRegex(rp.Stop, '수집기에 없습니다'):
@@ -211,6 +214,61 @@ class Whole(Base):
         self.assertEqual(day, NEW)
         self.assertEqual(gap, [('2026-12-25', False), ('2026-12-28', True)])
         self.assertEqual(self.prices.previous('2026-12-25'), (NEW, []))
+
+
+class NextYear(Base):
+    """평가 시점(2026-12-31)을 지난 기준일."""
+    DAY = '2027-01-04'
+
+    def text(self, s, nd=DAY):
+        r = self.go(report(body=s), nd)
+        i = next(i for i, l in enumerate(r.after.split('\n')) if l.startswith('      - p: '))
+        return r.after.split('\n')[i][len('      - p: "'):-1], [n.why for n in r.notes if n.line == i + 1 and n.must]
+
+    def test_values(self):
+        r = self.go(report(), self.DAY)
+        for want in ('price_date: "2027-01-04"', '[days, "연말부터 2027년 1월 4일까지", -4, "일", 1, A11]',
+                     '12월 31일과 2027년 1월 4일의 날짜 차', '"2,900원", "2027년 1월 4일 KRX"',
+                     '2026-12-09 조회(2027년 1월 4일 시세는 2026-12-28 조회)', '12월 8일에서 2027년 1월 4일로 바꿈'):
+            self.assertIn(want, r.after)
+        self.assertIn('배당락', [n.why for n in r.notes])
+        self.assertNotIn('배당락', [n.why for n in self.go(report()).notes])
+
+    def test_year_prefix(self):
+        self.assertEqual(self.text('2026년 12월 8일 종가 2,690원입니다.')[0], '2027년 1월 4일 종가 2,900원입니다.')
+        t = '2025년 12월 8일 종가는 3,000원이었습니다.'
+        self.assertEqual(self.text(t)[0], t)
+        self.assertEqual(self.body(t)[0], t)
+
+    def test_discount_words(self):
+        self.assertEqual(self.text('2026년 말 기준이고 주가 기준일까지 23일만큼 당겨 옵니다.')[0],
+                         '2026년 말 기준이고 주가 기준일까지 지난 4일만큼 자기자본비용으로 늘려 잡습니다.')
+        self.assertEqual(self.text('주당가치는 주가 기준일까지 23일만큼 자기자본비용으로 할인한 값입니다.')[0],
+                         '주당가치는 주가 기준일까지 지난 4일만큼 자기자본비용으로 늘린 값입니다.')
+        self.assertEqual(self.text('결산일까지 23일입니다.')[0], '결산일에서 4일 지났습니다.')
+        s, why = self.text('12월 8일에서 31일까지 23일입니다.')
+        self.assertEqual(s, '12월 8일에서 31일까지 23일입니다.')
+        self.assertIn('평가 시점을 지나 앞뒤가 뒤집힌 날짜', why)
+        self.assertIn('평가 시점을 지나 다시 써야 할 일수', why)
+
+    def test_reversed_meaning(self):
+        for s in ('연말 지분가치는 12월 8일로 할인합니다.', '브릿지에서 한 번만 반영하고 연말 가치를 12월 8일에 맞춰 할인합니다.'):
+            self.assertIn('평가 시점을 지나 다시 써야 할 할인 문장', self.text(s)[1])
+        for s in ('주가 기준일까지 23일만큼 자기자본비용으로 할인합니다(약 7억원).',
+                  '주가 기준일까지 23일만큼 자기자본비용으로 할인한 값입니다. 그래서 자기자본 가치가 조금 작습니다.'):
+            self.assertIn('늘린 일수에 따라 다시 볼 금액이나 크기 비교', self.text(s)[1])
+        self.assertNotIn('평가 시점을 지나 다시 써야 할 할인 문장', self.text('할인율은 연말 기준으로 정했습니다.')[1])
+
+    def test_again(self):
+        first = report(body='주가 기준일까지 23일만큼 당겨 옵니다. 12월 8일 종가 2,690원입니다.')
+        first = first.replace('  base_year: 2026\n', '  base_year: 2026\n  written: "2026-12-09"\n')
+        a = self.go(first, self.DAY).after
+        b = self.go(a, '2027-01-05').after
+        c = self.go(self.go(report(body='계산은 12월 8일까지 23일만큼 당겨 옵니다.'), self.DAY).after, '2027-01-05').after
+        self.assertIn('계산은 2027년 1월 5일까지 지난 5일만큼 자기자본비용으로 늘려 잡습니다.', c)
+        for want in ('지난 5일만큼 자기자본비용으로 늘려 잡습니다. 2027년 1월 5일 종가 2,950원', '"연말부터 2027년 1월 5일까지", -5',
+                     '12월 31일과 2027년 1월 5일의 날짜 차', '(2027년 1월 5일 시세는 2026-12-28 조회)'):
+            self.assertIn(want, b)
 
 
 class Command(Base):
@@ -238,7 +296,7 @@ class Command(Base):
         self.assertIn('snapshot --date 20261228', out)
 
     def test_bad_arguments(self):
-        for a in (('--build',), ('--date', '2026-12-22'), ('--date', '2027-01-04'), ('--date', '내일'), ('없는파일.yaml',)):
+        for a in (('--build',), ('--date', '2026-12-22'), ('--date', '2027-01-05'), ('--date', '내일'), ('없는파일.yaml',)):
             self.assertEqual(self.run_main(*a)[0], 2, a)
 
     def test_blocked_report_untouched(self):

@@ -945,3 +945,19 @@ test('T18: 현행 문서와 자리표시자의 산출 조건 일치', () => {
   assert.doesNotMatch(guide, /확률을 전부 생략|간격의 절반|0과 "\(미확인\)"/);
   assert.doesNotMatch(instructions, /개발명세서_Phase1|개선_Backlog/);
 });
+
+test('평가 시점을 지난 주가 기준일: 지난 일수만큼 가치를 늘리고 날짜가 어긋나면 막는다', () => {
+  const at = (day, days, edit) => current(s => { s.meta.price_date = day; s.inputs.계산.find(r => r[0] === 'days')[2] = days; edit?.(s); });
+  const base = evaluate(VE, at('2025-12-31', 0)), roll = evaluate(VE, at('2026-01-04', -4));
+  assert.notEqual(roll.status, 'BLOCK', JSON.stringify(roll.issues.filter(i => i.severity === 'BLOCK')));
+  near(roll.base, base.base * Math.pow(1 + base.r.coe, 4 / 365));
+  near(roll.r.vcY, base.r.vcY);
+  assert.ok(roll.issues.some(i => i.rule === 'VALUATION_DATE' && i.severity === 'WARN'));
+  assert.ok(!base.issues.some(i => i.rule === 'VALUATION_DATE'));
+  assert.notEqual(evaluate(VE, at('2026-03-31', -90)).status, 'BLOCK');
+  assert.notEqual(evaluate(VE, at(new Date('2026-01-04T00:00:00Z'), -4)).status, 'BLOCK');
+  assert.notEqual(evaluate(VE, at('2026-01-04', -1, s => { s.meta.valuation_date = '2026-01-03'; })).status, 'BLOCK');
+  blocked(at('2026-04-01', -91), 'VALUATION_DATE');
+  blocked(at('2026-01-05', -4), 'VALUATION_DATE');
+  blocked(at(undefined, -4), 'VALUATION_DATE');
+});

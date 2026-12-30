@@ -45,7 +45,7 @@ function evaluate(VE, spec) {
   const p = VE.flat(spec);
   const r = VE.engine(spec, p);
   if (!r) {
-    out.errors = ['입력 기본값으로 계산할 수 없습니다. 안정기 자본비용이 영구성장률보다 큰지, s2c·roc·sc·px가 0보다 큰지, days가 0 이상인지 확인하세요.'];
+    out.errors = ['입력 기본값으로 계산할 수 없습니다. 안정기 자본비용이 영구성장률보다 큰지, s2c·roc·sc·px가 0보다 큰지, days가 0 이상(평가 시점을 지난 주가 기준일이면 −90 이상)인지 확인하세요.'];
     out.issues.push({ rule: 'DCF_INVALID', severity: 'BLOCK', path: 'inputs', message: out.errors[0] });
     out.status = 'BLOCK';
     return out;

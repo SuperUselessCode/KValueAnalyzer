@@ -31,6 +31,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT.parent / 'kvalue-collector' / 'data' / 'db' / 'kvalue.db'
 VERSION = '1.9'
+ROLL_DAYS = 90   # 평가 시점을 지나도 갱신할 수 있는 일수. 템플릿 엔진의 ROLL_DAYS와 같다
 JOBS = 4
 
 
@@ -201,6 +202,15 @@ class Move:
     peers: dict = field(default_factory=dict)  # 본문에 나오는 다른 상장사 {이름: (옛 시세, 새 시세)}
     pref: tuple = None                         # 우선주 (옛 종가, 새 종가)
     today: str = ''
+    year: str = ''                             # 보고서를 쓴 해. 다른 해의 날짜에는 연도를 붙인다
+
+    def say(self, d):
+        return ('' if d[:4] == self.year else f'{d[:4]}년 ') + md(d)
+
+    @property
+    def crossing(self):
+        """이번에 평가 시점을 넘어선다. 할인하던 글이 늘리는 글로 바뀐다."""
+        return self.odays is not None and self.odays >= 0 > self.ndays
 
 
 def md(d):
@@ -208,7 +218,8 @@ def md(d):
 
 
 def md_pat(d):
-    return rf'(?<!\d){int(d[5:7])}월\s+{int(d[8:])}일'
+    """연도가 없거나 그 날짜의 연도가 붙은 'M월 D일'. 2025년 12월 24일은 2026년 12월 24일이 아니다."""
+    return rf'(?<!\d)(?<!\d년\s)(?:{d[:4]}년\s+)?{int(d[5:7])}월\s+{int(d[8:])}일'
 
 
 @dataclass
@@ -269,7 +280,7 @@ class Editor:
     def past_at(self, pos):
         """바로 앞에 다른 날짜가 적혀 있으면 과거 값이다."""
         before = self.raw[max(0, pos - 34):pos]
-        ds = list(re.finditer(r'\d+월\s+\d+일|\d{4}-\d\d-\d\d|작성\s*당시', before))
+        ds = list(re.finditer(r'(?:\d{4}년\s+)?\d+월\s+\d+일|\d{4}-\d\d-\d\d|작성\s*당시', before))
         if not ds:
             return False
         last = ds[-1].group(0)
@@ -283,7 +294,7 @@ class Editor:
             for m in find(self.raw, a):
                 k = re.search(r'(?:보통주\s*)?(?:KRX\s*)?(시가총액|시총)\s*\(?$', self.raw[:m.start()])
                 if k and not re.search(r'(일|일의|-\d\d|작성 당시)\s*$', self.raw[:k.start()]):
-                    self.edit(k.start(), k.start(), md(self.mv.od) + ' ')
+                    self.edit(k.start(), k.start(), self.mv.say(self.mv.od) + ' ')
 
     def prices(self):
         mv, raw = self.mv, self.raw
@@ -340,7 +351,7 @@ class Editor:
         source = self.sec == 'sources'
         for m in re.finditer(md_pat(mv.od) + rf'|(?<![\d-]){mv.od}(?![\d-])', raw):
             s, e = m.span()
-            new = mv.nd if '-' in m.group(0) else md(mv.nd)
+            new = mv.nd if '-' in m.group(0) else f'{mv.nd[:4]}년 {md(mv.nd)}' if '년' in m.group(0) else mv.say(mv.nd)
             after, before = raw[e:e + 26], raw[max(0, s - 22):s]
             if raw[e:e + 1] == '~' or raw[max(0, s - 1):s] == '~':
                 if re.search(PRICE, self.words(s)):
@@ -370,12 +381,26 @@ class Editor:
             if re.match(r'(이|에|의)?\s*(장중\s*)?(최고|최저|고점|저점|신고가|신저가)', after):
                 self.note(s, '최고·최저 날짜')
                 continue
-            is_days = re.search(r'31일|연말|결산일|평가\s*(시점|일)|날짜 차|일의 차이|일(만큼|치)?\s+당겨|할인', raw[s:e + 40])
+            is_days = re.search(r'31일|연말|결산일|평가\s*(시점|일)|날짜 차|일의 차이|일(만큼|치)?\s+당겨|할인|까지\s+지난\s+\d+일만큼', raw[s:e + 40]) or \
+                (re.search(r'(연말|결산일)부터\s*$', before) and raw[e:e + 2] == '까지')
             table = len(raw.strip('\'"')) < 40 and re.search(PRICE, self.around)
             wide = raw[max(0, s - 30):s] + ' ' + raw[e:e + 34]
             if not (re.search(PRICE + r'|시가|가격', wide) or is_days or table):
                 if not source:
                     self.note(s, '옛 기준일과 같은 날짜', must='기준' in before + after)
+                continue
+            if mv.crossing and re.search(r'31일|연말|결산일|평가\s*(시점|일)', after[:18]):
+                # 순서가 뒤집힌다: 12월 24일부터 연말까지 → 연말부터 2027년 1월 4일까지
+                x = re.match(r'과\s+(?:12월\s+)?31일의\s+날짜\s+차', raw[e:])
+                y = re.match(r'부터\s+(연말|결산일)까지', raw[e:])
+                if x:
+                    self.edit(s, e + x.end(), f'12월 31일과 {new}의 날짜 차')
+                elif y:
+                    self.edit(s, e + y.end(), f'{y[1]}부터 {new}까지')
+                elif re.match(r'(과|와)\s+\d{4}-\d\d-\d\d', raw[e:]):
+                    self.edit(s, e, new)
+                else:
+                    self.note(s, '평가 시점을 지나 앞뒤가 뒤집힌 날짜')
                 continue
             if self.option_at(s):
                 self.note(s, '주식선택권 산식의 날짜')
@@ -402,12 +427,14 @@ class Editor:
 
         for m in re.finditer(rf'(?<![\d-]){mv.od[5:]}(?![\d-])', raw):
             if re.search(PRICE, raw + self.around):
-                self.edit(*m.span(), mv.nd[5:])
+                self.edit(*m.span(), mv.nd if mv.nd[:4] != mv.od[:4] else mv.nd[5:])
 
     def days(self):
         mv, raw = self.mv, self.raw
         if mv.odays is None or mv.odays == mv.ndays:
             return
+        if mv.ndays < 0:
+            return self.rolled()
         fact = self.path[:3] == ('quality', 'facts', 'days')
         for m in re.finditer(rf'(?<![\d,.월])(?<!월\s){mv.odays}일(?!\d)', raw):
             s = self.words(m.start())
@@ -417,6 +444,34 @@ class Editor:
                 self.edit(m.start(), m.start() + len(str(mv.odays)), str(mv.ndays))
             elif re.search(r'할인|연말|결산일|당겨', s):
                 self.note(m.start(), '할인 일수일 수 있음')
+
+    def rolled(self):
+        """평가 시점을 지난 뒤의 일수 문장. 뜻이 분명한 표현만 '할인'에서 '늘림'으로 바꾸고 나머지는 적어 둔다."""
+        mv, raw = self.mv, self.raw
+        n, k = abs(mv.odays), -mv.ndays
+        if mv.odays >= 0:
+            rules = ((rf'(?<=까지\s){n}일만큼\s+당겨\s+옵니다', f'지난 {k}일만큼 자기자본비용으로 늘려 잡습니다'),
+                     (rf'(?<=까지\s){n}일(?:만큼|을|치를)?\s+(?:자기자본비용으로\s+)?할인합니다', f'지난 {k}일만큼 자기자본비용으로 늘립니다'),
+                     (rf'(?<=까지\s){n}일(?:만큼|을|치를)?\s+(?:자기자본비용으로\s+)?할인했습니다', f'지난 {k}일만큼 자기자본비용으로 늘렸습니다'),
+                     (rf'(?<=까지\s){n}일(?:만큼|을|치를)?\s+(?:자기자본비용으로\s+)?할인한\s+값', f'지난 {k}일만큼 자기자본비용으로 늘린 값'),
+                     (rf'결산일까지\s+{n}일입니다', f'결산일에서 {k}일 지났습니다'))
+        else:
+            rules = ((rf'지난\s+{n}일만큼', f'지난 {k}일만큼'), (rf'결산일에서\s+{n}일\s+지났', f'결산일에서 {k}일 지났'))
+        for a, b in rules:
+            for m in re.finditer(a, raw):
+                self.edit(*m.span(), b)
+                x = re.search(r'\d억|\d원|작습니다|적습니다|낮습니다|작아|낮아', raw[m.end():m.end() + 110])
+                if x:
+                    self.note(m.end() + x.start(), '늘린 일수에 따라 다시 볼 금액이나 크기 비교')
+        if mv.crossing:
+            for m in re.finditer(r'할인(?!율|된\s*가격|\s*판매)', raw):
+                s = self.words(m.start())
+                if not any(a <= m.start() < b for a, b in self.edits) and \
+                        re.search(rf'연말|평가\s*시점|기준일|{md_pat(mv.od)}|{mv.od}', s) and not re.search(rf'(?<!\d){n}일(?!\d)', s):
+                    self.note(m.start(), '평가 시점을 지나 다시 써야 할 할인 문장')
+        for m in re.finditer(rf'(?<![\d,.월])(?<!월\s){n}일(?!\d)', raw):
+            if not self.edited(*m.span()) and re.search(r'할인|당겨|연말|결산일|기준일|31일|평가\s*(시점|일)|차이', self.words(m.start())):
+                self.note(m.start(), '평가 시점을 지나 다시 써야 할 일수')
 
     def ratios(self):
         mv, raw = self.mv, self.raw
@@ -489,10 +544,10 @@ class Editor:
     def source(self):
         """시세 출처에 새 시세의 조회일을 남긴다."""
         mv, raw = self.mv, self.raw
-        if not any(v == mv.nd or v == md(mv.nd) for v in self.edits.values()):
+        if not any(v.endswith((mv.nd, md(mv.nd))) for v in self.edits.values()):
             return
-        note = f'{md(mv.nd)} 시세는 {mv.today} 조회'
-        m = re.search(r'\d+월\s+\d+일\s+시세는\s+\d{4}-\d\d-\d\d(\s+조회)?', raw)
+        note = f'{mv.say(mv.nd)} 시세는 {mv.today} 조회'
+        m = re.search(r'(?:\d{4}년\s+)?\d+월\s+\d+일\s+(?:시세는|종가와\s+시가총액은)\s+\d{4}-\d\d-\d\d(\s+조회)?', raw)
         if m:
             self.edits = {k: v for k, v in self.edits.items() if not (m.start() <= k[0] < m.end())}
             return self.edit(m.start(), m.end(), note)
@@ -691,7 +746,7 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
         raise Stop(f'{nd}의 KRX 시세에 이 종목({code})이 없습니다.')
     rows = {row[0]: i for i, row in enumerate(data.get('inputs', {}).get('rows', [])) if isinstance(row, list) and row} \
         if isinstance(data.get('inputs'), dict) else {}
-    mv = Move(code, od, nd, old, new, name=prices.names.get(code, ''), today=today)
+    mv = Move(code, od, nd, old, new, name=prices.names.get(code, ''), today=today, year=str(meta.get('written') or od)[:4])
     nums = {}   # 바꿀 숫자 {경로: 새 값}
     leaves = list(scalars(root))
     keyed = {}  # inputs의 [키, 이름, 값, …] 행
@@ -712,13 +767,17 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
     if 'days' in keyed:
         val = str(meta.get('valuation_date') or f'{meta.get("base_year")}-12-31')
         left = (date.fromisoformat(val) - date.fromisoformat(nd)).days
-        if left < 0:
-            raise Stop(f'새 기준일이 평가 시점({val})보다 늦습니다. 기준 연도와 입력값을 다시 잡아야 합니다.')
+        if left < -ROLL_DAYS:
+            raise Stop(f'새 기준일이 평가 시점({val})을 {ROLL_DAYS}일 넘게 지났습니다. 새 사업보고서로 기준 연도와 입력값을 다시 잡아야 합니다.')
         p = keyed['days'] + (2,)
         mv.odays, mv.ndays = at(p), left
         if mv.odays != (date.fromisoformat(val) - date.fromisoformat(od)).days:
             raise Stop(f'보고서의 일수 {mv.odays}일이 {od}부터 {val}까지의 일수와 다릅니다.')
+        if mv.odays < 0 <= left:
+            raise Stop('평가 시점 뒤의 기준일을 앞으로 되돌리지 못합니다. 늘린다고 적은 문장을 되돌려 쓸 수 없습니다. git에서 옛 파일을 되살리세요.')
         nums[p] = left
+        if left <= 2:   # 12월 결산 회사의 결산 배당락(폐장일 하루 전)부터
+            r.notes.append(Note(0, '배당락', f'{od} 뒤 {nd}까지 배당 기준일이 지났으면 주가는 배당만큼 낮아졌으므로, 아직 지급하지 않은 배당을 브릿지(div)에서 뺌'))
     if 'pp' in keyed:
         p, c = keyed['pp'] + (2,), code[:5] + '5'
         a, b = prices.day(od).get(c), prices.day(nd).get(c)
@@ -835,13 +894,14 @@ def reprice(name, text, nd, prices, today, tmp=None, verify=True):
 
 def log_row(mv, a, b):
     o, n = fmt(mv.old.px), fmt(mv.new.px)
-    msg = f'주가 기준일을 {md(mv.od)}에서 {md(mv.nd)}로 바꿈. ' + (f'종가 {o}원 → {n}원' if o != n else f'종가는 {o}원으로 같음')
+    msg = f'주가 기준일을 {mv.say(mv.od)}에서 {mv.say(mv.nd)}로 바꿈. ' + (f'종가 {o}원 → {n}원' if o != n else f'종가는 {o}원으로 같음')
     full = a and a.get('base') is not None
     if full:
         msg += f'. 기본 주당가치 {won(a["base"])} → {won(b["base"])}'
         if a.get('weighted') is not None:
             msg += f', 확률가중 {won(a["weighted"])} → {won(b["weighted"])}'
-    why = '직전 거래일 종가로 갱신. ' + ('영업 가정과 할인율은 그대로이며, 가치가 조금 달라진 것은 할인 일수가 바뀌어서임. '
+    why = '직전 거래일 종가로 갱신. ' + ('영업 가정과 할인율은 그대로이며, 가치가 조금 달라진 것은 ' +
+                               ('할인 일수가 바뀌어서임. ' if (mv.ndays or 0) >= 0 else f'평가 시점에서 지난 {-mv.ndays}일만큼 가치를 늘려서임. ') +
                                "'약 OO원'으로 적은 조건별 계산값은 다시 계산하지 않음. " if full or mv.odays is not None
                                else '해자 판단과 기업분석은 그대로. ') + 'tools/reprice.py로 고침'
     return f'["주가 기준일 변경", "{mv.today}", "{msg}.", "{why}."]'
